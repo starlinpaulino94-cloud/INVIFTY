@@ -240,7 +240,7 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
       <main className="relative z-10 max-w-3xl mx-auto px-5 pb-40">
 
         {/* Portada */}
-        <section className="text-center pt-20 pb-16">
+        <section data-seccion="portada" className="text-center pt-20 pb-16">
           <Revelar>
             <p className="text-[11px] uppercase tracking-[0.5em] mb-8 font-sans-clean" style={{ color: PLATA_TENUE }}>
               {isEs ? "Una noche escrita en las estrellas" : "A night written in the stars"}
