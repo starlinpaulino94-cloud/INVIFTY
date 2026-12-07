@@ -1,6 +1,22 @@
 /**
- * PAGOS CON PAYPAL (enlaces de pago)
- * ==================================
+ * PAGOS CON PAYPAL (enlaces de pago) — PAUSADOS POR AHORA
+ * ========================================================
+ * ⏸ PAUSADO (decisión del propietario): por el momento la web NO cobra en
+ * línea. El cliente escribe directamente por WhatsApp y el pago se coordina
+ * por transferencia. Mientras el mapa de abajo esté vacío no se muestra ningún
+ * botón de pago y los textos de la web no mencionan PayPal (una prueba lo
+ * exige: src/test/honestidadComercial.test.ts).
+ *
+ * PARA REACTIVARLO
+ * 1. Devolver al mapa las entradas anotadas debajo (los enlaces siguen
+ *    creados en PayPal).
+ * 2. Restaurar los textos de pago (nota de precios, FAQ, Términos, Privacidad
+ *    y la página SEO de precios): se pueden recuperar del historial de git,
+ *    PRs #21 a #26 de este repositorio.
+ * 3. Actualizar paypal.test.ts (hoy comprueba que está pausado).
+ * 4. Studio ya acepta el retorno en /empezar?plan=<id> (ver
+ *    docs/integracion-invifty-web.md en invifty-studio).
+ *
  * Cada plan se paga con un "enlace de pago" creado en el panel de PayPal.
  * PayPal guarda allí el precio, la moneda y la página de retorno: esta web sólo
  * muestra un botón que abre esa página de pago en otra pestaña. No carga
@@ -20,9 +36,10 @@
  * necesite, así que su precio «Desde» no se cobra con un botón fijo.
  */
 export const PAYPAL_PAYMENT_LINKS: Readonly<Record<string, string>> = {
-  esencial: "Q39565674TWKA",
-  popular: "7CLS9XVM5SW7Q",
-  premium: "S6Q3NJLBMEBTS",
+  // ⏸ Pausado. Para reactivar, descomentar:
+  // esencial: "Q39565674TWKA",
+  // popular: "7CLS9XVM5SW7Q",
+  // premium: "S6Q3NJLBMEBTS",
 };
 
 /** Enlace de pago configurado para un plan, o `undefined` si no tiene. */

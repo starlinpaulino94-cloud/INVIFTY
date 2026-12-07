@@ -71,14 +71,6 @@ export default function PrivacyPage({ onBackToHome }: PageProps) {
               sitio se cargan desde Google Fonts.
             </p>
             <p>
-              Para pagar en línea utilizamos <strong>PayPal</strong>. Al pulsar &ldquo;Pagar ahora&rdquo;
-              se abre la página de pago de PayPal en otra pestaña, y desde ese momento rige su
-              política de privacidad (incluidas sus cookies); mientras no pulses el botón, esta web
-              no se comunica con PayPal. El pago se procesa íntegramente en PayPal: Invifty no recibe ni almacena los datos de tu tarjeta
-              ni tu contraseña; sólo recibimos de PayPal la confirmación del pago (nombre, correo y
-              monto) para poder iniciar tu pedido. Al terminar el pago, PayPal te lleva a nuestro formulario (en studio.invifty.com), donde nos das tus datos de contacto y los de tu evento.
-            </p>
-            <p>
               Para saber cuántas personas visitan el sitio utilizamos Vercel Web Analytics,
               que mide datos agregados sin instalar cookies, y Google Analytics 4 únicamente
               cuando aceptas la analítica en el aviso de privacidad. Podemos medir la página
@@ -158,14 +150,6 @@ export default function PrivacyPage({ onBackToHome }: PageProps) {
             <p>
               Communication with our team happens through WhatsApp (Meta Platforms) and Instagram,
               which have their own privacy policies. The site&rsquo;s fonts are loaded from Google Fonts.
-            </p>
-            <p>
-              To pay online we use <strong>PayPal</strong>. When you press &ldquo;Pay now&rdquo;, PayPal&rsquo;s
-              payment page opens in a new tab, and from then on its privacy policy applies
-              (including its cookies); until you press the button, this site does not communicate
-              with PayPal. The payment is processed entirely by PayPal: Invifty
-              does not receive or store your card details or password; we only receive the payment
-              confirmation from PayPal (name, email and amount) so we can start your order. When you finish paying, PayPal takes you to our form (at studio.invifty.com), where you give us your contact details and your event details.
             </p>
             <p>
               To understand website traffic we use Vercel Web Analytics, which measures aggregate

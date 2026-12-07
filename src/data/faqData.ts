@@ -46,12 +46,12 @@ export const FAQ_ITEMS: FAQItem[] = [
       es: "5. ¿Cuáles son las formas de pago disponibles?",
       en: "5. What payment methods are available?"
     },
-    // Sólo se anuncian los medios realmente disponibles: PayPal (enlaces de
-    // pago de src/services/payments/paypal.ts) y la transferencia bancaria.
-    // Tarjetas y Zelle siguen sin ofrecerse: prometer un medio de pago que no existe rompe la venta justo en el momento de cobrar.
+    // Sólo transferencia. Antes se anunciaban además tarjetas, Zelle y PayPal,
+    // que no están disponibles: prometer un medio de pago que no existe rompe
+    // la venta justo en el momento de cobrar.
     answer: {
-      es: "Los planes Esencial, Popular y Premium se pagan en línea con PayPal o por transferencia bancaria en pesos dominicanos. Con PayPal, al terminar el pago pasas directo al formulario para contarnos los datos de tu evento; con transferencia, coordinamos los siguientes pasos por WhatsApp. El plan A medida se cotiza primero por WhatsApp, según lo que necesites.",
-      en: "The Essential, Popular and Premium plans can be paid online with PayPal or by bank transfer in Dominican pesos. With PayPal, once you finish paying you go straight to the form to tell us your event details; with a transfer, we coordinate the next steps over WhatsApp. The Custom plan is quoted over WhatsApp first, based on what you need."
+      es: "Por el momento el pago es por transferencia bancaria en pesos dominicanos. Coordinamos los datos de la cuenta por WhatsApp al confirmar tu pedido.",
+      en: "For now, payment is by bank transfer in Dominican pesos. We share the account details over WhatsApp once your order is confirmed."
     }
   },
   {
