@@ -14,12 +14,15 @@
  *
  * Un plan sin entrada en este mapa conserva su botón de WhatsApp y no muestra
  * ninguna opción de pago en línea: nunca se anuncia un cobro que no existe.
+ *
+ * «A medida» NO tiene entrada A PROPÓSITO (decisión del propietario): es un
+ * diseño desde cero que se cotiza por WhatsApp según lo que cada cliente
+ * necesite, así que su precio «Desde» no se cobra con un botón fijo.
  */
 export const PAYPAL_PAYMENT_LINKS: Readonly<Record<string, string>> = {
   esencial: "Q39565674TWKA",
   popular: "7CLS9XVM5SW7Q",
   premium: "S6Q3NJLBMEBTS",
-  "a-medida": "DJJ8H2NDVZJNN",
 };
 
 /** Enlace de pago configurado para un plan, o `undefined` si no tiene. */

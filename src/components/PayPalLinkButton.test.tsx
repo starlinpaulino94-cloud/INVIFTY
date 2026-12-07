@@ -6,7 +6,7 @@ import { LanguageProvider } from "../context/LanguageContext";
 function renderButton() {
   return render(
     <LanguageProvider>
-      <PayPalLinkButton linkId="LINK123" planId="a-medida" placement="pricing_custom" />
+      <PayPalLinkButton linkId="LINK123" planId="popular" placement="pricing_card" />
     </LanguageProvider>
   );
 }
