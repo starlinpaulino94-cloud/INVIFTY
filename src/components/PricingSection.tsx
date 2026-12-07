@@ -62,8 +62,8 @@ export default function PricingSection() {
           </p>
           <p className="text-white/60 text-[11px] mt-3 tracking-wide">
             {isEs
-              ? "Precios en dólares estadounidenses (USD). Los planes Esencial, Popular y Premium se pagan en línea con PayPal o por transferencia bancaria coordinada por WhatsApp; el plan A medida se cotiza por WhatsApp."
-              : "Prices in US dollars (USD). The Essential, Popular and Premium plans can be paid online with PayPal or by bank transfer arranged over WhatsApp; the Custom plan is quoted over WhatsApp."}
+              ? "Precios en dólares estadounidenses (USD). El pago se realiza por transferencia bancaria."
+              : "Prices in US dollars (USD). Payment is made by bank transfer."}
           </p>
         </div>
 

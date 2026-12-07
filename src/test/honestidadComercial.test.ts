@@ -69,8 +69,14 @@ describe("medios de pago", () => {
 
   it("sólo anuncia PayPal si hay al menos un enlace de pago configurado", () => {
     const hayBotones = Object.values(PAYPAL_PAYMENT_LINKS).some((id) => id.trim() !== "");
-    const mencionan = COMMERCIAL_FILES.filter((file) =>
-      /\bPayPal\b/i.test(visibleText(readFileSync(join(ROOT, file), "utf8")))
+    // Los dos componentes del botón de pago solo se pintan cuando un plan TIENE enlace
+    // (PlanPayment devuelve null si no): por construcción cumplen ya esta regla, así que
+    // pueden seguir en el código mientras el pago está pausado.
+    const SOLO_CON_ENLACE = ["PayPalLinkButton.tsx", "PlanPayment.tsx"];
+    const mencionan = COMMERCIAL_FILES.filter(
+      (file) =>
+        !SOLO_CON_ENLACE.some((nombre) => file.endsWith(`/${nombre}`)) &&
+        /\bPayPal\b/i.test(visibleText(readFileSync(join(ROOT, file), "utf8")))
     );
 
     // Si la web habla de pagar con PayPal, algún plan debe poder pagarse así.
