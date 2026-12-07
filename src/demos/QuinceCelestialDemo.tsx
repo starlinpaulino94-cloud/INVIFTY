@@ -325,7 +325,71 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
 
         {/* Lugar, fecha y hora */}
         <Revelar>
-          <section className="mb-20">
+          <section id="ubicacion" data-seccion="detalles" className="text-center mb-20">
+            <h2 className="font-cormorant text-3xl italic text-white mb-6">{isEs ? "El Lugar" : "The Venue"}</h2>
+            <p className="font-cormorant text-2xl italic mb-1">Salón Estelar · Hotel Jaragua</p>
+            <p className="text-sm opacity-70 mb-1">Av. George Washington 367, Santo Domingo</p>
+            <p className="text-sm uppercase tracking-[0.25em] font-sans-clean mb-6 flex items-center justify-center gap-2" style={{ color: PLATA_TENUE }}>
+              <Clock className="w-4 h-4" aria-hidden="true" />
+              {isEs ? "Sábado 21 de noviembre · 8:00 PM" : "Saturday, November 21 · 8:00 PM"}
+            </p>
+            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3 font-sans-clean">
+              <a
+                href="https://maps.google.com/?q=Hotel%20Jaragua%2C%20Santo%20Domingo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold px-8 py-3.5 rounded-full transition-opacity hover:opacity-85 min-h-[48px]"
+                style={{ background: PLATA, color: NOCHE }}
+              >
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                Google Maps
+              </a>
+              <a
+                href="https://waze.com/ul?q=Hotel%20Jaragua%20Santo%20Domingo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold px-8 py-3.5 rounded-full border transition-opacity hover:opacity-85 min-h-[48px]"
+                style={{ borderColor: PLATA_TENUE, color: PLATA }}
+              >
+                <Navigation className="w-4 h-4" aria-hidden="true" />
+                Waze
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={() => copiar("Salón Estelar, Hotel Jaragua, Av. George Washington 367, Santo Domingo", "direccion")}
+              className="mt-4 inline-flex items-center gap-2 text-xs font-sans-clean opacity-80 hover:opacity-100 min-h-[44px]"
+            >
+              {copiado === "direccion" ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+              {copiado === "direccion" ? (isEs ? "¡Dirección copiada!" : "Address copied!") : (isEs ? "Copiar dirección" : "Copy address")}
+            </button>
+          </section>
+        </Revelar>
+
+
+        {/* Dress code */}
+        <Revelar>
+          <section id="vestimenta" data-seccion="dress_code" className="text-center mb-20 border-y py-12" style={{ borderColor: `${PLATA_TENUE}33` }}>
+            <p className="text-[11px] uppercase tracking-[0.4em] mb-4 font-sans-clean" style={{ color: PLATA_TENUE }}>
+              {isEs ? "Código de vestimenta" : "Dress code"}
+            </p>
+            <p className="font-cormorant text-2xl italic text-white mb-6">
+              {isEs ? "Formal — bajo un cielo de gala" : "Formal — under a gala sky"}
+            </p>
+            <div className="flex items-center justify-center gap-3" aria-hidden="true">
+              {["#0B1026", "#232B5E", "#5C6BC0", PLATA, "#FFFFFF"].map((color) => (
+                <span key={color} className="w-8 h-8 rounded-full border border-white/20" style={{ background: color }}></span>
+              ))}
+            </div>
+            <p className="text-xs font-sans-clean mt-4 opacity-60 flex items-center justify-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+              {isEs ? "Reservamos el azul noche para la quinceañera" : "Midnight blue is reserved for the birthday girl"}
+            </p>
+          </section>
+        </Revelar>
+
+        <Revelar>
+          <section id="programa" data-seccion="cronograma" className="mb-20">
             <h2 className="font-cormorant text-center text-3xl italic text-white mb-10">
               {isEs ? "La Noche, Paso a Paso" : "The Night, Step by Step"}
             </h2>
@@ -348,49 +412,35 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
           </section>
         </Revelar>
 
-        {/* Lugar */}
+        {/* Corte de honor y padrinos */}
         <Revelar>
-          <section className="text-center mb-20">
-            <h2 className="font-cormorant text-3xl italic text-white mb-6">{isEs ? "El Lugar" : "The Venue"}</h2>
-            <p className="font-cormorant text-2xl italic mb-1">Salón Estelar · Hotel Jaragua</p>
-            <p className="text-sm opacity-70 mb-6">Av. George Washington 367, Santo Domingo</p>
-            <a
-              href="https://maps.google.com/?q=Hotel%20Jaragua%2C%20Santo%20Domingo"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.2em] font-sans-clean font-bold px-8 py-3.5 rounded-full transition-opacity hover:opacity-85 min-h-[48px]"
-              style={{ background: PLATA, color: NOCHE }}
-            >
-              <Navigation className="w-4 h-4" />
-              {isEs ? "Cómo llegar" : "Get directions"}
-            </a>
+          <section id="padrinos" data-seccion="padrinos" className="mb-20">
+            <h2 className="font-cormorant text-center text-3xl italic text-white mb-3">
+              {isEs ? "Corte de Honor y Padrinos" : "Honor Court & Godparents"}
+            </h2>
+            <p className="text-center text-sm font-cormorant italic opacity-70 mb-8">
+              {isEs ? "Las estrellas que brillan a mi lado." : "The stars that shine beside me."}
+            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {corte.map((c) => (
+                <li key={c.nombre} className="flex items-center gap-4 border rounded-xl px-5 py-4" style={{ borderColor: `${PLATA_TENUE}40`, background: `${NOCHE_SUAVE}66` }}>
+                  <span className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center border font-cormorant text-lg text-white" style={{ borderColor: PLATA_TENUE }} aria-hidden="true">
+                    {c.ini}
+                  </span>
+                  <div>
+                    <span className="block font-cormorant text-xl text-white leading-tight">{c.nombre}</span>
+                    <span className="block text-[11px] uppercase tracking-[0.2em] font-sans-clean mt-0.5" style={{ color: PLATA_TENUE }}>{c.rol}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </section>
         </Revelar>
 
-        {/* Dress code */}
-        <Revelar>
-          <section className="text-center mb-20 border-y py-12" style={{ borderColor: `${PLATA_TENUE}33` }}>
-            <p className="text-[11px] uppercase tracking-[0.4em] mb-4 font-sans-clean" style={{ color: PLATA_TENUE }}>
-              {isEs ? "Código de vestimenta" : "Dress code"}
-            </p>
-            <p className="font-cormorant text-2xl italic text-white mb-6">
-              {isEs ? "Formal — bajo un cielo de gala" : "Formal — under a gala sky"}
-            </p>
-            <div className="flex items-center justify-center gap-3" aria-hidden="true">
-              {["#0B1026", "#232B5E", "#5C6BC0", PLATA, "#FFFFFF"].map((color) => (
-                <span key={color} className="w-8 h-8 rounded-full border border-white/20" style={{ background: color }}></span>
-              ))}
-            </div>
-            <p className="text-xs font-sans-clean mt-4 opacity-60 flex items-center justify-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              {isEs ? "Reservamos el azul noche para la quinceañera" : "Midnight blue is reserved for the birthday girl"}
-            </p>
-          </section>
-        </Revelar>
 
         {/* GALERÍA */}
         <Revelar>
-          <section id="galeria" className="mb-20">
+          <section id="galeria" data-seccion="galeria" className="mb-20">
             <h2 className="font-cormorant text-center text-3xl italic text-white mb-3">
               {isEs ? "Sus quince años en fotos" : "Her fifteen years in photos"}
             </h2>
@@ -411,9 +461,67 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
           </section>
         </Revelar>
 
+        {/* Mesa de regalos */}
+        <Revelar>
+          <section id="regalos" data-seccion="regalos" className="mb-20 text-center">
+            <Gift className="w-7 h-7 mx-auto mb-3" style={{ color: PLATA }} aria-hidden="true" />
+            <h2 className="font-cormorant text-3xl italic text-white mb-3">{isEs ? "Mesa de Regalos" : "Gift Registry"}</h2>
+            <p className="text-sm font-cormorant italic opacity-80 max-w-md mx-auto mb-8">
+              {isEs
+                ? "Tu presencia es mi mejor regalo. Si deseas tener un detalle conmigo, habrá un buzón de sobres en el salón o puedes hacer una transferencia."
+                : "Your presence is my best gift. If you wish to give something, there will be an envelope box at the venue, or you can make a transfer."}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto text-left font-sans-clean">
+              {[
+                { clave: "banco", titulo: "Banco Popular R.D.", detalle: isEs ? "Cuenta de ahorros · Laura Núñez (madre)" : "Savings account · Laura Núñez (mother)", valor: "812-550-4417" },
+                { clave: "zelle", titulo: "Zelle (USD)", detalle: isEs ? "A nombre de Laura Núñez (madre)" : "Under Laura Núñez (mother)", valor: "xv.amara@example.com" },
+              ].map((c) => (
+                <div key={c.clave} className="border rounded-xl p-5" style={{ borderColor: `${PLATA_TENUE}55`, background: `${NOCHE_SUAVE}80` }}>
+                  <span className="block text-[11px] uppercase tracking-[0.2em] font-semibold mb-1" style={{ color: PLATA_TENUE }}>{c.titulo}</span>
+                  <p className="text-xs opacity-70">{c.detalle}</p>
+                  <p className="text-sm font-mono text-white my-2 break-all">{c.valor}</p>
+                  <button
+                    type="button"
+                    onClick={() => copiar(c.valor, c.clave)}
+                    className="w-full inline-flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold py-2.5 rounded-full border min-h-[44px] transition-opacity hover:opacity-85"
+                    style={{ borderColor: PLATA_TENUE, color: PLATA }}
+                  >
+                    {copiado === c.clave ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                    {copiado === c.clave ? (isEs ? "¡Copiado!" : "Copied!") : (isEs ? "Copiar" : "Copy")}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        </Revelar>
+
+        {/* Avisos para los invitados */}
+        <Revelar>
+          <section id="notas" data-seccion="notas" className="mb-20">
+            <h2 className="font-cormorant text-center text-3xl italic text-white mb-8">
+              {isEs ? "Avisos para los Invitados" : "Notices for Guests"}
+            </h2>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {avisos.map((a) => {
+                const Icono = a.icono;
+                return (
+                  <li key={a.titulo} className="border rounded-xl p-5" style={{ borderColor: `${PLATA_TENUE}40`, background: `${NOCHE_SUAVE}66` }}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Icono className="w-4 h-4" style={{ color: PLATA }} aria-hidden="true" />
+                      <span className="text-[11px] uppercase tracking-[0.25em] font-sans-clean font-semibold text-white">{a.titulo}</span>
+                    </div>
+                    <p className="font-cormorant text-lg italic leading-snug opacity-90">{a.texto}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </Revelar>
+
+
         {/* RSVP */}
         <Revelar>
-          <section className="mb-16">
+          <section id="rsvp" data-seccion="rsvp" className="mb-16">
             <h2 className="font-cormorant text-center text-3xl italic text-white mb-3">
               {isEs ? "Confirma tu Asistencia" : "Confirm Your Attendance"}
             </h2>
@@ -483,21 +591,6 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="qc-cancion" className="block text-[11px] uppercase tracking-[0.2em] font-semibold mb-1.5">
-                    {isEs ? "¿Qué canción te hará bailar?" : "Which song will get you dancing?"}
-                  </label>
-                  <input
-                    id="qc-cancion"
-                    type="text"
-                    value={rsvp.songRequest || ""}
-                    onChange={(e) => setRsvp({ ...rsvp, songRequest: e.target.value })}
-                    placeholder={isEs ? "Ej. Aventura — Obsesión" : "E.g. Aventura — Obsesión"}
-                    className="w-full border rounded-lg px-4 py-3 text-sm text-white placeholder-white/30 focus:outline-none min-h-[48px]"
-                    style={{ borderColor: `${PLATA_TENUE}66`, background: `${NOCHE_SUAVE}99` }}
-                  />
-                </div>
-
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="qc-asistencia" className="block text-[11px] uppercase tracking-[0.2em] font-semibold mb-1.5">
@@ -547,16 +640,20 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
           </section>
         </Revelar>
 
-        {/* Cierre */}
+        {/* Mensaje final */}
         <Revelar>
-          <footer className="text-center pt-8">
+          <footer data-seccion="mensaje_final" className="text-center pt-8">
             <p className="font-serif-display text-4xl text-white mb-2" aria-hidden="true">✦ XV ✦</p>
+            <p className="font-cormorant text-lg italic opacity-80 max-w-sm mx-auto mb-2">
+              {isEs ? "Gracias por ser parte de mi constelación. Esta noche no sería la misma sin ti." : "Thank you for being part of my constellation. Tonight would not be the same without you."}
+            </p>
             <p className="font-cormorant text-sm italic opacity-60">
               {isEs ? "Te espero para brillar juntos — Amara" : "Come shine with me — Amara"}
             </p>
           </footer>
         </Revelar>
       </main>
+
 
       {/* Marca de agua */}
       <a
