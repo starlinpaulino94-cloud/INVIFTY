@@ -1,5 +1,9 @@
 import LegalLayout from "./LegalLayout";
 import { useLanguage } from "../context/LanguageContext";
+import { PRICING_PLANS } from "../data/pricingData";
+
+/** Rondas de revisión de cada plan, tomadas de los precios para que los Términos nunca las contradigan. */
+const rondas = (id: string) => PRICING_PLANS.find((p) => p.id === id)?.revisions ?? 0;
 
 interface PageProps {
   onBackToHome: () => void;
@@ -13,8 +17,8 @@ export default function TermsPage({ onBackToHome }: PageProps) {
     <LegalLayout
       titleEs="Términos del Servicio"
       titleEn="Terms of Service"
-      updatedEs="Última actualización: Julio 2026"
-      updatedEn="Last updated: July 2026"
+      updatedEs="Última actualización: Diciembre 2026"
+      updatedEn="Last updated: December 2026"
       onBackToHome={onBackToHome}
     >
       {isEs ? (
@@ -57,9 +61,16 @@ export default function TermsPage({ onBackToHome }: PageProps) {
           <section>
             <h2>4. Cambios y revisiones</h2>
             <p>
-              Los cambios de hora, lugar, código de vestimenta y detalles menores son gratuitos antes
-              y durante el día del evento. Los cambios de diseño mayores (nueva paleta, nueva
-              estructura o rediseño completo) pueden conllevar un costo adicional que se cotiza antes
+              Cada plan incluye rondas de revisión del diseño antes de publicarlo: Esencial{" "}
+              {rondas("esencial")}, Popular {rondas("popular")}, Premium {rondas("premium")} y A medida{" "}
+              {rondas("a-medida")}. En cada ronda puedes agrupar todos tus comentarios y los aplicamos
+              juntos.
+            </p>
+            <p>
+              Los cambios de hora, lugar, código de vestimenta y detalles menores no cuentan como
+              revisión y son gratuitos antes y durante el día del evento. Las revisiones adicionales
+              una vez agotadas las rondas, y los cambios de diseño mayores (nueva paleta, nueva
+              estructura o rediseño completo), pueden conllevar un costo adicional que se cotiza antes
               de realizarse.
             </p>
           </section>
@@ -139,9 +150,16 @@ export default function TermsPage({ onBackToHome }: PageProps) {
           <section>
             <h2>4. Changes and revisions</h2>
             <p>
-              Updates to time, venue, dress code and minor details are free before and during the day
-              of the event. Major design changes (new palette, new structure or full redesign) may
-              carry an additional cost, quoted before the work is done.
+              Every plan includes design revision rounds before publishing: Essential{" "}
+              {rondas("esencial")}, Popular {rondas("popular")}, Premium {rondas("premium")} and Custom{" "}
+              {rondas("a-medida")}. In each round you can group all your comments and we apply them
+              together.
+            </p>
+            <p>
+              Updates to time, venue, dress code and minor details do not count as revisions and are
+              free before and during the day of the event. Extra revisions once the rounds are used,
+              and major design changes (new palette, new structure or full redesign), may carry an
+              additional cost, quoted before the work is done.
             </p>
           </section>
 
