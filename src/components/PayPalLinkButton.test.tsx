@@ -28,7 +28,7 @@ describe("enlace de pago de PayPal", () => {
   it("muestra el botón de pago y el aviso del siguiente paso", () => {
     renderButton();
     expect(screen.getByRole("button", { name: /Pagar ahora/i })).toBeTruthy();
-    expect(screen.getByText(/escríbenos por WhatsApp con los datos de tu evento/i)).toBeTruthy();
+    expect(screen.getByText(/PayPal te lleva al formulario de tu invitación/i)).toBeTruthy();
   });
 
   it("no carga ningún script de terceros", () => {

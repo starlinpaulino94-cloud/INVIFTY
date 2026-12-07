@@ -50,8 +50,8 @@ export const FAQ_ITEMS: FAQItem[] = [
     // pago de src/services/payments/paypal.ts) y la transferencia bancaria.
     // Tarjetas y Zelle siguen sin ofrecerse: prometer un medio de pago que no existe rompe la venta justo en el momento de cobrar.
     answer: {
-      es: "Puedes pagar en línea con PayPal o por transferencia bancaria en pesos dominicanos. En ambos casos coordinamos los siguientes pasos por WhatsApp para empezar tu invitación.",
-      en: "You can pay online with PayPal or by bank transfer in Dominican pesos. Either way, we coordinate the next steps over WhatsApp to start your invitation."
+      es: "Puedes pagar en línea con PayPal o por transferencia bancaria en pesos dominicanos. Con PayPal, al terminar el pago pasas directo al formulario para contarnos los datos de tu evento; con transferencia, coordinamos los siguientes pasos por WhatsApp.",
+      en: "You can pay online with PayPal or by bank transfer in Dominican pesos. With PayPal, once you finish paying you go straight to the form to tell us your event details; with a transfer, we coordinate the next steps over WhatsApp."
     }
   },
   {
