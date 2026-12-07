@@ -30,6 +30,7 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { RsvpFormData } from "../types";
+import { diaYMes, enlaceGoogleCalendar, construirIcs, fechaDeMuestra, partesFecha, sumarDias } from "../utils/fechaMuestra";
 import { parseAttendance } from "../utils/rsvp";
 import { createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
@@ -55,13 +56,30 @@ const GALLERY = [
   "https://images.unsplash.com/photo-1567521464027-f127ff144326?auto=format&fit=crop&q=80&w=900",
 ];
 
+/* Primer martes a 45 días o más, a las 7:00 PM (hora dominicana). */
+const FECHA = fechaDeMuestra({ minDias: 45, diaSemana: 2, hora: "19:00" });
+
+const EVENTO_CALENDARIO = {
+  titulo: "Grand Opening — Boutique L'Élite",
+  detalle: "Inauguración oficial y fashion showcase de Boutique L'Élite.",
+  lugar: "Torre Empresarial Piantini, Santo Domingo",
+  inicio: FECHA,
+};
+
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps) {
   const { language, setLanguage } = useLanguage();
   const isEs = language === "es";
   const lx = (es: string, en: string) => (isEs ? es : en);
   useSectionReveal();
 
-  const targetDate = new Date("2026-12-01T19:00:00").getTime();
+  const targetDate = FECHA.getTime();
+  const pf = partesFecha(FECHA, language);
+  const fechaHora = isEs
+    ? `${mayuscula(pf.diaSemana)} ${pf.dia} de ${mayuscula(pf.mes)}, ${pf.anio} · ${pf.hora12}`
+    : `${pf.diaSemana}, ${pf.mes} ${pf.dia}, ${pf.anio} · ${pf.hora12}`;
+  const limiteRsvp = sumarDias(FECHA, -11);
 
   const [copiedAddress, setCopiedAddress] = useState(false);
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
@@ -97,30 +115,10 @@ export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps
 
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
-  const calendarUrl = () => {
-    const p = new URLSearchParams({
-      action: "TEMPLATE",
-      text: "Grand Opening — Boutique L'Élite",
-      dates: "20261201T230000Z/20261202T030000Z",
-      details: "Inauguración oficial y fashion showcase de Boutique L'Élite.",
-      location: "Torre Empresarial Piantini, Santo Domingo",
-    });
-    return `https://calendar.google.com/calendar/render?${p.toString()}`;
-  };
+  const calendarUrl = () => enlaceGoogleCalendar(EVENTO_CALENDARIO);
 
   const addToCalendar = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "BEGIN:VEVENT",
-      "DTSTART:20261201T230000Z",
-      "DTEND:20261202T030000Z",
-      "SUMMARY:Grand Opening — Boutique L'Élite",
-      "LOCATION:Torre Empresarial Piantini\\, Santo Domingo",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\n");
-    const blob = new Blob([ics], { type: "text/calendar" });
+    const blob = new Blob([construirIcs(EVENTO_CALENDARIO)], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "grand-opening-boutique-lelite.ics";
@@ -137,7 +135,7 @@ export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps
   const programme = [
     { time: "7:00 PM", icon: Wine, es: "Alfombra y cóctel de bienvenida", en: "Carpet & welcome cocktail", d_es: "Recepción con prensa y fotografía oficial.", d_en: "Reception with press and official photography." },
     { time: "7:45 PM", icon: Scissors, es: "Corte de cinta oficial", en: "Official ribbon cutting", d_es: "Palabras de la fundadora y apertura de puertas.", d_en: "Words from the founder and doors open." },
-    { time: "8:15 PM", icon: Sparkles, es: "Fashion showcase", en: "Fashion showcase", d_es: "Presentación de la colección cápsula 2026.", d_en: "Presentation of the 2026 capsule collection." },
+    { time: "8:15 PM", icon: Sparkles, es: "Fashion showcase", en: "Fashion showcase", d_es: `Presentación de la colección cápsula ${pf.anio}.`, d_en: `Presentation of the ${pf.anio} capsule collection.` },
     { time: "9:00 PM", icon: Gem, es: "Recorrido privado por la tienda", en: "Private store tour", d_es: "Atención personalizada y primeras compras.", d_en: "Personal styling and first purchases." },
     { time: "10:00 PM", icon: Wine, es: "Brindis de cierre", en: "Closing toast", d_es: "DJ en vivo y after en la terraza.", d_en: "Live DJ and terrace after-party." },
   ];
@@ -161,8 +159,8 @@ export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps
       icon: Users,
       es: "Aforo limitado",
       en: "Limited capacity",
-      d_es: "Recibimos a 120 invitadas. Confirma antes del 20 de noviembre para reservar tu lugar.",
-      d_en: "We are hosting 120 guests. Confirm before November 20 to reserve your place.",
+      d_es: `Recibimos a 120 invitadas. Confirma antes del ${diaYMes(limiteRsvp, "es")} para reservar tu lugar.`,
+      d_en: `We are hosting 120 guests. Confirm before ${diaYMes(limiteRsvp, "en")} to reserve your place.`,
     },
     {
       icon: Camera,
@@ -240,14 +238,14 @@ export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps
               </span>
             </h1>
             <p className="text-[11px] sm:text-sm uppercase tracking-[0.4em] font-semibold" style={{ color: GOLD }}>
-              Grand Opening &amp; Fashion Showcase 2026
+              Grand Opening &amp; Fashion Showcase {pf.anio}
             </p>
           </Reveal>
 
           <Reveal delay={220}>
             <DemoDivider accent={GOLD} />
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.3em] font-semibold my-6 text-white/80">
-              {lx("Martes 1 de Diciembre, 2026 · 7:00 PM", "Tuesday, December 1, 2026 · 7:00 PM")}
+              {fechaHora}
               <span className="block mt-2 text-white/45 tracking-[0.18em]">Torre Empresarial Piantini · Santo Domingo</span>
             </p>
           </Reveal>
@@ -367,7 +365,7 @@ export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps
                 <h3 className="font-serif text-2xl text-white mb-1.5">Torre Empresarial Piantini</h3>
                 <p className="text-sm text-white/60 mb-1">{lx("Planta baja · Av. Gustavo Mejía Ricart", "Ground floor · Gustavo Mejía Ricart Ave.")}</p>
                 <p className="text-sm font-semibold mb-6" style={{ color: GOLD }}>
-                  {lx("Martes 1 de Diciembre, 2026 · 7:00 PM", "Tuesday, December 1, 2026 · 7:00 PM")}
+                  {fechaHora}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <a
@@ -469,7 +467,7 @@ export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps
       <section id="coleccion" data-seccion="galeria" className="py-24 px-5">
         <div className="max-w-5xl mx-auto">
           <Reveal>
-            <DemoSectionTitle eyebrow={lx("Un adelanto", "A preview")} title={lx("Colección cápsula 2026", "2026 capsule collection")} accent={GOLD} />
+            <DemoSectionTitle eyebrow={lx("Un adelanto", "A preview")} title={lx(`Colección cápsula ${pf.anio}`, `${pf.anio} capsule collection`)} accent={GOLD} />
           </Reveal>
           <Reveal delay={80}>
             <DemoGallery images={GALLERY} accent={GOLD} isEs={isEs} columnsClassName="grid-cols-2 md:grid-cols-4" />
@@ -516,7 +514,7 @@ export default function GrandOpeningDemo({ onBackToHome }: GrandOpeningDemoProps
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-3xl border-2 shadow-2xl" style={{ background: SURFACE, borderColor: GOLD }}>
               <p className="text-xs text-white/60 text-center mb-7">
-                {lx("Agradecemos confirmar antes del 20 de noviembre", "Please confirm before November 20")}
+                {lx(`Agradecemos confirmar antes del ${diaYMes(limiteRsvp, "es")}`, `Please confirm before ${diaYMes(limiteRsvp, "en")}`)}
               </p>
 
               <form onSubmit={handleRsvpSubmit} className="space-y-5">

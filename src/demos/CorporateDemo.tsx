@@ -29,6 +29,7 @@ import { useDemoFonts } from "../hooks/useDemoFonts";
 import { useLanguage } from "../context/LanguageContext";
 import { RsvpFormData } from "../types";
 import { parseAttendance } from "../utils/rsvp";
+import { construirIcs, enlaceGoogleCalendar, fechaCompleta, fechaDeMuestra, partesFecha } from "../utils/fechaMuestra";
 import { createDemoWatermarkWhatsAppUrl, createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
 interface CorporateDemoProps {
@@ -46,6 +47,11 @@ const GALLERY = [
   "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=900",
   "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&q=80&w=900",
 ];
+
+/* La fecha del evento se calcula a partir de hoy: la muestra nunca caduca. */
+const FECHA = fechaDeMuestra({ minDias: 60, diaSemana: 3, hora: "19:30" });
+const TITULO_EVENTO = "Gala Anual de Innovación";
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function Divider() {
   return (
@@ -75,7 +81,9 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
   const isEs = language === "es";
   const lx = (es: string, en: string) => (isEs ? es : en);
 
-  const targetDate = new Date("2026-10-28T19:30:00").getTime();
+  const targetDate = FECHA.getTime();
+  const lang = isEs ? "es" : "en";
+  const pf = partesFecha(FECHA, lang);
 
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   // La barra de secciones aparece al dejar atrás la portada.
@@ -145,43 +153,28 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
         .join(" | "),
     };
 
-    window.open(createRsvpWhatsAppUrl("Gala Anual de Innovación 2026", payload), "_blank", "noopener,noreferrer");
+    window.open(createRsvpWhatsAppUrl(TITULO_EVENTO, payload), "_blank", "noopener,noreferrer");
     setRsvpSubmitted(true);
   };
 
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
-  const calendarUrl = () => {
-    const p = new URLSearchParams({
-      action: "TEMPLATE",
-      text: "Gala Anual de Innovación 2026",
-      dates: "20261028T233000Z/20261029T040000Z",
-      details: "Gala Anual de Innovación 2026 — El Embajador, A Royal Hideaway Hotel.",
-      location: "El Embajador, A Royal Hideaway Hotel, Santo Domingo",
-    });
-    return `https://calendar.google.com/calendar/render?${p.toString()}`;
+  const eventoCalendario = {
+    titulo: TITULO_EVENTO,
+    detalle: `${TITULO_EVENTO} — El Embajador, A Royal Hideaway Hotel.`,
+    lugar: "El Embajador, A Royal Hideaway Hotel, Santo Domingo",
+    inicio: FECHA,
+    duracionHoras: 4.5,
   };
+  const calendarUrl = () => enlaceGoogleCalendar(eventoCalendario);
 
   // Archivo .ics para Apple Calendar y Outlook (la muestra no guarda nada).
   const downloadIcs = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Invifty//Muestra//ES",
-      "BEGIN:VEVENT",
-      "UID:gala-anual-innovacion-2026@invifty.demo",
-      "DTSTAMP:20261001T000000Z",
-      "DTSTART:20261028T233000Z",
-      "DTEND:20261029T040000Z",
-      "SUMMARY:Gala Anual de Innovación 2026",
-      "LOCATION:El Embajador\\, A Royal Hideaway Hotel\\, Santo Domingo",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n");
+    const ics = construirIcs(eventoCalendario, "gala-anual-innovacion@invifty.demo");
     const blob = new Blob([ics], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "gala-anual-innovacion-2026.ics";
+    link.download = "gala-anual-innovacion.ics";
     link.click();
     URL.revokeObjectURL(link.href);
   };
@@ -219,8 +212,8 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
       name: "Dra. Elena Vásquez",
       role_es: "Directora de Inteligencia de Negocios",
       role_en: "Director of Business Intelligence",
-      topic_es: "El futuro del liderazgo ejecutivo hacia 2030",
-      topic_en: "The future of executive leadership toward 2030",
+      topic_es: "El futuro del liderazgo ejecutivo en la próxima década",
+      topic_en: "The future of executive leadership in the next decade",
       photo: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=500",
     },
     {
@@ -352,7 +345,7 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
               {lx("Gala Anual de", "Annual Gala of")}
               <span className="block">{lx("Innovación", "Innovation")}</span>
               <span className="block italic font-normal mt-2" style={{ color: GOLD }}>
-                2026
+                {pf.anio}
               </span>
             </h1>
           </Reveal>
@@ -360,7 +353,9 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
           <Reveal delay={220}>
             <Divider />
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.3em] font-semibold my-6 text-white/80">
-              {lx("Miércoles 28 de Octubre, 2026 · 7:30 PM", "Wednesday, October 28, 2026 · 7:30 PM")}
+              {isEs
+                ? `${cap(pf.diaSemana)} ${pf.dia} de ${cap(pf.mes)}, ${pf.anio} · ${pf.hora12}`
+                : `${pf.diaSemana}, ${pf.mes} ${pf.dia}, ${pf.anio} · ${pf.hora12}`}
               <span className="block mt-2 text-white/45 tracking-[0.18em]">El Embajador, A Royal Hideaway Hotel</span>
             </p>
           </Reveal>
@@ -498,7 +493,7 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
                 <ul className="space-y-3 mb-6 text-sm text-white/75">
                   <li className="flex items-start gap-3">
                     <Calendar className="w-4 h-4 shrink-0 mt-0.5" style={{ color: GOLD }} aria-hidden="true" />
-                    {lx("Miércoles 28 de octubre de 2026", "Wednesday, October 28, 2026")}
+                    {cap(fechaCompleta(FECHA, lang))}
                   </li>
                   <li className="flex items-start gap-3">
                     <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: GOLD }} aria-hidden="true" />
@@ -884,8 +879,8 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
             </p>
             <p className="text-sm sm:text-base text-white/60 font-light leading-relaxed">
               {lx(
-                "Será un honor contar con su presencia en la Gala Anual de Innovación 2026.",
-                "It will be an honour to have you at the Annual Innovation Gala 2026."
+                `Será un honor contar con su presencia en la Gala Anual de Innovación ${pf.anio}.`,
+                `It will be an honour to have you at the Annual Innovation Gala ${pf.anio}.`
               )}
             </p>
             <p className="font-serif-display italic text-lg mt-8" style={{ color: GOLD }}>

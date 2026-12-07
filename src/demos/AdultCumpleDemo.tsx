@@ -25,6 +25,15 @@ import Reveal from "../components/common/Reveal";
 import { useLanguage } from "../context/LanguageContext";
 import { RsvpFormData } from "../types";
 import { parseAttendance } from "../utils/rsvp";
+import {
+  construirIcs,
+  diaYMes,
+  enlaceGoogleCalendar,
+  fechaCompleta,
+  fechaDeMuestra,
+  partesFecha,
+  sumarDias,
+} from "../utils/fechaMuestra";
 import { createDemoWatermarkWhatsAppUrl, createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
 interface AdultCumpleDemoProps {
@@ -56,12 +65,27 @@ const GALLERY = [
 
 const VENUE_ADDRESS = "Plaza Portofino, Marina Casa de Campo, La Romana";
 
-/** Google Calendar: evento del 5 de diciembre, 8:00 PM (hora de Santo Domingo, UTC-4). */
-const GOOGLE_CALENDAR_URL =
-  "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-  `&text=${encodeURIComponent("50 Años de Roberto Almánzar")}` +
-  "&dates=20261206T000000Z/20261206T060000Z" +
-  `&location=${encodeURIComponent(VENUE_ADDRESS)}`;
+/** El evento: primer sábado a 90 días o más desde hoy, 8:00 PM (hora de Santo Domingo). */
+const FECHA = fechaDeMuestra({ minDias: 90, diaSemana: 6, hora: "20:00" });
+
+/** Evento de calendario (8:00 PM, seis horas de velada). */
+const EVENTO_CALENDARIO = {
+  titulo: "50 Años de Roberto Almánzar",
+  detalle: "Celebración de los 50 años de Roberto Almánzar · Plaza Portofino, Marina Casa de Campo.",
+  lugar: VENUE_ADDRESS,
+  inicio: FECHA,
+  duracionHoras: 6,
+};
+const GOOGLE_CALENDAR_URL = enlaceGoogleCalendar(EVENTO_CALENDARIO);
+
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** «Sábado 5 de Diciembre, 2026» (portada) o «Sábado 5 de diciembre, 2026» (lugar) / «Saturday, December 5, 2026». */
+function fechaEvento(lang: "es" | "en", mesCapital: boolean): string {
+  if (lang === "en") return fechaCompleta(FECHA, "en");
+  const p = partesFecha(FECHA, "es");
+  return `${mayuscula(p.diaSemana)} ${p.dia} de ${mesCapital ? mayuscula(p.mes) : p.mes}, ${p.anio}`;
+}
 
 /** Separador editorial con rombo, para respirar entre secciones. */
 function Divider() {
@@ -91,7 +115,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
   const { language, setLanguage, t } = useLanguage();
   const isEs = language === "es";
 
-  const targetDate = new Date("2026-12-05T20:00:00").getTime();
+  const targetDate = FECHA.getTime();
 
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   // La barra de secciones aparece al dejar atrás la portada.
@@ -190,17 +214,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
 
   // Apple Calendar / Outlook: un archivo .ics con el evento.
   const addToCalendar = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "BEGIN:VEVENT",
-      "DTSTART:20261206T000000Z",
-      "DTEND:20261206T060000Z",
-      "SUMMARY:50 Años de Roberto Almánzar",
-      `LOCATION:${VENUE_ADDRESS}`,
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\n");
+    const ics = construirIcs(EVENTO_CALENDARIO);
     const blob = new Blob([ics], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -210,12 +224,12 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
   };
 
   const timeline = [
-    { year: "1976", es: "Nace en Santiago, el mayor de cuatro hermanos.", en: "Born in Santiago, eldest of four siblings." },
+    { year: String(partesFecha(FECHA, "es").anio - 50), es: "Nace en Santiago, el mayor de cuatro hermanos.", en: "Born in Santiago, eldest of four siblings." },
     { year: "1998", es: "Se gradúa de Ingeniería Industrial y funda su primer taller.", en: "Graduates in Industrial Engineering and opens his first workshop." },
     { year: "2004", es: "Se casa con Isabel, cómplice de todos los proyectos que vinieron.", en: "Marries Isabel, partner in every project that followed." },
     { year: "2011", es: "Nacen los mellizos. La casa nunca volvió a estar en silencio.", en: "The twins are born. The house was never quiet again." },
     { year: "2019", es: "Cruza el Atlántico a vela: un sueño de treinta años cumplido.", en: "Sails across the Atlantic: a thirty-year dream fulfilled." },
-    { year: "2026", es: "Medio siglo. Y la mejor parte apenas empieza.", en: "Half a century. And the best part is just beginning." },
+    { year: String(partesFecha(FECHA, "es").anio), es: "Medio siglo. Y la mejor parte apenas empieza.", en: "Half a century. And the best part is just beginning." },
   ];
 
   const honorCourt = [
@@ -240,6 +254,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
   ];
 
   const lx = (es: string, en: string) => (isEs ? es : en);
+  const limiteRsvp = sumarDias(FECHA, -15);
 
   const inputClass =
     "w-full px-4 py-3 rounded-xl text-sm text-white placeholder-white/35 focus:outline-none focus-visible:ring-2 transition-colors min-h-[48px]";
@@ -389,7 +404,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
           <Reveal delay={260}>
             <Divider />
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.35em] font-semibold my-6" style={{ color: SAND }}>
-              {lx("Sábado 5 de Diciembre, 2026", "Saturday, December 5, 2026")}
+              {fechaEvento(language, true)}
               <span className="block mt-2 text-white/50 tracking-[0.2em]">8:00 PM · Marina Casa de Campo</span>
             </p>
           </Reveal>
@@ -550,7 +565,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
                 <ul className="space-y-2.5 mb-6 text-sm text-white/80">
                   <li className="flex items-center gap-3">
                     <Calendar className="w-4 h-4 shrink-0" style={{ color: GOLD }} aria-hidden="true" />
-                    {lx("Sábado 5 de diciembre, 2026", "Saturday, December 5, 2026")}
+                    {fechaEvento(language, false)}
                   </li>
                   <li className="flex items-center gap-3">
                     <Clock className="w-4 h-4 shrink-0" style={{ color: GOLD }} aria-hidden="true" />
@@ -735,7 +750,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-3xl border-2 shadow-2xl" style={{ background: NAVY_SOFT, borderColor: GOLD }}>
               <p className="text-xs text-white/60 text-center mb-7">
-                {lx("Agradecemos confirmar antes del 20 de noviembre", "Please confirm before November 20")}
+                {lx(`Agradecemos confirmar antes del ${diaYMes(limiteRsvp, "es")}`, `Please confirm before ${diaYMes(limiteRsvp, "en")}`)}
               </p>
 
               <form onSubmit={handleRsvpSubmit} className="space-y-5">
