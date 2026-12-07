@@ -1,22 +1,22 @@
 import { useState, useEffect, FormEvent } from "react";
 import {
-  Anchor,
   ArrowLeft,
   ArrowRight,
   Award,
+  Baby,
+  BedDouble,
   Calendar,
+  CalendarPlus,
+  Car,
   Check,
+  Clock,
   Copy,
-  GlassWater,
+  Footprints,
   Globe,
-  Heart,
   MapPin,
-  Music,
   Navigation,
-  Quote,
   Send,
   Sparkles,
-  Utensils,
   X,
 } from "lucide-react";
 import DemoMusicToggle from "../components/common/DemoMusicToggle";
@@ -53,6 +53,15 @@ const GALLERY = [
   "https://images.unsplash.com/photo-1541532713592-79a0317b6b77?auto=format&fit=crop&q=80&w=900",
   "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=900",
 ];
+
+const VENUE_ADDRESS = "Plaza Portofino, Marina Casa de Campo, La Romana";
+
+/** Google Calendar: evento del 5 de diciembre, 8:00 PM (hora de Santo Domingo, UTC-4). */
+const GOOGLE_CALENDAR_URL =
+  "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+  `&text=${encodeURIComponent("50 Años de Roberto Almánzar")}` +
+  "&dates=20261206T000000Z/20261206T060000Z" +
+  `&location=${encodeURIComponent(VENUE_ADDRESS)}`;
 
 /** Separador editorial con rombo, para respirar entre secciones. */
 function Divider() {
@@ -97,32 +106,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
   const [activePhoto, setActivePhoto] = useState<string | null>(null);
-  const [copiedAccount, setCopiedAccount] = useState(false);
-
-  // Muro de brindis: el subnav ya lo anunciaba, pero la sección no existía.
-  const [toasts, setToasts] = useState([
-    {
-      id: "1",
-      name: "Ing. Alejandro Sterling",
-      text: "¡Felices 50, Roberto! Un brindis por décadas de amistad, negocios compartidos y sobremesas que no acababan nunca.",
-      date: isEs ? "Hace 4 horas" : "4 hours ago",
-    },
-    {
-      id: "2",
-      name: "Familia Vicini",
-      text: "Listos para celebrar en la Marina este hito inolvidable. ¡Que vengan otros cincuenta!",
-      date: isEs ? "Ayer" : "Yesterday",
-    },
-    {
-      id: "3",
-      name: "Carmen & Luis Bermúdez",
-      text: "Medio siglo y sigues siendo el primero en levantar la copa. Nos vemos en Portofino.",
-      date: isEs ? "Hace 2 días" : "2 days ago",
-    },
-  ]);
-  const [toastName, setToastName] = useState("");
-  const [toastText, setToastText] = useState("");
-  const [toastPublished, setToastPublished] = useState(false);
+  const [copiedAddress, setCopiedAddress] = useState(false);
 
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
     fullName: "",
@@ -194,29 +178,17 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
     window.open(url, "_blank");
   };
 
-  const handleAddToast = (e: FormEvent) => {
-    e.preventDefault();
-    if (!toastName.trim() || !toastText.trim()) return;
-    setToasts([
-      { id: String(Date.now()), name: toastName.trim(), text: toastText.trim(), date: isEs ? "Justo ahora" : "Just now" },
-      ...toasts,
-    ]);
-    setToastName("");
-    setToastText("");
-    setToastPublished(true);
-    setTimeout(() => setToastPublished(false), 4000);
-  };
-
-  const copyAccount = () => {
-    navigator.clipboard?.writeText("Banco Popular · 794-28451-9 · Roberto Almánzar");
-    setCopiedAccount(true);
-    setTimeout(() => setCopiedAccount(false), 2500);
+  const copyAddress = () => {
+    navigator.clipboard?.writeText(VENUE_ADDRESS);
+    setCopiedAddress(true);
+    setTimeout(() => setCopiedAddress(false), 2500);
   };
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  // Apple Calendar / Outlook: un archivo .ics con el evento.
   const addToCalendar = () => {
     const ics = [
       "BEGIN:VCALENDAR",
@@ -225,7 +197,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
       "DTSTART:20261206T000000Z",
       "DTEND:20261206T060000Z",
       "SUMMARY:50 Años de Roberto Almánzar",
-      "LOCATION:Marina Casa de Campo, La Romana",
+      `LOCATION:${VENUE_ADDRESS}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\n");
@@ -246,12 +218,18 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
     { year: "2026", es: "Medio siglo. Y la mejor parte apenas empieza.", en: "Half a century. And the best part is just beginning." },
   ];
 
-  const schedule = [
-    { time: "8:00 PM", icon: Anchor, es: "Recepción en el muelle", en: "Dockside reception", detail_es: "Cóctel de bienvenida frente a los yates.", detail_en: "Welcome cocktail facing the yachts." },
-    { time: "9:00 PM", icon: GlassWater, es: "Brindis de honor", en: "Toast of honour", detail_es: "Palabras de Isabel y los hijos.", detail_en: "Words from Isabel and the children." },
-    { time: "9:30 PM", icon: Utensils, es: "Cena de gala", en: "Gala dinner", detail_es: "Menú de tres tiempos con maridaje.", detail_en: "Three-course menu with pairing." },
-    { time: "11:00 PM", icon: Music, es: "Música en vivo & baile", en: "Live music & dancing", detail_es: "Son, salsa y los clásicos de siempre.", detail_en: "Son, salsa and the old classics." },
-    { time: "12:30 AM", icon: Sparkles, es: "Cigar lounge & ron añejo", en: "Cigar lounge & aged rum", detail_es: "Sobremesa en la terraza, hasta que el cuerpo aguante.", detail_en: "Terrace nightcap, for as long as it lasts." },
+  const honorCourt = [
+    { initials: "IR", name: "Isabel Reyes", es: "Esposa y compañera de ruta", en: "Wife and partner in every project" },
+    { initials: "VA", name: "Valentina y Mateo Almánzar", es: "Hijos · los mellizos", en: "Children · the twins" },
+    { initials: "AS", name: "Ing. Alejandro Sterling", es: "Amigo de toda la vida y padrino de boda", en: "Lifelong friend and best man" },
+    { initials: "CB", name: "Carmen Almánzar de Bermúdez", es: "Hermana menor y anfitriona del brindis", en: "Younger sister and toast host" },
+  ];
+
+  const notices = [
+    { icon: Car, es: "Parqueo", en: "Parking", d_es: "Valet parking gratuito en la entrada de la marina desde las 7:30 PM.", d_en: "Free valet parking at the marina entrance from 7:30 PM." },
+    { icon: BedDouble, es: "Hospedaje", en: "Lodging", d_es: "Tarifa preferencial en el hotel de la marina: pide el código ALMANZAR50 al reservar.", d_en: "Preferential rate at the marina hotel: use the code ALMANZAR50 when booking." },
+    { icon: Baby, es: "Solo adultos", en: "Adults only", d_es: "La velada es para mayores de 18 años. Gracias por entender.", d_en: "The evening is for guests aged 18 and over. Thank you for understanding." },
+    { icon: Footprints, es: "Calzado", en: "Footwear", d_es: "El muelle es de madera: mejor tacón ancho o zapato plano.", d_en: "The dock is wooden: choose block heels or flats." },
   ];
 
   const palette = [
@@ -335,11 +313,13 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
         <div className="w-max mx-auto px-4 flex items-center gap-4 text-[11px] uppercase tracking-wider font-semibold whitespace-nowrap">
           {[
             { id: "evento", es: "Celebración", en: "Celebration" },
+            { id: "cuenta", es: "Cuenta regresiva", en: "Countdown" },
             { id: "homenaje", es: "Medio Siglo", en: "Half a Century" },
-            { id: "programa", es: "Programa", en: "Schedule" },
             { id: "lugar", es: "Ubicación", en: "Venue" },
+            { id: "vestimenta", es: "Vestimenta", en: "Dress code" },
+            { id: "honor", es: "Corte de Honor", en: "Honor Court" },
             { id: "galeria", es: "Galería", en: "Gallery" },
-            { id: "muro", es: "Muro de Brindis", en: "Toast Wall" },
+            { id: "avisos", es: "Avisos", en: "Notices" },
           ].map((item) => (
             <button key={item.id} onClick={() => scrollToSection(item.id)} className="hover:text-[#D4AF37] transition-colors">
               {lx(item.es, item.en)}
@@ -356,7 +336,7 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
       </nav>
 
       {/* ---------------------------------------------------------------- HERO */}
-      <header id="evento" className="relative min-h-[92vh] flex items-center justify-center text-center px-5 overflow-hidden">
+      <header id="evento" data-seccion="portada" className="relative min-h-[92vh] flex items-center justify-center text-center px-5 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={HERO_IMAGE}
@@ -423,8 +403,30 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
             </p>
           </Reveal>
 
-          {/* Cuenta regresiva */}
           <Reveal delay={420}>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => scrollToSection("rsvp")}
+                className="px-8 py-4 text-black font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl shadow-lg transition-transform active:scale-95 min-h-[48px] inline-flex items-center justify-center gap-2"
+                style={{ background: GOLD }}
+              >
+                {lx("Confirmar asistencia", "Confirm attendance")}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </header>
+
+
+      {/* ---------------------------------------------- CUENTA REGRESIVA */}
+      <section id="cuenta" data-seccion="cuenta_regresiva" className="py-20 px-5">
+        <div className="max-w-2xl mx-auto text-center">
+          <Reveal>
+            <SectionTitle eyebrow={lx("Guarda la fecha", "Save the date")} title={lx("Falta muy poco", "Not long now")} />
+          </Reveal>
+
+          <Reveal delay={100}>
             <div className="grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-10">
               {[
                 { v: timeLeft.days, l: t("boda.days") },
@@ -446,31 +448,37 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
             </div>
           </Reveal>
 
-          <Reveal delay={500}>
+          <Reveal delay={180}>
+            <p className="text-[10px] uppercase tracking-[0.3em] font-semibold text-white/50 mb-4">
+              {lx("Guardar la fecha", "Save the date")}
+            </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={() => scrollToSection("rsvp")}
-                className="px-8 py-4 text-black font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl shadow-lg transition-transform active:scale-95 min-h-[48px] inline-flex items-center justify-center gap-2"
+              <a
+                href={GOOGLE_CALENDAR_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="px-7 py-3.5 text-black font-bold text-[11px] uppercase tracking-[0.18em] rounded-xl min-h-[48px] inline-flex items-center justify-center gap-2"
                 style={{ background: GOLD }}
               >
-                {lx("Confirmar asistencia", "Confirm attendance")}
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                Google Calendar
+              </a>
               <button
+                type="button"
                 onClick={addToCalendar}
-                className="px-8 py-4 border font-semibold text-[11px] uppercase tracking-[0.2em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white/5"
+                className="px-7 py-3.5 border font-semibold text-[11px] uppercase tracking-[0.18em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white/5"
                 style={{ borderColor: `${GOLD}80`, color: GOLD }}
               >
                 <Calendar className="w-4 h-4" aria-hidden="true" />
-                {lx("Guardar la fecha", "Save the date")}
+                Apple / Outlook (.ics)
               </button>
             </div>
           </Reveal>
         </div>
-      </header>
+      </section>
 
       {/* ----------------------------------------------------------- HOMENAJE */}
-      <section id="homenaje" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+      <section id="homenaje" data-seccion="historia" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
         <div className="max-w-3xl mx-auto">
           <Reveal>
             <SectionTitle eyebrow={lx("Homenaje", "Tribute")} title={lx("Medio siglo en seis momentos", "Half a century in six moments")} />
@@ -508,47 +516,11 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
         </div>
       </section>
 
-      {/* ----------------------------------------------------------- PROGRAMA */}
-      <section id="programa" className="py-24 px-5">
-        <div className="max-w-3xl mx-auto">
-          <Reveal>
-            <SectionTitle eyebrow={lx("La noche", "The night")} title={lx("Programa de la velada", "Evening schedule")} />
-          </Reveal>
-
-          <ol className="space-y-4">
-            {schedule.map((item, idx) => (
-              <li key={item.time}>
-                <Reveal delay={idx * 70}>
-                  <div
-                    className="flex items-start gap-5 p-5 sm:p-6 rounded-2xl border transition-colors hover:border-[#D4AF37]/50"
-                    style={{ background: NAVY_SOFT, borderColor: `${GOLD}26` }}
-                  >
-                    <div
-                      className="w-12 h-12 shrink-0 rounded-full border flex items-center justify-center"
-                      style={{ borderColor: `${GOLD}66`, background: `${GOLD}0F` }}
-                    >
-                      <item.icon className="w-5 h-5" style={{ color: GOLD }} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] uppercase tracking-[0.25em] font-bold block mb-1" style={{ color: GOLD }}>
-                        {item.time}
-                      </span>
-                      <h3 className="font-serif text-xl text-white mb-1">{lx(item.es, item.en)}</h3>
-                      <p className="text-xs text-white/60 leading-relaxed">{lx(item.detail_es, item.detail_en)}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       {/* -------------------------------------------------------------- LUGAR */}
-      <section id="lugar" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+      <section id="lugar" data-seccion="detalles" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
         <div className="max-w-5xl mx-auto">
           <Reveal>
-            <SectionTitle eyebrow={lx("Dónde", "Where")} title={lx("Marina Casa de Campo", "Marina Casa de Campo")} />
+            <SectionTitle eyebrow={lx("Dónde y cuándo", "Where and when")} title={lx("Marina Casa de Campo", "Marina Casa de Campo")} />
           </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -566,94 +538,128 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
             </Reveal>
 
             <Reveal from="right" delay={100}>
-              <div className="space-y-5">
-                <div className="p-7 rounded-3xl border" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
-                    <MapPin className="w-4 h-4" aria-hidden="true" /> {lx("Lugar", "Venue")}
-                  </div>
-                  <h3 className="font-serif text-2xl text-white mb-1.5">Plaza Portofino</h3>
-                  <p className="text-sm text-white/60 mb-6">
-                    {lx("Lounge privado frente al muelle · La Romana", "Private dockside lounge · La Romana")}
-                  </p>
-
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <a
-                      href="https://www.google.com/maps/search/?api=1&query=Marina+Casa+de+Campo+La+Romana"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 px-5 py-3.5 text-black text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]"
-                      style={{ background: GOLD }}
-                    >
-                      <Navigation className="w-4 h-4" aria-hidden="true" /> Google Maps
-                    </a>
-                    <a
-                      href="https://waze.com/ul?q=Marina%20Casa%20de%20Campo"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 px-5 py-3.5 border text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-white/5 transition-colors"
-                      style={{ borderColor: `${GOLD}80`, color: GOLD }}
-                    >
-                      <Navigation className="w-4 h-4" aria-hidden="true" /> Waze
-                    </a>
-                  </div>
+              <div className="p-7 rounded-3xl border h-full flex flex-col justify-center" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
+                <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
+                  <MapPin className="w-4 h-4" aria-hidden="true" /> {lx("Lugar", "Venue")}
                 </div>
+                <h3 className="font-serif text-2xl text-white mb-1.5">Plaza Portofino</h3>
+                <p className="text-sm text-white/60 mb-5">
+                  {lx("Lounge privado frente al muelle · La Romana", "Private dockside lounge · La Romana")}
+                </p>
 
-                {/* Dress code con paleta real */}
-                <div className="p-7 rounded-3xl border" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
-                    <Sparkles className="w-4 h-4" aria-hidden="true" /> {lx("Código de vestimenta", "Dress code")}
-                  </div>
-                  <h3 className="font-serif text-xl text-white mb-1.5">
-                    {lx("Cocktail elegante", "Elegant cocktail")}
-                  </h3>
-                  <p className="text-sm text-white/60 mb-5">
-                    {lx(
-                      "Traje oscuro o guayabera de lino. Vestido largo o midi.",
-                      "Dark suit or linen guayabera. Long or midi dress."
-                    )}
-                  </p>
-                  <div className="flex items-center gap-3">
-                    {palette.map((color) => (
-                      <div key={color.hex} className="text-center">
-                        <span
-                          className="block w-11 h-11 rounded-full border mb-1.5"
-                          style={{ background: color.hex, borderColor: "rgba(255,255,255,0.25)" }}
-                          aria-hidden="true"
-                        />
-                        <span className="text-[9px] text-white/50 uppercase tracking-wider">{color.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <ul className="space-y-2.5 mb-6 text-sm text-white/80">
+                  <li className="flex items-center gap-3">
+                    <Calendar className="w-4 h-4 shrink-0" style={{ color: GOLD }} aria-hidden="true" />
+                    {lx("Sábado 5 de diciembre, 2026", "Saturday, December 5, 2026")}
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <Clock className="w-4 h-4 shrink-0" style={{ color: GOLD }} aria-hidden="true" />
+                    {lx("8:00 PM · recepción en el muelle", "8:00 PM · dockside reception")}
+                  </li>
+                </ul>
 
-                {/* Mesa de regalos */}
-                <div className="p-7 rounded-3xl border" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
-                    <Heart className="w-4 h-4" aria-hidden="true" /> {lx("Un detalle", "A gift")}
-                  </div>
-                  <p className="text-sm text-white/70 mb-4 leading-relaxed">
-                    {lx(
-                      "Tu presencia es el regalo. Si aun así quieres tener un detalle, aquí tienes los datos.",
-                      "Your presence is the gift. If you'd still like to give something, here are the details."
-                    )}
-                  </p>
-                  <button
-                    onClick={copyAccount}
-                    className="w-full px-5 py-3.5 border text-[11px] font-semibold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-white/5 transition-colors"
-                    style={{ borderColor: `${GOLD}80`, color: copiedAccount ? GOLD_LIGHT : GOLD }}
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Marina+Casa+de+Campo+La+Romana"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 px-5 py-3.5 text-black text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]"
+                    style={{ background: GOLD }}
                   >
-                    {copiedAccount ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-                    {copiedAccount ? lx("¡Copiado!", "Copied!") : lx("Copiar datos bancarios", "Copy bank details")}
-                  </button>
+                    <Navigation className="w-4 h-4" aria-hidden="true" /> Google Maps
+                  </a>
+                  <a
+                    href="https://waze.com/ul?q=Marina%20Casa%20de%20Campo"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 px-5 py-3.5 border text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-white/5 transition-colors"
+                    style={{ borderColor: `${GOLD}80`, color: GOLD }}
+                  >
+                    <Navigation className="w-4 h-4" aria-hidden="true" /> Waze
+                  </a>
                 </div>
+                <button
+                  type="button"
+                  onClick={copyAddress}
+                  className="mt-3 w-full px-5 py-3.5 border text-[11px] font-semibold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-white/5 transition-colors"
+                  style={{ borderColor: `${GOLD}40`, color: copiedAddress ? GOLD_LIGHT : SAND }}
+                >
+                  {copiedAddress ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                  {copiedAddress ? lx("¡Copiada!", "Copied!") : lx("Copiar dirección", "Copy address")}
+                </button>
               </div>
             </Reveal>
           </div>
         </div>
       </section>
 
+      {/* ------------------------------------------------------ DRESS CODE */}
+      <section id="vestimenta" data-seccion="dress_code" className="py-24 px-5">
+        <div className="max-w-2xl mx-auto">
+          <Reveal>
+            <SectionTitle eyebrow={lx("Cómo vestir", "What to wear")} title={lx("Código de vestimenta", "Dress code")} />
+          </Reveal>
+
+          <Reveal delay={100}>
+            <div className="p-7 sm:p-9 rounded-3xl border text-center" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
+              <Sparkles className="w-7 h-7 mx-auto mb-4" style={{ color: GOLD }} aria-hidden="true" />
+              <h3 className="font-serif text-2xl text-white mb-2">{lx("Cocktail elegante", "Elegant cocktail")}</h3>
+              <p className="text-sm text-white/60 mb-7 max-w-md mx-auto leading-relaxed">
+                {lx(
+                  "Traje oscuro o guayabera de lino. Vestido largo o midi.",
+                  "Dark suit or linen guayabera. Long or midi dress."
+                )}
+              </p>
+              <div className="flex items-center justify-center gap-4">
+                {palette.map((color) => (
+                  <div key={color.hex} className="text-center">
+                    <span
+                      className="block w-11 h-11 rounded-full border mx-auto mb-1.5"
+                      style={{ background: color.hex, borderColor: "rgba(255,255,255,0.25)" }}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[9px] text-white/50 uppercase tracking-wider">{color.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ----------------------------------------------------- CORTE DE HONOR */}
+      <section id="honor" data-seccion="padrinos" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+        <div className="max-w-4xl mx-auto">
+          <Reveal>
+            <SectionTitle eyebrow={lx("Con él, esa noche", "With him, that night")} title={lx("Corte de honor", "Honor court")} />
+          </Reveal>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {honorCourt.map((person, idx) => (
+              <Reveal key={person.name} delay={idx * 70}>
+                <div className="flex items-center gap-5 p-5 sm:p-6 rounded-2xl border h-full" style={{ background: NAVY_SOFT, borderColor: `${GOLD}26` }}>
+                  <span
+                    className="w-14 h-14 shrink-0 rounded-full border flex items-center justify-center font-serif text-lg tracking-wider"
+                    style={{ borderColor: `${GOLD}66`, background: `${GOLD}0F`, color: GOLD }}
+                    aria-hidden="true"
+                  >
+                    {person.initials}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-lg text-white leading-snug">{person.name}</h3>
+                    <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mt-1" style={{ color: GOLD }}>
+                      {lx(person.es, person.en)}
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ------------------------------------------------------------ GALERÍA */}
-      <section id="galeria" className="py-24 px-5">
+      <section id="galeria" data-seccion="galeria" className="py-24 px-5">
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <SectionTitle eyebrow={lx("Recuerdos", "Memories")} title={lx("Cincuenta años en imágenes", "Fifty years in pictures")} />
@@ -689,82 +695,38 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
         </div>
       </section>
 
-      {/* ---------------------------------------------------- MURO DE BRINDIS */}
-      <section id="muro" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+      {/* -------------------------------------------------------------- AVISOS */}
+      <section id="avisos" data-seccion="notas" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
         <div className="max-w-3xl mx-auto">
           <Reveal>
-            <SectionTitle eyebrow={lx("Para Roberto", "For Roberto")} title={lx("Muro de brindis", "Toast wall")} />
+            <SectionTitle eyebrow={lx("Para tu comodidad", "For your comfort")} title={lx("Avisos para los invitados", "Notices for guests")} />
           </Reveal>
 
-          <Reveal>
-            <form onSubmit={handleAddToast} className="p-6 sm:p-8 rounded-3xl border mb-8 space-y-4" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
-              <div>
-                <label htmlFor="toast-name" className="block text-[10px] uppercase tracking-[0.2em] font-semibold text-white/70 mb-2">
-                  {lx("Tu nombre", "Your name")}
-                </label>
-                <input
-                  id="toast-name"
-                  type="text"
-                  value={toastName}
-                  onChange={(e) => setToastName(e.target.value)}
-                  placeholder={lx("Ej. Familia Bermúdez", "E.g. The Bermúdez family")}
-                  className={inputClass}
-                  style={inputStyle}
-                />
-              </div>
-              <div>
-                <label htmlFor="toast-text" className="block text-[10px] uppercase tracking-[0.2em] font-semibold text-white/70 mb-2">
-                  {lx("Tu brindis", "Your toast")}
-                </label>
-                <textarea
-                  id="toast-text"
-                  rows={3}
-                  value={toastText}
-                  onChange={(e) => setToastText(e.target.value)}
-                  placeholder={lx("Escribe unas palabras para Roberto...", "Write a few words for Roberto...")}
-                  className={`${inputClass} resize-none`}
-                  style={inputStyle}
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full py-3.5 text-black font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]"
-                style={{ background: GOLD }}
-              >
-                <Send className="w-4 h-4" aria-hidden="true" /> {lx("Publicar brindis", "Post toast")}
-              </button>
-              {toastPublished && (
-                <p role="status" aria-live="polite" className="text-xs text-center" style={{ color: GOLD_LIGHT }}>
-                  {lx(
-                    "Tu brindis aparece abajo. En una invitación real quedaría guardado para los anfitriones.",
-                    "Your toast appears below. In a real invitation it would be saved for the hosts."
-                  )}
-                </p>
-              )}
-            </form>
-          </Reveal>
-
-          <div className="space-y-4">
-            {toasts.map((item, idx) => (
-              <Reveal key={item.id} delay={idx * 60}>
-                <article className="p-6 rounded-2xl border relative" style={{ background: NAVY_SOFT, borderColor: `${GOLD}26` }}>
-                  <Quote className="w-7 h-7 absolute top-5 right-5" style={{ color: `${GOLD}33` }} aria-hidden="true" />
-                  <p className="font-serif text-base sm:text-lg text-white/85 italic leading-relaxed mb-4 pr-8">“{item.text}”</p>
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em]">
-                    <span className="font-semibold" style={{ color: GOLD }}>
-                      {item.name}
-                    </span>
-                    <span className="text-white/40">{item.date}</span>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {notices.map((item, idx) => (
+              <li key={item.es}>
+                <Reveal delay={idx * 70}>
+                  <div className="flex items-start gap-4 p-5 rounded-2xl border h-full" style={{ background: NAVY_SOFT, borderColor: `${GOLD}26` }}>
+                    <div
+                      className="w-11 h-11 shrink-0 rounded-full border flex items-center justify-center"
+                      style={{ borderColor: `${GOLD}66`, background: `${GOLD}0F` }}
+                    >
+                      <item.icon className="w-5 h-5" style={{ color: GOLD }} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-lg text-white mb-1">{lx(item.es, item.en)}</h3>
+                      <p className="text-xs text-white/60 leading-relaxed">{lx(item.d_es, item.d_en)}</p>
+                    </div>
                   </div>
-                </article>
-              </Reveal>
+                </Reveal>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* --------------------------------------------------------------- RSVP */}
-      <section id="rsvp" className="py-24 px-5 pb-32">
+      <section id="rsvp" data-seccion="rsvp" className="py-24 px-5">
         <div className="max-w-xl mx-auto">
           <Reveal>
             <SectionTitle eyebrow={lx("Te esperamos", "We're expecting you")} title={lx("Confirma tu asistencia", "Confirm your attendance")} />
@@ -891,8 +853,29 @@ export default function AdultCumpleDemo({ onBackToHome }: AdultCumpleDemoProps) 
             </div>
           </Reveal>
 
-          <Reveal delay={200}>
-            <p className="text-center text-xs text-white/45 mt-10 leading-relaxed">
+        </div>
+      </section>
+
+      {/* ----------------------------------------------------- MENSAJE FINAL */}
+      <section id="despedida" data-seccion="mensaje_final" className="pt-8 pb-32 px-5 text-center" style={{ background: NAVY_DEEP }}>
+        <div className="max-w-xl mx-auto py-16">
+          <Reveal>
+            <div
+              className="w-16 h-16 mx-auto mb-6 rounded-full border flex items-center justify-center"
+              style={{ borderColor: `${GOLD}80` }}
+            >
+              <span className="font-serif text-xl tracking-[0.1em]" style={{ color: GOLD }}>
+                RA
+              </span>
+            </div>
+            <p className="font-serif text-2xl sm:text-3xl text-white/90 font-light italic leading-relaxed mb-5">
+              {lx(
+                "Gracias por ser parte de estos cincuenta años. Brindemos por los que vienen.",
+                "Thank you for being part of these fifty years. Let's toast to the ones ahead."
+              )}
+            </p>
+            <Divider />
+            <p className="text-xs text-white/50 mt-5 leading-relaxed">
               {lx("Con cariño, la familia Almánzar Reyes", "With love, the Almánzar Reyes family")}
             </p>
           </Reveal>

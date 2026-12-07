@@ -2,7 +2,7 @@ import { parseAttendance } from "../utils/rsvp";
 import { useState, useEffect, FormEvent } from "react";
 import { createDemoWatermarkWhatsAppUrl, createRsvpWhatsAppUrl } from "../utils/whatsapp";
 import { RsvpFormData } from "../types";
-import { Sparkles, Music, MapPin, Calendar, Clock, Gift, CheckCircle2, Volume2, VolumeX, ArrowLeft, Send, MessageSquare, PartyPopper, ExternalLink, Copy, Check, Camera, X, Navigation, Globe, Disc, ThumbsUp, Radio } from "lucide-react";
+import { Sparkles, MapPin, Calendar, CalendarPlus, Clock, Gift, CheckCircle2, Volume2, VolumeX, ArrowLeft, Send, PartyPopper, ExternalLink, Copy, Check, Camera, X, Navigation, Globe, Heart, Crown, Info, Car, Baby, BedDouble, Shirt } from "lucide-react";
 import quinceImg from "../assets/images/quince_valeria_demo.webp";
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
@@ -33,43 +33,6 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
   const [copiedAccount, setCopiedAccount] = useState<string | null>(null);
   const [activePhoto, setActivePhoto] = useState<string | null>(null);
 
-  // Playlist State
-  const [songList, setSongList] = useState([
-    { id: "1", title: "A Thousand Years (Instrumental)", artist: "The Piano Guys", votes: 42, requestedBy: "Valeria Sofía" },
-    { id: "2", title: "Tití Me Preguntó", artist: "Bad Bunny", votes: 38, requestedBy: "Sofi & Mateo" },
-    { id: "3", title: "Danza Kuduro", artist: "Don Omar", votes: 29, requestedBy: "Tío Carlos" },
-    { id: "4", title: "Despacito", artist: "Luis Fonsi", votes: 25, requestedBy: "Camila" },
-    { id: "5", title: "Bailando", artist: "Enrique Iglesias", votes: 21, requestedBy: "Familia Gómez" },
-  ]);
-  const [newSongTitle, setNewSongTitle] = useState("");
-  const [newSongArtist, setNewSongArtist] = useState("");
-  const [songAdded, setSongAdded] = useState(false);
-
-  // Wishes Wall state
-  const [wishes, setWishes] = useState<Array<{ id: string; name: string; text: string; date: string }>>([
-    { 
-      id: "1", 
-      name: "Tía Carmen & Tío Manuel", 
-      text: language === "es" ? "¡Felices 15 años mi niña hermosa! Que Dios guíe cada uno de tus pasos y disfrutes esta noche inolvidable." : "Happy 15th Birthday sweet girl! May God guide every step of your life.", 
-      date: "Hace 2 horas" 
-    },
-    { 
-      id: "2", 
-      name: "Sofi, Mateo & Camila", 
-      text: language === "es" ? "¡Valeee! Contando las horas para bailar en el vals y la hora loca. Te queremos muchísimo 🎉✨" : "Counting the hours to dance at the party! We love you so much 🎉✨", 
-      date: "Hace 5 horas" 
-    },
-    { 
-      id: "3", 
-      name: "Familia Gómez Rivas", 
-      text: language === "es" ? "Un honor acompañarte a ti y a tus padres en este hermoso momento. ¡A celebrar en grande!" : "An honor to celebrate with you and your parents on this beautiful day!", 
-      date: "Ayer" 
-    }
-  ]);
-  const [newWishName, setNewWishName] = useState("");
-  const [newWishText, setNewWishText] = useState("");
-  const [wishPublished, setWishPublished] = useState(false);
-
   // RSVP Form State
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
     fullName: "",
@@ -77,7 +40,6 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
     guestCount: 2,
     menuPreference: "Cena Buffet Internacional",
     dietaryNotes: "",
-    songRequest: ""
   });
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
 
@@ -135,45 +97,6 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
     setTimeout(() => setCopiedAccount(null), 3000);
   };
 
-  const handleVoteSong = (id: string) => {
-    setSongList(prev => prev.map(song => song.id === id ? { ...song, votes: song.votes + 1 } : song));
-  };
-
-  const handleAddSong = (e: FormEvent) => {
-    e.preventDefault();
-    if (!newSongTitle.trim()) return;
-
-    setSongList(prev => [
-      ...prev,
-      {
-        id: Date.now().toString(),
-        title: newSongTitle.trim(),
-        artist: newSongArtist.trim() || (language === "es" ? "Sugerida por Invitado" : "Guest Request"),
-        votes: 1,
-        requestedBy: language === "es" ? "Invitado VIP" : "VIP Guest"
-      }
-    ]);
-
-    setNewSongTitle("");
-    setNewSongArtist("");
-    setSongAdded(true);
-    setTimeout(() => setSongAdded(false), 4000);
-  };
-
-  const handleAddWish = (e: FormEvent) => {
-    e.preventDefault();
-    if (!newWishName.trim() || !newWishText.trim()) return;
-
-    setWishes([
-      { id: Date.now().toString(), name: newWishName.trim(), text: newWishText.trim(), date: language === "es" ? "Hace un momento" : "Just now" },
-      ...wishes
-    ]);
-    setNewWishName("");
-    setNewWishText("");
-    setWishPublished(true);
-    setTimeout(() => setWishPublished(false), 4000);
-  };
-
   const handleRsvpSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!rsvpData.fullName.trim()) return;
@@ -188,6 +111,26 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
+  };
+
+  // Archivo .ics para Apple Calendar / Outlook: va dentro del propio enlace, sin servidor.
+  const createIcsUrl = () => {
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Invifty//Muestra//ES",
+      "BEGIN:VEVENT",
+      "UID:valeria-15-2026@invifty.muestra",
+      "DTSTAMP:20260101T000000Z",
+      "DTSTART:20260920T230000Z",
+      "DTEND:20260921T070000Z",
+      "SUMMARY:15 Años Valeria Sofía",
+      "LOCATION:Hotel Jaragua\\, Av. George Washington\\, Santo Domingo",
+      "DESCRIPTION:Celebración de los 15 Años de Valeria Sofía.",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
   };
 
   const createGoogleCalendarUrl = () => {
@@ -261,12 +204,14 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
       >
         <div className="w-max mx-auto px-4 flex items-center gap-1.5 sm:gap-3 text-[11px] uppercase tracking-wider font-semibold whitespace-nowrap text-[#E29578]">
           {[
+            { id: "historia", label: language === "es" ? "Mi Historia" : "My Story" },
+            { id: "ubicacion", label: language === "es" ? "Lugar" : "Venue" },
+            { id: "vestimenta", label: language === "es" ? "Vestimenta" : "Dress Code" },
             { id: "programa", label: language === "es" ? "Programa" : "Schedule" },
+            { id: "padrinos", label: language === "es" ? "Corte de Honor" : "Honor Court" },
             { id: "galeria", label: language === "es" ? "Fotos" : "Gallery" },
-            { id: "playlist", label: "Playlist" },
-            { id: "ubicacion", label: language === "es" ? "Ubicación" : "Venue" },
             { id: "regalos", label: language === "es" ? "Lluvia de Sobres" : "Gifts" },
-            { id: "muro", label: language === "es" ? "Muro" : "Wishes" },
+            { id: "notas", label: language === "es" ? "Avisos" : "Notices" },
           ].map((item) => (
             <button key={item.id} onClick={() => scrollToSection(item.id)} className="hover:text-white transition-colors px-2 py-1.5">
               {item.label}
@@ -301,8 +246,8 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
         </button>
       </div>
 
-      {/* HERO COVER */}
-      <header className="relative min-h-[85vh] flex items-center justify-center text-center px-6 pt-10 pb-32 overflow-hidden">
+      {/* PORTADA */}
+      <header data-seccion="portada" className="relative min-h-[85vh] flex items-center justify-center text-center px-6 pt-10 pb-32 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={quinceImg}
@@ -338,15 +283,17 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
               : "«15 years of smiles, dreams, and joy. Today I celebrate the beginning of a beautiful journey surrounded by those I love most.»"}
           </p>
 
-          <div className="pt-4 text-xs uppercase tracking-widest text-gray-300 font-semibold flex flex-wrap items-center justify-center gap-6">
+
+          <div className="pt-4 text-xs uppercase tracking-widest text-gray-300 font-semibold flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
             <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-[#E29578]" /> {language === "es" ? "Domingo, 20 de Septiembre de 2026" : "Sunday, September 20, 2026"}</span>
+            <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-[#E29578]" /> 7:00 PM</span>
             <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-[#E29578]" /> Hotel Jaragua, Santo Domingo</span>
           </div>
         </div>
       </header>
 
-      {/* COUNTDOWN TIMER */}
-      <section className="max-w-3xl mx-auto -mt-12 relative z-20 px-4">
+      {/* CUENTA REGRESIVA + GUARDAR LA FECHA */}
+      <section data-seccion="cuenta_regresiva" className="max-w-3xl mx-auto -mt-12 relative z-20 px-4">
         <div className="bg-[#1E1119] border border-[#E29578]/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
           <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-4">
             {language === "es" ? "CUÁNTO FALTA PARA MI FIESTA DE 15 AÑOS" : "COUNTDOWN TO MY SWEET 15 PARTY"}
@@ -371,19 +318,177 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
             </div>
           </div>
 
-          <a
-            href={createGoogleCalendarUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#E29578] text-[#120B10] text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-[#FFCAD4] transition-colors shadow-sm"
-          >
-            <Calendar className="w-4 h-4" /> {language === "es" ? "Agregar a mi Google Calendar" : "Add to Google Calendar"}
-          </a>
+          <p className="text-[11px] uppercase tracking-widest text-gray-400 font-bold mb-3">
+            {language === "es" ? "Guardar la fecha" : "Save the date"}
+          </p>
+          <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3">
+            <a
+              href={createGoogleCalendarUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-[#E29578] text-[#120B10] text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-[#FFCAD4] transition-colors shadow-sm"
+            >
+              <Calendar className="w-4 h-4" /> Google Calendar
+            </a>
+            <a
+              href={createIcsUrl()}
+              download="valeria-15-anos.ics"
+              className="inline-flex items-center justify-center gap-2 bg-black/60 border border-[#E29578]/50 text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-black transition-colors"
+            >
+              <CalendarPlus className="w-4 h-4 text-[#E29578]" /> Apple / Outlook (.ics)
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* HISTORIA / MENSAJE DE VALERIA */}
+      <section id="historia" data-seccion="historia" className="py-20 px-4 max-w-3xl mx-auto text-center scroll-mt-20">
+        <Heart className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
+        <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
+          {language === "es" ? "UNAS PALABRAS DE VALERIA" : "A FEW WORDS FROM VALERIA"}
+        </span>
+        <h2 className="text-3xl font-serif font-bold text-white mb-8">
+          {language === "es" ? "Mi Historia" : "My Story"}
+        </h2>
+        <div className="bg-[#1E1119] p-8 rounded-3xl border border-[#E29578]/30 shadow-xl space-y-4 text-sm text-gray-300 leading-relaxed">
+          <p>
+            {language === "es"
+              ? "Quince años pasan volando. Recuerdo mis primeras clases de ballet, los domingos de dominó con mi abuelo y cada verano en la playa con mis primas. Todo eso me trajo hasta aquí."
+              : "Fifteen years fly by. I remember my first ballet classes, Sunday dominoes with my grandfather and every summer at the beach with my cousins. All of it brought me here."}
+          </p>
+          <p>
+            {language === "es"
+              ? "Esta noche quiero abrazar a quienes han estado en cada capítulo: mi familia, mis amigas y mis maestros. No imagino esta celebración sin ustedes."
+              : "Tonight I want to hug the people who have been in every chapter: my family, my friends and my teachers. I cannot imagine this celebration without you."}
+          </p>
+          <p className="font-serif italic text-lg text-[#FFCAD4]">— Valeria Sofía</p>
+        </div>
+      </section>
+
+      {/* LUGAR, FECHA Y HORA */}
+      <section id="ubicacion" data-seccion="detalles" className="py-16 px-4 max-w-5xl mx-auto scroll-mt-20">
+        <div className="text-center mb-10">
+          <MapPin className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
+          <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
+            {language === "es" ? "DÓNDE Y CUÁNDO" : "WHERE & WHEN"}
+          </span>
+          <h2 className="text-3xl font-serif font-bold text-white">
+            {language === "es" ? "Lugar, Fecha y Hora" : "Place, Date & Time"}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {[
+            {
+              key: "misa",
+              icon: <Heart className="w-7 h-7 text-[#E29578] mb-3" />,
+              label: language === "es" ? "Misa de Acción de Gracias" : "Thanksgiving Mass",
+              name: language === "es" ? "Parroquia San Judas Tadeo" : "San Judas Tadeo Parish",
+              address: "Av. Winston Churchill 120, Santo Domingo",
+              when: language === "es" ? "Domingo 20 de septiembre · 7:00 PM" : "Sunday, September 20 · 7:00 PM",
+              maps: "https://maps.google.com/?q=Parroquia+San+Judas+Tadeo+Santo+Domingo",
+              waze: "https://waze.com/ul?q=Parroquia+San+Judas+Tadeo+Santo+Domingo",
+              embed: false,
+            },
+            {
+              key: "fiesta",
+              icon: <PartyPopper className="w-7 h-7 text-[#E29578] mb-3" />,
+              label: language === "es" ? "Recepción y Fiesta" : "Reception & Party",
+              name: "Grand Ballroom — Hotel Jaragua",
+              address: "Av. George Washington, Santo Domingo",
+              when: language === "es" ? "Domingo 20 de septiembre · 8:30 PM" : "Sunday, September 20 · 8:30 PM",
+              maps: "https://maps.google.com/?q=Renaissance+Santo+Domingo+Jaragua",
+              waze: "https://waze.com/ul?q=Hotel+Jaragua+Santo+Domingo",
+              embed: true,
+            },
+          ].map((v) => (
+            <div key={v.key} className="bg-[#1E1119] p-6 rounded-3xl border border-[#E29578]/30">
+              {v.icon}
+              <p className="text-xs text-[#E29578] font-bold uppercase tracking-wider mb-1">{v.label}</p>
+              <h3 className="text-xl font-bold text-white mb-1">{v.name}</h3>
+              <p className="text-xs text-gray-400 mb-1">{v.address}</p>
+              <p className="text-sm text-[#FFCAD4] font-bold mb-4 flex items-center gap-1.5">
+                <Clock className="w-4 h-4" /> {v.when}
+              </p>
+
+              {v.embed && (
+                <div className="rounded-2xl overflow-hidden border border-[#E29578]/30 h-40 mb-4 shadow-inner">
+                  <iframe
+                    title="Hotel Jaragua Santo Domingo"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.567023326127!2d-69.89736862398273!3d18.45781218262276!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8ea559590e38a2e1%3A0xb351508db86be778!2sRenaissance%20Santo%20Domingo%20Jaragua%20Hotel%20%26%20Casino!5e0!3m2!1ses!2sdo!4v1700000000000!5m2!1ses!2sdo"
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                  ></iframe>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 mb-3">
+                <a
+                  href={v.maps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-[#E29578] text-[#120B10] font-bold text-xs py-3 rounded-xl text-center uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FFCAD4] transition-colors"
+                >
+                  Google Maps <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={v.waze}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-black/60 border border-[#E29578]/50 text-white font-bold text-xs py-3 rounded-xl text-center uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-black transition-colors"
+                >
+                  Waze <Navigation className="w-3.5 h-3.5 text-[#E29578]" />
+                </a>
+              </div>
+              <button
+                onClick={() => copyToClipboard(`${v.name}, ${v.address}`, v.key)}
+                className="w-full text-xs text-gray-300 hover:text-white flex items-center justify-center gap-2 py-2"
+              >
+                {copiedAccount === v.key ? <Check className="w-4 h-4 text-[#E29578]" /> : <Copy className="w-4 h-4 text-[#E29578]" />}
+                {copiedAccount === v.key ? (language === "es" ? "¡Dirección copiada!" : "Address copied!") : (language === "es" ? "Copiar dirección" : "Copy address")}
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CÓDIGO DE VESTIMENTA */}
+      <section id="vestimenta" data-seccion="dress_code" className="py-16 px-4 max-w-3xl mx-auto scroll-mt-20">
+        <div className="bg-[#1E1119] p-6 sm:p-8 rounded-3xl border border-[#E29578]/30 text-center">
+          <Shirt className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
+          <h2 className="text-3xl font-serif font-bold text-white mb-2">{language === "es" ? "Código de Vestimenta" : "Dress Code"}</h2>
+          <p className="text-xs text-[#E29578] font-bold uppercase tracking-wider mb-3">
+            {language === "es" ? "Glamour & Elegancia (Etiqueta Formal)" : "Glamour & Elegance (Formal Attire)"}
+          </p>
+          <p className="text-xs text-gray-300 leading-relaxed mb-6 max-w-md mx-auto">
+            {language === "es"
+              ? "Te invitamos a lucir espectacular. Traje formal u oscuro para caballeros y vestido de fiesta de gala para las damas."
+              : "Gentlemen in formal suits, ladies in evening gala gowns."}
+          </p>
+
+          <div className="bg-[#120B10] p-4 rounded-2xl border border-[#E29578]/30 mb-4 max-w-md mx-auto">
+            <span className="text-[11px] text-gray-400 block mb-2 font-bold uppercase">
+              {language === "es" ? "Paleta de colores sugerida:" : "Suggested color palette:"}
+            </span>
+            <div className="flex gap-3 justify-center">
+              <div className="w-8 h-8 rounded-full bg-[#E29578] border border-white/40 shadow" title="Rose Gold"></div>
+              <div className="w-8 h-8 rounded-full bg-[#D4AF37] border border-white/40 shadow" title="Dorado Champagne"></div>
+              <div className="w-8 h-8 rounded-full bg-[#E8C5C8] border border-white/40 shadow" title="Rosado Pastel"></div>
+              <div className="w-8 h-8 rounded-full bg-[#2A1E29] border border-white/40 shadow" title="Negro Elegante"></div>
+            </div>
+            <p className="text-[10px] text-gray-400 italic mt-3">
+              ⚠️ {language === "es" ? "El color Rose Gold & Esmeralda están reservados para la quinceañera." : "Rose Gold & Emerald are reserved for the birthday girl."}
+            </p>
+          </div>
+
+          <p className="text-xs text-gray-400 italic">
+            {language === "es" ? "¡Prepárate para vivir una noche inolvidable repleta de magia!" : "Get ready for an unforgettable night!"}
+          </p>
         </div>
       </section>
 
       {/* ITINERARIO DE LA FIESTA */}
-      <section id="programa" className="py-20 px-4 max-w-3xl mx-auto text-center scroll-mt-20">
+      <section id="programa" data-seccion="cronograma" className="py-20 px-4 max-w-3xl mx-auto text-center scroll-mt-20">
         <Clock className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
         <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
           {language === "es" ? "CRONOGRAMA DE LA NOCHE" : "EVENING TIMELINE"}
@@ -433,8 +538,40 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
         </div>
       </section>
 
+      {/* CORTE DE HONOR Y PADRINOS */}
+      <section id="padrinos" data-seccion="padrinos" className="py-20 px-4 max-w-4xl mx-auto text-center scroll-mt-20">
+        <Crown className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
+        <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
+          {language === "es" ? "LAS PERSONAS MÁS ESPECIALES" : "THE MOST SPECIAL PEOPLE"}
+        </span>
+        <h2 className="text-3xl font-serif font-bold text-white mb-8">
+          {language === "es" ? "Corte de Honor y Padrinos" : "Honor Court & Godparents"}
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          {[
+            { name: "Carmen & Manuel Rivas", role: language === "es" ? "Mis padres" : "My parents", initials: "CM" },
+            { name: "Lucía Peña", role: language === "es" ? "Madrina de honor" : "Godmother of honor", initials: "LP" },
+            { name: "Andrés Mejía", role: language === "es" ? "Padrino de honor" : "Godfather of honor", initials: "AM" },
+            { name: "Mateo Rivas", role: language === "es" ? "Mi hermano · Chambelán de honor" : "My brother · Escort of honor", initials: "MR" },
+            { name: "Sofía Gómez", role: language === "es" ? "Mi mejor amiga · Dama de honor" : "My best friend · Maid of honor", initials: "SG" },
+            { name: "Camila Fernández", role: language === "es" ? "Mi prima · Dama de honor" : "My cousin · Maid of honor", initials: "CF" },
+          ].map((p) => (
+            <div key={p.name} className="bg-[#1E1119] p-5 rounded-2xl border border-[#E29578]/30 flex items-center gap-4">
+              <span className="w-12 h-12 shrink-0 rounded-full border border-[#E29578] bg-black/40 flex items-center justify-center text-[#E29578] font-serif font-bold text-sm" aria-hidden="true">
+                {p.initials}
+              </span>
+              <div>
+                <h3 className="font-bold text-white text-base">{p.name}</h3>
+                <p className="text-xs text-[#FFCAD4] mt-0.5">{p.role}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* GALERÍA DE FOTOS DE VALERIA */}
-      <section id="galeria" className="py-20 px-4 max-w-5xl mx-auto text-center scroll-mt-20">
+      <section id="galeria" data-seccion="galeria" className="py-20 px-4 max-w-5xl mx-auto text-center scroll-mt-20">
         <Camera className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
         <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
           {language === "es" ? "SESIÓN DE FOTOS DE QUINCE" : "PHOTO SHOOT GALLERY"}
@@ -486,180 +623,8 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
         </div>
       )}
 
-      {/* SECCIÓN PLAYLIST & MÚSICA */}
-      <section id="playlist" className="py-20 px-4 max-w-4xl mx-auto scroll-mt-20">
-        <div className="bg-[#1E1119] p-8 sm:p-10 rounded-3xl border border-[#E29578]/40 shadow-2xl">
-          <div className="text-center mb-8">
-            <Disc className="w-8 h-8 text-[#E29578] mx-auto mb-3 animate-spin-slow" />
-            <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
-              {language === "es" ? "LA MÚSICA DE LA NOCHE" : "PARTY PLAYLIST & REQUESTS"}
-            </span>
-            <h2 className="text-3xl font-serif font-bold text-white mb-2">
-              {language === "es" ? "Playlist de la Quinceañera" : "Vote & Request Songs"}
-            </h2>
-            <p className="text-xs text-gray-300 max-w-md mx-auto">
-              {language === "es" 
-                ? "¡Tú pones el ritmo! Vota por tus canciones favoritas o sugiere la canción que no puede faltar en la fiesta."
-                : "Help build the party vibe! Vote for your favorite tracks or add your song request for the DJ."}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Song List & Voting */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
-                <Music className="w-4 h-4 text-[#E29578]" /> {language === "es" ? "Canciones Populares" : "Top Voted Songs"}
-              </h3>
-              
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                {songList.map((song) => (
-                  <div key={song.id} className="bg-[#120B10] p-3.5 rounded-2xl border border-[#E29578]/20 flex items-center justify-between gap-3 text-xs">
-                    <div className="overflow-hidden">
-                      <span className="font-bold text-white block truncate">{song.title}</span>
-                      <span className="text-gray-400 text-[10px]">{song.artist} · <span className="text-[#E29578]">{song.requestedBy}</span></span>
-                    </div>
-
-                    <button
-                      onClick={() => handleVoteSong(song.id)}
-                      className="bg-[#1E1119] border border-[#E29578]/40 hover:bg-[#E29578] hover:text-[#120B10] text-[#E29578] font-bold px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5 shrink-0"
-                    >
-                      <ThumbsUp className="w-3.5 h-3.5" />
-                      <span>{song.votes}</span>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Add Song Form */}
-            <div className="bg-[#120B10] p-6 rounded-2xl border border-[#E29578]/30 flex flex-col justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
-                  <Radio className="w-4 h-4 text-[#E29578]" /> {language === "es" ? "Sugerir Nueva Canción" : "Suggest a Track"}
-                </h3>
-                <p className="text-xs text-gray-400 mb-4">
-                  {language === "es" ? "Ingresa el nombre del tema para que el DJ lo incluya en la hora loca." : "Submit a song title for the DJ list."}
-                </p>
-
-                <form onSubmit={handleAddSong} className="space-y-3">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-gray-300 mb-1">{language === "es" ? "Nombre de la Canción *" : "Song Name *"}</label>
-                    <input
-                      type="text"
-                      required
-                      value={newSongTitle}
-                      onChange={(e) => setNewSongTitle(e.target.value)}
-                      placeholder="Ej. Pepas / Tití Me Preguntó"
-                      className="w-full bg-[#1E1119] border border-[#E29578]/30 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-[#E29578]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-gray-300 mb-1">{language === "es" ? "Artista (Opcional)" : "Artist (Optional)"}</label>
-                    <input
-                      type="text"
-                      value={newSongArtist}
-                      onChange={(e) => setNewSongArtist(e.target.value)}
-                      placeholder="Ej. Farruko"
-                      className="w-full bg-[#1E1119] border border-[#E29578]/30 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-[#E29578]"
-                    />
-                  </div>
-
-                  {songAdded && (
-                    <p className="text-xs text-emerald-400 font-medium">{language === "es" ? "¡Canción agregada a la lista!" : "Song added to playlist!"}</p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="w-full bg-[#E29578] text-[#120B10] font-bold text-xs uppercase py-3 rounded-xl hover:bg-[#FFCAD4] transition-colors flex items-center justify-center gap-2 mt-2"
-                  >
-                    <Send className="w-3.5 h-3.5" /> {language === "es" ? "Agregar a la Playlist" : "Add to Playlist"}
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* UBICACIÓN & DRESS CODE */}
-      <section id="ubicacion" className="py-16 px-4 max-w-5xl mx-auto scroll-mt-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          
-          <div className="bg-[#1E1119] p-6 rounded-3xl border border-[#E29578]/30">
-            <MapPin className="w-8 h-8 text-[#E29578] mb-3" />
-            <h3 className="text-2xl font-bold text-white mb-1">{language === "es" ? "Lugar del Evento" : "Venue Location"}</h3>
-            <p className="text-sm text-[#FFCAD4] font-bold mb-1">Grand Ballroom — Hotel Jaragua</p>
-            <p className="text-xs text-gray-400 mb-4">Av. George Washington, Santo Domingo</p>
-
-            <div className="rounded-2xl overflow-hidden border border-[#E29578]/30 h-48 mb-4 shadow-inner">
-              <iframe
-                title="Hotel Jaragua Santo Domingo"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.567023326127!2d-69.89736862398273!3d18.45781218262276!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8ea559590e38a2e1%3A0xb351508db86be778!2sRenaissance%20Santo%20Domingo%20Jaragua%20Hotel%20%26%20Casino!5e0!3m2!1ses!2sdo!4v1700000000000!5m2!1ses!2sdo"
-                className="w-full h-full border-0"
-                loading="lazy"
-              ></iframe>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <a
-                href="https://maps.google.com/?q=Renaissance+Santo+Domingo+Jaragua"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#E29578] text-[#120B10] font-bold text-xs py-3 rounded-xl text-center uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FFCAD4] transition-colors"
-              >
-                Google Maps <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://waze.com/ul?q=Hotel+Jaragua+Santo+Domingo"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-black/60 border border-[#E29578]/50 text-white font-bold text-xs py-3 rounded-xl text-center uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-black transition-colors"
-              >
-                Abrir Waze <Navigation className="w-3.5 h-3.5 text-[#E29578]" />
-              </a>
-            </div>
-          </div>
-
-          <div id="vestimenta" className="bg-[#1E1119] p-6 rounded-3xl border border-[#E29578]/30 flex flex-col justify-between scroll-mt-20">
-            <div>
-              <Sparkles className="w-8 h-8 text-[#E29578] mb-3" />
-              <h3 className="text-2xl font-bold text-white mb-2">{language === "es" ? "Código de Vestimenta" : "Dress Code"}</h3>
-              <p className="text-xs text-[#E29578] font-bold uppercase tracking-wider mb-3">
-                {language === "es" ? "Glamour & Elegancia (Etiqueta Formal)" : "Glamour & Elegance (Formal Attire)"}
-              </p>
-              <p className="text-xs text-gray-300 leading-relaxed mb-6">
-                {language === "es" 
-                  ? "Te invitamos a lucir espectacular. Traje formal u oscuro para caballeros y vestido de fiesta de gala para las damas."
-                  : "Gentlemen in formal suits, ladies in evening gala gowns."}
-              </p>
-
-              <div className="bg-[#120B10] p-4 rounded-2xl border border-[#E29578]/30 mb-4">
-                <span className="text-[11px] text-gray-400 block mb-2 font-bold uppercase">
-                  {language === "es" ? "Paleta de colores sugerida:" : "Suggested color palette:"}
-                </span>
-                <div className="flex gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#E29578] border border-white/40 shadow" title="Rose Gold"></div>
-                  <div className="w-8 h-8 rounded-full bg-[#D4AF37] border border-white/40 shadow" title="Dorado Champagne"></div>
-                  <div className="w-8 h-8 rounded-full bg-[#E8C5C8] border border-white/40 shadow" title="Rosado Pastel"></div>
-                  <div className="w-8 h-8 rounded-full bg-[#2A1E29] border border-white/40 shadow" title="Negro Elegante"></div>
-                </div>
-                <p className="text-[10px] text-gray-400 italic mt-3">
-                  ⚠️ {language === "es" ? "El color Rose Gold & Esmeralda están reservados para la quinceañera." : "Rose Gold & Emerald are reserved for the birthday girl."}
-                </p>
-              </div>
-            </div>
-
-            <p className="text-xs text-gray-400 italic text-center">
-              {language === "es" ? "¡Prepárate para vivir una noche inolvidable repleta de magia!" : "Get ready for an unforgettable night!"}
-            </p>
-          </div>
-
-        </div>
-      </section>
-
       {/* LLUVIA DE SOBRES / MESA DE REGALOS */}
-      <section id="regalos" className="py-16 px-4 max-w-3xl mx-auto text-center scroll-mt-20">
+      <section id="regalos" data-seccion="regalos" className="py-16 px-4 max-w-3xl mx-auto text-center scroll-mt-20">
         <div className="bg-[#1E1119] p-8 rounded-3xl border border-[#E29578]/40 shadow-xl">
           <Gift className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
           <h2 className="text-3xl font-serif font-bold text-white mb-3">
@@ -705,80 +670,68 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
         </div>
       </section>
 
-      {/* LIBRO DE FIRMAS / BUENOS DESEOS */}
-      <section id="muro" className="py-16 px-4 max-w-3xl mx-auto text-center scroll-mt-20">
-        <MessageSquare className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
-        <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
-          {language === "es" ? "MURO DE FIRMAS DIGITAL" : "GUESTBOOK & WISHES WALL"}
-        </span>
-        <h2 className="text-3xl font-serif font-bold text-white mb-2">
-          {language === "es" ? "Mensajes de Felicitación" : "Sweet Messages"}
-        </h2>
-        <p className="text-xs text-gray-300 mb-8">
-          {language === "es" ? "Déjale un mensaje especial a Valeria para sus 15 años." : "Leave a special wish for Valeria's 15th birthday."}
-        </p>
+      {/* AVISOS PARA LOS INVITADOS */}
+      <section id="notas" data-seccion="notas" className="py-16 px-4 max-w-4xl mx-auto scroll-mt-20">
+        <div className="text-center mb-8">
+          <Info className="w-8 h-8 text-[#E29578] mx-auto mb-3" />
+          <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
+            {language === "es" ? "PARA QUE TODO SALGA PERFECTO" : "TO MAKE IT PERFECT"}
+          </span>
+          <h2 className="text-3xl font-serif font-bold text-white">
+            {language === "es" ? "Avisos para los Invitados" : "Notices for Guests"}
+          </h2>
+        </div>
 
-        <form onSubmit={handleAddWish} className="bg-[#1E1119] p-6 sm:p-8 rounded-3xl border border-[#E29578]/30 text-left mb-8 space-y-4">
-          <div>
-            <label className="block text-xs font-bold uppercase text-gray-300 mb-1">{language === "es" ? "Tu Nombre o Familia *" : "Your Name / Family *"}</label>
-            <input
-              type="text"
-              required
-              value={newWishName}
-              onChange={(e) => setNewWishName(e.target.value)}
-              placeholder="Ej. Tía Sofia & Tío Carlos"
-              className="w-full bg-[#120B10] border border-[#E29578]/30 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-[#E29578]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase text-gray-300 mb-1">{language === "es" ? "Tus Palabras de Felicitación *" : "Your Words & Blessing *"}</label>
-            <textarea
-              rows={3}
-              required
-              value={newWishText}
-              onChange={(e) => setNewWishText(e.target.value)}
-              placeholder={language === "es" ? "Escribe tus mejores deseos para Valeria aquí..." : "Write your wishes here..."}
-              className="w-full bg-[#120B10] border border-[#E29578]/30 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-[#E29578] resize-none"
-            ></textarea>
-          </div>
-
-          {wishPublished && (
-            <div className="bg-emerald-950/80 text-emerald-300 text-xs p-3 rounded-xl flex items-center gap-2 border border-emerald-500/40">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{language === "es" ? "¡Tu mensaje ha sido publicado en el libro de firmas!" : "Your message has been posted on the guestbook!"}</span>
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="w-full bg-[#E29578] text-[#120B10] font-bold text-xs uppercase py-3.5 rounded-xl hover:bg-[#FFCAD4] transition-colors flex items-center justify-center gap-2 shadow"
-          >
-            <Send className="w-3.5 h-3.5" /> {language === "es" ? "Publicar Mi Mensaje" : "Post My Wish"}
-          </button>
-        </form>
-
-        <div className="space-y-4 text-left">
-          {wishes.map((item) => (
-            <div key={item.id} className="bg-[#1E1119]/90 p-5 rounded-2xl border border-[#E29578]/30">
-              <div className="flex justify-between items-center mb-1">
-                <span className="font-bold text-sm text-[#FFCAD4]">{item.name}</span>
-                <span className="text-[10px] text-gray-400">{item.date}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {[
+            {
+              icon: <Car className="w-5 h-5 text-[#E29578]" />,
+              title: language === "es" ? "Parqueo" : "Parking",
+              text: language === "es"
+                ? "El hotel ofrece valet parking sin costo para los invitados. Presenta esta invitación al llegar."
+                : "The hotel offers complimentary valet parking for guests. Show this invitation on arrival.",
+            },
+            {
+              icon: <Baby className="w-5 h-5 text-[#E29578]" />,
+              title: language === "es" ? "Niños" : "Children",
+              text: language === "es"
+                ? "Los niños son bienvenidos hasta las 10:30 PM. Habrá menú infantil y un rincón con una cuidadora."
+                : "Children are welcome until 10:30 PM. A kids' menu and a supervised play corner will be available.",
+            },
+            {
+              icon: <BedDouble className="w-5 h-5 text-[#E29578]" />,
+              title: language === "es" ? "Hospedaje" : "Lodging",
+              text: language === "es"
+                ? "Tarifa especial para invitados en el Hotel Jaragua. Reserva antes del 1 de septiembre mencionando «Valeria 15»."
+                : "Special guest rate at Hotel Jaragua. Book before September 1 mentioning “Valeria 15”.",
+            },
+            {
+              icon: <Clock className="w-5 h-5 text-[#E29578]" />,
+              title: language === "es" ? "Puntualidad" : "Punctuality",
+              text: language === "es"
+                ? "La misa comienza puntual a las 7:00 PM. Te pedimos llegar 15 minutos antes."
+                : "Mass starts sharp at 7:00 PM. Please arrive 15 minutes early.",
+            },
+          ].map((n) => (
+            <div key={n.title} className="bg-[#1E1119] p-5 rounded-2xl border border-[#E29578]/30">
+              <div className="flex items-center gap-2 mb-2">
+                {n.icon}
+                <h3 className="font-bold text-white text-sm uppercase tracking-wider">{n.title}</h3>
               </div>
-              <p className="text-xs text-gray-300 italic">"{item.text}"</p>
+              <p className="text-xs text-gray-300 leading-relaxed">{n.text}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* RSVP FORM */}
-      <section id="rsvp" className="py-20 px-4 bg-[#1E1119] border-t border-[#E29578]/30 scroll-mt-20">
+      <section id="rsvp" data-seccion="rsvp" className="py-20 px-4 bg-[#1E1119] border-t border-[#E29578]/30 scroll-mt-20">
         <div className="max-w-2xl mx-auto text-center">
           <span className="text-xs uppercase tracking-widest text-[#E29578] font-bold block mb-1">
             {language === "es" ? "CONFIRMA TU ASISTENCIA" : "CONFIRM YOUR ATTENDANCE"}
           </span>
           <h2 className="text-3xl font-serif font-bold text-white mb-2">
-            {language === "es" ? "Pases e Invitaciones (RSVP)" : "RSVP & Passes"}
+            {language === "es" ? "Confirmación de Asistencia (RSVP)" : "RSVP"}
           </h2>
           <p className="text-xs text-gray-300 mb-8">{language === "es" ? "Por favor confirma tu presencia antes del 5 de Septiembre." : "Please confirm by September 5."}</p>
 
@@ -827,16 +780,16 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase text-gray-300 mb-1">{language === "es" ? "Pases Asignados" : "Guest Passes"}</label>
+                  <label className="block text-xs font-bold uppercase text-gray-300 mb-1">{language === "es" ? "Personas" : "Guests"}</label>
                   <select
                     value={rsvpData.guestCount}
                     onChange={(e) => setRsvpData({ ...rsvpData, guestCount: Number(e.target.value) })}
                     className="w-full bg-[#1E1119] border border-[#E29578]/30 rounded-xl p-3 text-sm text-white focus:outline-none"
                   >
-                    <option value={1}>{language === "es" ? "1 Pase Individual" : "1 Individual Pass"}</option>
-                    <option value={2}>{language === "es" ? "2 Pases (Acompañante)" : "2 Passes (+1 Guest)"}</option>
-                    <option value={3}>{language === "es" ? "3 Pases" : "3 Passes"}</option>
-                    <option value={4}>{language === "es" ? "4 Pases Familiares" : "4 Family Passes"}</option>
+                    <option value={1}>{language === "es" ? "1 persona" : "1 guest"}</option>
+                    <option value={2}>{language === "es" ? "2 personas (con acompañante)" : "2 guests (+1)"}</option>
+                    <option value={3}>{language === "es" ? "3 personas" : "3 guests"}</option>
+                    <option value={4}>{language === "es" ? "4 personas (familia)" : "4 guests (family)"}</option>
                   </select>
                 </div>
               </div>
@@ -875,27 +828,27 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold uppercase text-gray-300 mb-1">{language === "es" ? "¿Qué canción te hará bailar toda la noche?" : "What song will get you on the dance floor?"}</label>
-                <input
-                  type="text"
-                  value={rsvpData.songRequest || ""}
-                  onChange={(e) => setRsvpData({ ...rsvpData, songRequest: e.target.value })}
-                  placeholder="Ej. Tití Me Preguntó / Pepas / Bailando"
-                  className="w-full bg-[#1E1119] border border-[#E29578]/30 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-[#E29578]"
-                />
-              </div>
-
               <button
                 type="submit"
                 className="w-full bg-[#E29578] text-[#120B10] font-bold text-xs uppercase py-3.5 rounded-xl flex items-center justify-center gap-2 hover:bg-[#FFCAD4] transition-colors shadow-lg"
               >
                 <Send className="w-4 h-4" />
-                {language === "es" ? "Confirmar Pase en WhatsApp" : "Confirm Pass via WhatsApp"}
+                {language === "es" ? "Confirmar por WhatsApp" : "Confirm via WhatsApp"}
               </button>
             </form>
           )}
         </div>
+      </section>
+
+      {/* MENSAJE FINAL */}
+      <section data-seccion="mensaje_final" className="py-20 px-4 max-w-2xl mx-auto text-center">
+        <Heart className="w-8 h-8 text-[#E29578] mx-auto mb-4" />
+        <p className="font-serif italic text-2xl text-[#FFCAD4] leading-relaxed mb-4">
+          {language === "es"
+            ? "Gracias por ser parte de mi historia. Te espero para brillar juntos esta noche."
+            : "Thank you for being part of my story. I can’t wait to shine with you tonight."}
+        </p>
+        <p className="text-sm text-gray-400">— Valeria Sofía</p>
       </section>
 
       {/* WATERMARK FOOTER */}

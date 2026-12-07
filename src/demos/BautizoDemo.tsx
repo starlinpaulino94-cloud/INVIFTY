@@ -1,16 +1,18 @@
 import { useState, FormEvent } from "react";
 import {
   ArrowRight,
+  Baby,
   Calendar,
+  CalendarPlus,
+  Car,
   Check,
   Church,
   Copy,
-  Gift,
   Heart,
-  MapPin,
+  Info,
   Navigation,
-  Quote,
   Send,
+  Shirt,
   Sparkles,
   Utensils,
 } from "lucide-react";
@@ -69,16 +71,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
-  const [copiedGift, setCopiedGift] = useState(false);
-
-  const [blessings, setBlessings] = useState([
-    { id: "1", name: "Padrino Carlos", text: "Un privilegio ser tu guía espiritual, mi niña amada. Que el Señor derrame infinitas bendiciones sobre tu vida.", date: lx("Hace 1 día", "1 day ago") },
-    { id: "2", name: "Familia Rivas Santos", text: "Acompañándolos con todo el corazón en este sagrado sacramento.", date: lx("Hace 2 días", "2 days ago") },
-    { id: "3", name: "Abuelos Gómez", text: "Sofía María, llegaste para llenar de luz esta familia. Te esperamos en la Catedral.", date: lx("Hace 3 días", "3 days ago") },
-  ]);
-  const [blessingName, setBlessingName] = useState("");
-  const [blessingText, setBlessingText] = useState("");
-  const [blessingPublished, setBlessingPublished] = useState(false);
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
 
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
     fullName: "",
@@ -122,21 +115,17 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
     setRsvpSubmitted(true);
   };
 
-  const handleAddBlessing = (e: FormEvent) => {
-    e.preventDefault();
-    if (!blessingName.trim() || !blessingText.trim()) return;
-    setBlessings([{ id: String(Date.now()), name: blessingName.trim(), text: blessingText.trim(), date: lx("Justo ahora", "Just now") }, ...blessings]);
-    setBlessingName("");
-    setBlessingText("");
-    setBlessingPublished(true);
-    setTimeout(() => setBlessingPublished(false), 4000);
+  const copyAddress = (key: string, text: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedAddress(key);
+    setTimeout(() => setCopiedAddress(null), 2500);
   };
 
-  const copyGift = () => {
-    navigator.clipboard?.writeText("Banco Popular · 703-55182-4 · Familia Almanzar Santos");
-    setCopiedGift(true);
-    setTimeout(() => setCopiedGift(false), 2500);
-  };
+  const googleCalendarUrl =
+    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent("Bautizo de Sofía María") +
+    "&dates=20261122T143000Z/20261122T190000Z" +
+    "&location=" + encodeURIComponent("Catedral Primada de América, Santo Domingo");
 
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -160,11 +149,42 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
     URL.revokeObjectURL(link.href);
   };
 
-  const programme = [
-    { time: "10:30 AM", icon: Church, es: "Santa misa y sacramento", en: "Holy mass and sacrament", d_es: "Catedral Primada de América, Zona Colonial.", d_en: "Catedral Primada de América, Colonial Zone." },
-    { time: "11:45 AM", icon: Sparkles, es: "Fotografías familiares", en: "Family photographs", d_es: "En el atrio, con los padrinos y abuelos.", d_en: "In the atrium, with godparents and grandparents." },
-    { time: "12:30 PM", icon: Utensils, es: "Almuerzo de celebración", en: "Celebration lunch", d_es: "Restaurante Pepperoni, salón privado.", d_en: "Pepperoni Restaurant, private room." },
-    { time: "2:30 PM", icon: Heart, es: "Brindis y palabras", en: "Toast and words", d_es: "Agradecimiento de los padres y padrinos.", d_en: "Words of thanks from parents and godparents." },
+  const godparents = [
+    { role: lx("Padre", "Father"), name: "Miguel Almanzar" },
+    { role: lx("Madre", "Mother"), name: "Lucía Santos de Almanzar" },
+    { role: lx("Padrino", "Godfather"), name: "Carlos Manuel Rivas" },
+    { role: lx("Madrina", "Godmother"), name: "Isabella Santos Gómez" },
+  ];
+
+  const notices = [
+    {
+      icon: Car,
+      es: "Parqueo",
+      en: "Parking",
+      d_es: "El parqueo público más cercano a la Catedral está en la calle Las Damas; llega con 20 minutos de margen.",
+      d_en: "The nearest public parking to the Cathedral is on Las Damas street; arrive 20 minutes early.",
+    },
+    {
+      icon: Baby,
+      es: "Niños bienvenidos",
+      en: "Children welcome",
+      d_es: "Los pequeños son bienvenidos en la misa y en el almuerzo; habrá menú infantil.",
+      d_en: "Little ones are welcome at mass and at lunch; a children's menu will be served.",
+    },
+    {
+      icon: Shirt,
+      es: "Respeto al templo",
+      en: "Respect for the church",
+      d_es: "Pedimos hombros cubiertos y silenciar el teléfono durante la ceremonia.",
+      d_en: "Please keep shoulders covered and silence your phone during the ceremony.",
+    },
+    {
+      icon: Info,
+      es: "Hospedaje cercano",
+      en: "Nearby lodging",
+      d_es: "Para quienes viajan, hay hoteles en la Zona Colonial a pocos minutos a pie de la Catedral.",
+      d_en: "For those travelling in, there are hotels in the Colonial Zone a few minutes' walk from the Cathedral.",
+    },
   ];
 
   const field = "w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus-visible:ring-2 transition-colors min-h-[48px]";
@@ -172,12 +192,13 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
 
   const navItems = [
     { id: "sacramento", label: lx("El Sacramento", "The Sacrament") },
-    { id: "programa", label: lx("Programa", "Programme") },
-    { id: "padrinos", label: lx("Padrinos", "Godparents") },
+    { id: "cuenta", label: lx("Cuenta regresiva", "Countdown") },
+    { id: "historia", label: lx("Mensaje", "Message") },
     { id: "lugares", label: lx("Ubicación", "Venues") },
+    { id: "vestimenta", label: lx("Vestimenta", "Dress code") },
+    { id: "padrinos", label: lx("Padrinos", "Godparents") },
     { id: "galeria", label: lx("Galería", "Gallery") },
-    { id: "regalos", label: lx("Detalles", "Gifts") },
-    { id: "muro", label: lx("Bendiciones", "Blessings") },
+    { id: "avisos", label: lx("Avisos", "Notices") },
   ];
 
   return (
@@ -207,7 +228,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
       />
 
       {/* ---------------------------------------------------------------- HERO */}
-      <header id="sacramento" className="relative min-h-[92vh] flex items-center justify-center text-center px-5 overflow-hidden">
+      <header id="sacramento" data-seccion="portada" className="relative min-h-[92vh] flex items-center justify-center text-center px-5 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={HERO}
@@ -262,15 +283,6 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
             </p>
           </Reveal>
 
-          <Reveal delay={420}>
-            <DemoCountdown
-              target={targetDate}
-              accent={GOLD}
-              cell="#FFFFFFCC"
-              labels={{ days: lx("Días", "Days"), hours: lx("Horas", "Hours"), minutes: lx("Min", "Min"), seconds: lx("Seg", "Sec") }}
-            />
-          </Reveal>
-
           <Reveal delay={500}>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-10">
               <button
@@ -281,90 +293,80 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
                 {lx("Confirmar asistencia", "Confirm attendance")}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
-              <button
-                onClick={addToCalendar}
-                className="px-8 py-4 border font-semibold text-[11px] uppercase tracking-[0.2em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white"
-                style={{ borderColor: GOLD, color: GOLD }}
-              >
-                <Calendar className="w-4 h-4" aria-hidden="true" />
-                {lx("Guardar la fecha", "Save the date")}
-              </button>
             </div>
           </Reveal>
         </div>
       </header>
 
-      {/* ----------------------------------------------------------- PROGRAMA */}
-      <section id="programa" className="py-24 px-5" style={{ background: IVORY_SOFT }}>
-        <div className="max-w-3xl mx-auto">
+      {/* ------------------------------------------------------ CUENTA REGRESIVA */}
+      <section id="cuenta" data-seccion="cuenta_regresiva" className="py-24 px-5" style={{ background: IVORY_SOFT }}>
+        <div className="max-w-3xl mx-auto text-center">
           <Reveal>
-            <DemoSectionTitle eyebrow={lx("El día", "The day")} title={lx("Programa de la celebración", "Celebration programme")} accent={GOLD} titleColor={FOREST} />
+            <DemoSectionTitle eyebrow={lx("Falta poco", "Almost here")} title={lx("Cuenta regresiva", "Countdown")} accent={GOLD} titleColor={FOREST} />
           </Reveal>
-
-          <ol className="space-y-4">
-            {programme.map((item, idx) => (
-              <li key={item.time}>
-                <Reveal delay={idx * 70}>
-                  <div className="flex items-start gap-5 p-5 sm:p-6 rounded-2xl border bg-white" style={{ borderColor: `${GOLD}33` }}>
-                    <div className="w-12 h-12 shrink-0 rounded-full border flex items-center justify-center" style={{ borderColor: `${GOLD}66`, background: `${GOLD}0F` }}>
-                      <item.icon className="w-5 h-5" style={{ color: GOLD }} aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[10px] uppercase tracking-[0.25em] font-bold block mb-1" style={{ color: GOLD }}>
-                        {item.time}
-                      </span>
-                      <h3 className="font-serif text-xl mb-1" style={{ color: FOREST }}>
-                        {lx(item.es, item.en)}
-                      </h3>
-                      <p className="text-xs opacity-65 leading-relaxed">{lx(item.d_es, item.d_en)}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
+          <Reveal delay={80}>
+            <DemoCountdown
+              target={targetDate}
+              accent={GOLD}
+              cell="#FFFFFFCC"
+              labels={{ days: lx("Días", "Days"), hours: lx("Horas", "Hours"), minutes: lx("Min", "Min"), seconds: lx("Seg", "Sec") }}
+            />
+          </Reveal>
+          <Reveal delay={160}>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center mt-10">
+              <a
+                href={googleCalendarUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-7 py-3.5 text-white font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl shadow-lg transition-transform active:scale-95 min-h-[48px] inline-flex items-center justify-center gap-2"
+                style={{ background: FOREST }}
+              >
+                <Calendar className="w-4 h-4" aria-hidden="true" />
+                {lx("Guardar la fecha · Google Calendar", "Save the date · Google Calendar")}
+              </a>
+              <button
+                onClick={addToCalendar}
+                className="px-7 py-3.5 border font-semibold text-[11px] uppercase tracking-[0.2em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white"
+                style={{ borderColor: GOLD, color: GOLD }}
+              >
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                {lx("Apple / Outlook (.ics)", "Apple / Outlook (.ics)")}
+              </button>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ----------------------------------------------------------- PADRINOS */}
-      <section id="padrinos" className="py-24 px-5">
-        <div className="max-w-3xl mx-auto">
+      {/* ------------------------------------------------------------ HISTORIA */}
+      <section id="historia" data-seccion="historia" className="py-24 px-5">
+        <div className="max-w-2xl mx-auto text-center">
           <Reveal>
-            <DemoSectionTitle
-              eyebrow={lx("Sus guías", "Her guides")}
-              title={lx("Padrinos de bautismo", "Baptism godparents")}
-              accent={GOLD}
-              titleColor={FOREST}
-              subtitle={lx(
-                "Quienes acompañarán a Sofía María en su camino de fe.",
-                "Those who will walk with Sofía María on her path of faith."
-              )}
-            />
+            <DemoSectionTitle eyebrow={lx("De sus padres", "From her parents")} title={lx("Un regalo de Dios", "A gift from God")} accent={GOLD} titleColor={FOREST} />
           </Reveal>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            {[
-              { role: lx("Padrino", "Godfather"), name: "Carlos Manuel Rivas" },
-              { role: lx("Madrina", "Godmother"), name: "Isabella Santos Gómez" },
-            ].map((p, idx) => (
-              <Reveal key={p.name} delay={idx * 100}>
-                <div className="p-8 rounded-3xl border bg-white text-center" style={{ borderColor: `${GOLD}33` }}>
-                  <Heart className="w-7 h-7 mx-auto mb-4" style={{ color: GOLD }} aria-hidden="true" />
-                  <span className="block text-[10px] uppercase tracking-[0.25em] font-bold mb-2" style={{ color: GOLD }}>
-                    {p.role}
-                  </span>
-                  <p className="font-serif text-xl" style={{ color: FOREST }}>
-                    {p.name}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <Reveal delay={100}>
+            <div className="space-y-5 font-serif text-lg sm:text-xl font-light italic leading-relaxed opacity-85">
+              <p>
+                {lx(
+                  "Sofía María llegó a nuestras vidas llenándolo todo de luz. Hoy queremos presentarla ante Dios y su Iglesia, y pedir su bendición para que crezca en fe, amor y esperanza.",
+                  "Sofía María came into our lives and filled everything with light. Today we want to present her before God and His Church, and ask His blessing so she may grow in faith, love and hope."
+                )}
+              </p>
+              <p>
+                {lx(
+                  "Nos haría muy felices compartir este día tan importante con quienes han caminado a nuestro lado.",
+                  "It would make us very happy to share this important day with those who have walked beside us."
+                )}
+              </p>
+              <p className="not-italic text-sm uppercase tracking-[0.25em] font-sans font-semibold pt-2" style={{ color: GOLD }}>
+                Miguel &amp; Lucía
+              </p>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ----------------------------------------------------------- LUGARES */}
-      <section id="lugares" className="py-24 px-5" style={{ background: IVORY_SOFT }}>
+      <section id="lugares" data-seccion="detalles" className="py-24 px-5" style={{ background: IVORY_SOFT }}>
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <DemoSectionTitle eyebrow={lx("Dónde", "Where")} title={lx("Ceremonia y almuerzo", "Ceremony and lunch")} accent={GOLD} titleColor={FOREST} />
@@ -393,6 +395,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
                     name: "Catedral Primada de América",
                     detail: lx("Calle Isabel la Católica, Zona Colonial", "Isabel la Católica St., Colonial Zone"),
                     query: "Catedral+Primada+de+America+Santo+Domingo",
+                    address: "Catedral Primada de América, Calle Isabel la Católica, Zona Colonial, Santo Domingo",
                   },
                   {
                     icon: Utensils,
@@ -400,6 +403,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
                     name: "Restaurante Pepperoni",
                     detail: lx("Salón privado · Santo Domingo", "Private room · Santo Domingo"),
                     query: "Pepperoni+Santo+Domingo",
+                    address: "Restaurante Pepperoni, salón privado, Santo Domingo",
                   },
                 ].map((place) => (
                   <div key={place.name} className="p-7 rounded-3xl border bg-white" style={{ borderColor: `${GOLD}33` }}>
@@ -430,38 +434,87 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
                         <Navigation className="w-4 h-4" aria-hidden="true" /> Waze
                       </a>
                     </div>
+                    <button
+                      onClick={() => copyAddress(place.name, place.address)}
+                      className="mt-3 w-full px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[44px] hover:bg-[#F3EFE4] transition-colors"
+                      style={{ color: copiedAddress === place.name ? GOLD_LIGHT : GOLD }}
+                    >
+                      {copiedAddress === place.name ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                      {copiedAddress === place.name ? lx("¡Copiado!", "Copied!") : lx("Copiar dirección", "Copy address")}
+                    </button>
                   </div>
                 ))}
-
-                <div className="p-7 rounded-3xl border bg-white" style={{ borderColor: `${GOLD}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
-                    <Sparkles className="w-4 h-4" aria-hidden="true" /> {lx("Código de vestimenta", "Dress code")}
-                  </div>
-                  <h3 className="font-serif text-lg mb-3" style={{ color: FOREST }}>
-                    {lx("Formal claro", "Light formal")}
-                  </h3>
-                  <div className="flex items-center gap-3">
-                    {[
-                      { n: lx("Marfil", "Ivory"), c: IVORY_SOFT },
-                      { n: lx("Verde", "Green"), c: FOREST },
-                      { n: lx("Oro", "Gold"), c: GOLD },
-                      { n: lx("Beige", "Beige"), c: "#DCCDB4" },
-                    ].map((c) => (
-                      <div key={c.n} className="text-center">
-                        <span className="block w-11 h-11 rounded-full border mb-1.5" style={{ background: c.c, borderColor: `${GOLD}55` }} aria-hidden="true" />
-                        <span className="text-[9px] opacity-60 uppercase tracking-wider">{c.n}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </div>
             </Reveal>
           </div>
         </div>
       </section>
 
+      {/* ---------------------------------------------------------- DRESS CODE */}
+      <section id="vestimenta" data-seccion="dress_code" className="py-24 px-5">
+        <div className="max-w-2xl mx-auto text-center">
+          <Reveal>
+            <DemoSectionTitle eyebrow={lx("Cómo vestir", "What to wear")} title={lx("Código de vestimenta", "Dress code")} accent={GOLD} titleColor={FOREST} subtitle={lx("Formal claro, sobrio y apropiado para el templo.", "Light formal, understated and suited to the church.")} />
+          </Reveal>
+          <Reveal delay={100}>
+            <div className="p-7 rounded-3xl border bg-white" style={{ borderColor: `${GOLD}33` }}>
+              <div className="flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-4" style={{ color: GOLD }}>
+                <Sparkles className="w-4 h-4" aria-hidden="true" /> {lx("Paleta sugerida", "Suggested palette")}
+              </div>
+              <div className="flex items-center justify-center gap-4">
+                {[
+                  { n: lx("Marfil", "Ivory"), c: IVORY_SOFT },
+                  { n: lx("Verde", "Green"), c: FOREST },
+                  { n: lx("Oro", "Gold"), c: GOLD },
+                  { n: lx("Beige", "Beige"), c: "#DCCDB4" },
+                ].map((c) => (
+                  <div key={c.n} className="text-center">
+                    <span className="block w-12 h-12 rounded-full border mb-1.5" style={{ background: c.c, borderColor: `${GOLD}55` }} aria-hidden="true" />
+                    <span className="text-[9px] opacity-60 uppercase tracking-wider">{c.n}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ----------------------------------------------------------- PADRINOS */}
+      <section id="padrinos" data-seccion="padrinos" className="py-24 px-5" style={{ background: IVORY_SOFT }}>
+        <div className="max-w-4xl mx-auto">
+          <Reveal>
+            <DemoSectionTitle
+              eyebrow={lx("Sus guías", "Her guides")}
+              title={lx("Padres y padrinos", "Parents and godparents")}
+              accent={GOLD}
+              titleColor={FOREST}
+              subtitle={lx(
+                "Quienes acompañarán a Sofía María en su camino de fe.",
+                "Those who will walk with Sofía María on her path of faith."
+              )}
+            />
+          </Reveal>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {godparents.map((p, idx) => (
+              <Reveal key={p.name} delay={idx * 80}>
+                <div className="p-8 rounded-3xl border bg-white text-center h-full" style={{ borderColor: `${GOLD}33` }}>
+                  <Heart className="w-7 h-7 mx-auto mb-4" style={{ color: GOLD }} aria-hidden="true" />
+                  <span className="block text-[10px] uppercase tracking-[0.25em] font-bold mb-2" style={{ color: GOLD }}>
+                    {p.role}
+                  </span>
+                  <p className="font-serif text-xl" style={{ color: FOREST }}>
+                    {p.name}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ------------------------------------------------------------ GALERÍA */}
-      <section id="galeria" className="py-24 px-5">
+      <section id="galeria" data-seccion="galeria" className="py-24 px-5">
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <DemoSectionTitle eyebrow={lx("Sus primeros meses", "Her first months")} title={lx("Galería de Sofía", "Sofía's gallery")} accent={GOLD} titleColor={FOREST} />
@@ -472,88 +525,24 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------ REGALOS */}
-      <section id="regalos" className="py-24 px-5" style={{ background: IVORY_SOFT }}>
-        <div className="max-w-2xl mx-auto text-center">
-          <Reveal>
-            <DemoSectionTitle
-              eyebrow={lx("Un detalle", "A gift")}
-              title={lx("Ahorro para su futuro", "Savings for her future")}
-              accent={GOLD}
-              titleColor={FOREST}
-              subtitle={lx(
-                "Tu presencia y tus oraciones son el mejor regalo. Si deseas tener un detalle, los padres abrieron una cuenta de ahorros a nombre de Sofía.",
-                "Your presence and prayers are the best gift. If you'd like to give something, her parents opened a savings account in Sofía's name."
-              )}
-            />
-          </Reveal>
-
-          <Reveal delay={100}>
-            <div className="p-8 rounded-3xl border bg-white" style={{ borderColor: `${GOLD}33` }}>
-              <Gift className="w-9 h-9 mx-auto mb-4" style={{ color: GOLD }} aria-hidden="true" />
-              <button
-                onClick={copyGift}
-                className="px-7 py-3.5 border text-[11px] font-semibold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] transition-colors hover:bg-[#F3EFE4]"
-                style={{ borderColor: GOLD, color: copiedGift ? GOLD_LIGHT : GOLD }}
-              >
-                {copiedGift ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-                {copiedGift ? lx("¡Copiado!", "Copied!") : lx("Copiar datos bancarios", "Copy bank details")}
-              </button>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ---------------------------------------------------------------- MURO */}
-      <section id="muro" className="py-24 px-5">
+      {/* -------------------------------------------------------------- AVISOS */}
+      <section id="avisos" data-seccion="notas" className="py-24 px-5" style={{ background: IVORY_SOFT }}>
         <div className="max-w-3xl mx-auto">
           <Reveal>
-            <DemoSectionTitle eyebrow={lx("Para Sofía", "For Sofía")} title={lx("Muro de bendiciones", "Wall of blessings")} accent={GOLD} titleColor={FOREST} />
+            <DemoSectionTitle eyebrow={lx("Para que todo salga bien", "To make it smooth")} title={lx("Avisos para los invitados", "Notices for guests")} accent={GOLD} titleColor={FOREST} />
           </Reveal>
-
-          <Reveal>
-            <form onSubmit={handleAddBlessing} className="p-6 sm:p-8 rounded-3xl border bg-white mb-8 space-y-4" style={{ borderColor: `${GOLD}33` }}>
-              <div>
-                <label htmlFor="bautizo-nombre" className="block text-[10px] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-                  {lx("Tu nombre", "Your name")}
-                </label>
-                <input id="bautizo-nombre" type="text" value={blessingName} onChange={(e) => setBlessingName(e.target.value)} placeholder={lx("Ej. Familia Rivas", "E.g. The Rivas family")} className={field} style={fieldStyle} />
-              </div>
-              <div>
-                <label htmlFor="bautizo-mensaje" className="block text-[10px] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-                  {lx("Tu bendición", "Your blessing")}
-                </label>
-                <textarea id="bautizo-mensaje" rows={3} value={blessingText} onChange={(e) => setBlessingText(e.target.value)} placeholder={lx("Escribe unas palabras para Sofía María...", "Write a few words for Sofía María...")} className={`${field} resize-none`} style={fieldStyle} />
-              </div>
-              <button type="submit" className="w-full py-3.5 text-white font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]" style={{ background: FOREST }}>
-                <Send className="w-4 h-4" aria-hidden="true" /> {lx("Publicar bendición", "Post blessing")}
-              </button>
-              {blessingPublished && (
-                <p role="status" aria-live="polite" className="text-xs text-center" style={{ color: GOLD }}>
-                  {lx(
-                    "Tu bendición aparece abajo. En una invitación real quedaría guardada para la familia.",
-                    "Your blessing appears below. In a real invitation it would be saved for the family."
-                  )}
-                </p>
-              )}
-            </form>
-          </Reveal>
-
-          <div className="space-y-4">
-            {blessings.map((b, idx) => (
-              <Reveal key={b.id} delay={idx * 60}>
-                <article className="p-6 rounded-2xl border bg-white relative" style={{ borderColor: `${GOLD}26` }}>
-                  <Quote className="w-7 h-7 absolute top-5 right-5" style={{ color: `${GOLD}33` }} aria-hidden="true" />
-                  <p className="font-serif text-base sm:text-lg italic leading-relaxed mb-4 pr-8" style={{ color: FOREST }}>
-                    “{b.text}”
-                  </p>
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em]">
-                    <span className="font-semibold" style={{ color: GOLD }}>
-                      {b.name}
-                    </span>
-                    <span className="opacity-45">{b.date}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {notices.map((n, idx) => (
+              <Reveal key={n.es} delay={idx * 70}>
+                <div className="p-6 rounded-2xl border bg-white h-full" style={{ borderColor: `${GOLD}33` }}>
+                  <div className="w-11 h-11 mb-4 rounded-full border flex items-center justify-center" style={{ borderColor: `${GOLD}66`, background: `${GOLD}0F` }}>
+                    <n.icon className="w-5 h-5" style={{ color: GOLD }} aria-hidden="true" />
                   </div>
-                </article>
+                  <h3 className="font-serif text-lg mb-1" style={{ color: FOREST }}>
+                    {lx(n.es, n.en)}
+                  </h3>
+                  <p className="text-xs opacity-65 leading-relaxed">{lx(n.d_es, n.d_en)}</p>
+                </div>
               </Reveal>
             ))}
           </div>
@@ -561,7 +550,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
       </section>
 
       {/* --------------------------------------------------------------- RSVP */}
-      <section id="rsvp" className="py-24 px-5 pb-32" style={{ background: IVORY_SOFT }}>
+      <section id="rsvp" data-seccion="rsvp" className="py-24 px-5">
         <div className="max-w-xl mx-auto">
           <Reveal>
             <DemoSectionTitle eyebrow={lx("Te esperamos", "We're expecting you")} title={lx("Confirma tu asistencia", "Confirm your attendance")} accent={GOLD} titleColor={FOREST} />
@@ -636,12 +625,22 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
               {rsvpSubmitted && <DemoRsvpNotice isEs={isEs} tone="light" />}
             </div>
           </Reveal>
+        </div>
+      </section>
 
-          <Reveal delay={200}>
-            <p className="text-center text-xs opacity-50 mt-10 flex items-center gap-2 justify-center">
-              <MapPin className="w-3.5 h-3.5" style={{ color: GOLD }} aria-hidden="true" />
-              {lx("Con amor, la familia Almanzar Santos", "With love, the Almanzar Santos family")}
+      {/* ------------------------------------------------------- MENSAJE FINAL */}
+      <section id="despedida" data-seccion="mensaje_final" className="py-24 px-5 pb-32" style={{ background: IVORY_SOFT }}>
+        <div className="max-w-2xl mx-auto text-center">
+          <Reveal>
+            <Church className="w-8 h-8 mx-auto mb-6" style={{ color: GOLD }} aria-hidden="true" />
+            <p className="font-serif text-2xl sm:text-3xl font-light italic leading-relaxed mb-6" style={{ color: FOREST }}>
+              {lx(
+                "Gracias por acompañarnos en este día de bendición. Que Dios los guarde siempre.",
+                "Thank you for joining us on this day of blessing. May God keep you always."
+              )}
             </p>
+            <DemoDivider accent={GOLD} />
+            <p className="text-xs opacity-60 mt-6">{lx("Con amor, la familia Almanzar Santos", "With love, the Almanzar Santos family")}</p>
           </Reveal>
         </div>
       </section>

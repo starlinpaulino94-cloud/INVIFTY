@@ -217,8 +217,8 @@ export const SEO_PAGES: SeoPageData[] = [
       en: "Digital Invitations for Quinceañeras | Invifty",
     },
     seoDescription: {
-      es: "Invitaciones para 15 años y quinceañeras que impresionan: paletas celestiales y rose gold, itinerario, dress code, muro de felicitaciones y música en un enlace. Hechas en República Dominicana.",
-      en: "Quinceañera invitations that impress: celestial and rose gold palettes, itinerary, dress code, well-wishes wall and music in one link. Made in the Dominican Republic.",
+      es: "Invitaciones para 15 años y quinceañeras que impresionan: paletas celestiales y rose gold, itinerario, dress code, corte de honor y música en un enlace. Hechas en República Dominicana.",
+      en: "Quinceañera invitations that impress: celestial and rose gold palettes, itinerary, dress code, honor court and music in one link. Made in the Dominican Republic.",
     },
     eyebrow: { es: "Invitaciones digitales para 15 años", en: "Quinceañera digital invitations" },
     h1: {
@@ -239,7 +239,7 @@ export const SEO_PAGES: SeoPageData[] = [
       { es: "Paletas celestial, rose gold, editorial o neón según su estilo", en: "Celestial, rose gold, editorial or neon palettes to match her style" },
       { es: "Cuenta regresiva en vivo y botón para guardar la fecha en el calendario", en: "Live countdown and save-the-date calendar button" },
       { es: "Dress code con paleta de colores sugerida", en: "Dress code with a suggested color palette" },
-      { es: "Muro de felicitaciones y firma de invitados", en: "Well-wishes wall and guest signatures" },
+      { es: "Corte de honor con el rol de cada persona", en: "Honor court with each person’s role" },
     ],
     sections: [
       {
