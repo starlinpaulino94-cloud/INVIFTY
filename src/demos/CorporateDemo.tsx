@@ -3,14 +3,20 @@ import {
   ArrowLeft,
   ArrowRight,
   Building,
+  Accessibility,
+  BedDouble,
   Calendar,
+  CalendarPlus,
   Car,
   CheckCircle2,
+  Check,
+  Clock,
+  Copy,
   Globe,
+  MapPin,
   Mic,
   Navigation,
-  QrCode,
-  ShieldCheck,
+  Phone,
   Send,
   Sparkles,
   Users,
@@ -19,7 +25,6 @@ import {
 } from "lucide-react";
 import corporateImg from "../assets/images/gala_corporate_demo.webp";
 import Reveal from "../components/common/Reveal";
-import VipPassModal from "../components/VipPassModal";
 import { useDemoFonts } from "../hooks/useDemoFonts";
 import { useLanguage } from "../context/LanguageContext";
 import { RsvpFormData } from "../types";
@@ -82,7 +87,7 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const [showVipPassModal, setShowVipPassModal] = useState(false);
+  const [addressCopied, setAddressCopied] = useState(false);
   const [activePhoto, setActivePhoto] = useState<string | null>(null);
 
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
@@ -128,7 +133,7 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
     if (!rsvpData.fullName.trim()) return;
 
     // La empresa y el cargo viajan en las notas: son los datos que la
-    // organización necesita para la acreditación en puerta.
+    // organización necesita para preparar la recepción.
     const payload: RsvpFormData = {
       ...rsvpData,
       dietaryNotes: [
@@ -155,6 +160,41 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
       location: "El Embajador, A Royal Hideaway Hotel, Santo Domingo",
     });
     return `https://calendar.google.com/calendar/render?${p.toString()}`;
+  };
+
+  // Archivo .ics para Apple Calendar y Outlook (la muestra no guarda nada).
+  const downloadIcs = () => {
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Invifty//Muestra//ES",
+      "BEGIN:VEVENT",
+      "UID:gala-anual-innovacion-2026@invifty.demo",
+      "DTSTAMP:20261001T000000Z",
+      "DTSTART:20261028T233000Z",
+      "DTEND:20261029T040000Z",
+      "SUMMARY:Gala Anual de Innovación 2026",
+      "LOCATION:El Embajador\\, A Royal Hideaway Hotel\\, Santo Domingo",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "gala-anual-innovacion-2026.ics";
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  const VENUE_ADDRESS = "Av. Sarasota 65, Bella Vista, Santo Domingo";
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard?.writeText(VENUE_ADDRESS);
+    } catch {
+      /* sin portapapeles: el aviso igual confirma que la dirección está a la vista */
+    }
+    setAddressCopied(true);
+    setTimeout(() => setAddressCopied(false), 3000);
   };
 
   const agenda = [
@@ -199,11 +239,12 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
 
   const navItems = [
     { id: "gala", es: "La Gala", en: "The Gala" },
+    { id: "evento", es: "El Evento", en: "The Event" },
+    { id: "ubicacion", es: "Sede", en: "Venue" },
     { id: "agenda", es: "Agenda", en: "Agenda" },
     { id: "ponentes", es: "Ponentes", en: "Speakers" },
-    { id: "pase", es: "Pase de Acceso", en: "Access Pass" },
-    { id: "ubicacion", es: "Ubicación", en: "Venue" },
-    { id: "galeria", es: "Ediciones", en: "Past Editions" },
+    { id: "galeria", es: "Galería", en: "Gallery" },
+    { id: "avisos", es: "Avisos", en: "Notices" },
   ];
 
   return (
@@ -270,13 +311,13 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
             className="px-3.5 py-1 rounded-full text-[10px] font-bold"
             style={{ background: GOLD, color: NAVY }}
           >
-            {lx("Registro", "Register")}
+            {lx("Confirmar", "RSVP")}
           </button>
         </div>
       </nav>
 
       {/* ---------------------------------------------------------------- HERO */}
-      <header id="gala" className="relative min-h-[90vh] flex items-center justify-center text-center px-5 overflow-hidden">
+      <header id="gala" data-seccion="portada" className="relative min-h-[90vh] flex items-center justify-center text-center px-5 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={corporateImg}
@@ -333,7 +374,29 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
             </p>
           </Reveal>
 
-          <Reveal delay={380}>
+          <Reveal delay={460}>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => scrollToSection("registro")}
+                className="px-8 py-4 font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl shadow-lg transition-transform active:scale-95 min-h-[48px] inline-flex items-center justify-center gap-2"
+                style={{ background: GOLD, color: NAVY }}
+              >
+                {lx("Confirmar mi asistencia", "Confirm my attendance")}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </header>
+
+      {/* ----------------------------------------------- CUENTA REGRESIVA */}
+      <section id="fecha" data-seccion="cuenta_regresiva" className="py-20 px-5" style={{ background: NAVY_DEEP }}>
+        <div className="max-w-3xl mx-auto text-center">
+          <Reveal>
+            <SectionTitle eyebrow={lx("Falta poco", "Not long now")} title={lx("Cuenta regresiva", "Countdown")} />
+          </Reveal>
+
+          <Reveal delay={100}>
             <div className="grid grid-cols-4 gap-2 sm:gap-3 max-w-md mx-auto mb-10">
               {[
                 { v: timeLeft.days, l: lx("Días", "Days") },
@@ -349,35 +412,140 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
                 </div>
               ))}
             </div>
-          </Reveal>
 
-          <Reveal delay={460}>
+            <p className="text-[10px] uppercase tracking-[0.3em] font-semibold mb-4" style={{ color: GOLD }}>
+              {lx("Guardar la fecha", "Save the date")}
+            </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <button
-                onClick={() => scrollToSection("registro")}
-                className="px-8 py-4 font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl shadow-lg transition-transform active:scale-95 min-h-[48px] inline-flex items-center justify-center gap-2"
-                style={{ background: GOLD, color: NAVY }}
-              >
-                {lx("Registrar mi asistencia", "Register my attendance")}
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
               <a
                 href={calendarUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-8 py-4 border font-semibold text-[11px] uppercase tracking-[0.2em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white/5"
-                style={{ borderColor: `${GOLD}80`, color: GOLD }}
+                className="px-7 py-3.5 font-bold text-[11px] uppercase tracking-[0.18em] rounded-xl min-h-[48px] inline-flex items-center justify-center gap-2"
+                style={{ background: GOLD, color: NAVY }}
               >
                 <Calendar className="w-4 h-4" aria-hidden="true" />
-                {lx("Añadir al calendario", "Add to calendar")}
+                Google Calendar
               </a>
+              <button
+                type="button"
+                onClick={downloadIcs}
+                className="px-7 py-3.5 border font-semibold text-[11px] uppercase tracking-[0.18em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white/5"
+                style={{ borderColor: `${GOLD}80`, color: GOLD }}
+              >
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                Apple / Outlook (.ics)
+              </button>
             </div>
           </Reveal>
         </div>
-      </header>
+      </section>
+
+      {/* ------------------------------------------------------------ HISTORIA */}
+      <section id="evento" data-seccion="historia" className="py-24 px-5">
+        <div className="max-w-3xl mx-auto text-center">
+          <Reveal>
+            <SectionTitle eyebrow={lx("Sobre el evento", "About the event")} title={lx("Una noche para celebrar el talento", "A night to celebrate talent")} />
+          </Reveal>
+          <Reveal delay={100}>
+            <p className="text-base sm:text-lg text-white/70 font-light leading-relaxed mb-5">
+              {lx(
+                "Desde 2019, el Consejo de Innovación reúne cada año a quienes están transformando la economía del país: líderes, emprendedores y equipos que se atreven a hacer las cosas distinto.",
+                "Since 2019, the Innovation Council has brought together every year those who are transforming the country's economy: leaders, founders and teams who dare to do things differently."
+              )}
+            </p>
+            <p className="text-base sm:text-lg text-white/70 font-light leading-relaxed">
+              {lx(
+                "Esta edición reconoce a las empresas del año, abre el debate sobre inteligencia artificial y termina, como siempre, con una conversación entre colegas.",
+                "This edition honours the companies of the year, opens the debate on artificial intelligence and ends, as always, with a conversation among peers."
+              )}
+            </p>
+            <p className="font-serif-display italic text-lg mt-8" style={{ color: GOLD }}>
+              — {lx("Consejo de Innovación", "Innovation Council")}
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ DETALLES */}
+      <section id="ubicacion" data-seccion="detalles" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+        <div className="max-w-5xl mx-auto">
+          <Reveal>
+            <SectionTitle eyebrow={lx("Dónde y cuándo", "Where and when")} title={lx("Lugar, fecha y hora", "Place, date and time")} />
+          </Reveal>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <Reveal from="left">
+              <div className="rounded-3xl overflow-hidden border h-full min-h-[340px]" style={{ borderColor: `${GOLD}33` }}>
+                <iframe
+                  title={lx("Mapa de El Embajador", "Map of El Embajador")}
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.7431289154627!2d-69.93284562398285!3d18.45032828262846!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8ea5620fc12b32f9%3A0x6b45a90e38604d55!2sEl%20Embajador%2C%20a%20Royal%20Hideaway%20Hotel!5e0!3m2!1ses!2sdo!4v1700000000000"
+                  className="w-full h-full min-h-[340px] border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </Reveal>
+
+            <Reveal from="right" delay={100}>
+              <div className="p-7 rounded-3xl border h-full" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
+                <h3 className="font-serif-display text-2xl font-bold text-white mb-1.5">El Embajador</h3>
+                <p className="text-sm text-white/60 mb-5">
+                  {lx("A Royal Hideaway Hotel · Salón Embajador · Santo Domingo", "A Royal Hideaway Hotel · Embajador Ballroom · Santo Domingo")}
+                </p>
+
+                <ul className="space-y-3 mb-6 text-sm text-white/75">
+                  <li className="flex items-start gap-3">
+                    <Calendar className="w-4 h-4 shrink-0 mt-0.5" style={{ color: GOLD }} aria-hidden="true" />
+                    {lx("Miércoles 28 de octubre de 2026", "Wednesday, October 28, 2026")}
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: GOLD }} aria-hidden="true" />
+                    {lx("7:30 PM · Recepción desde las 7:30, programa a las 8:15", "7:30 PM · Reception from 7:30, programme at 8:15")}
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 shrink-0 mt-0.5" style={{ color: GOLD }} aria-hidden="true" />
+                    {VENUE_ADDRESS}
+                  </li>
+                </ul>
+
+                <div className="flex flex-col sm:flex-row gap-3 mb-3">
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=El+Embajador+Royal+Hideaway+Santo+Domingo"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]"
+                    style={{ background: GOLD, color: NAVY }}
+                  >
+                    <Navigation className="w-4 h-4" aria-hidden="true" /> Google Maps
+                  </a>
+                  <a
+                    href="https://waze.com/ul?q=El%20Embajador%20Santo%20Domingo"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 px-5 py-3.5 border text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-white/5 transition-colors"
+                    style={{ borderColor: `${GOLD}80`, color: GOLD }}
+                  >
+                    <Navigation className="w-4 h-4" aria-hidden="true" /> Waze
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={copyAddress}
+                  className="w-full px-5 py-3 text-[11px] font-semibold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[44px] text-white/70 hover:text-white transition-colors"
+                >
+                  {addressCopied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                  {addressCopied ? lx("Dirección copiada", "Address copied") : lx("Copiar dirección", "Copy address")}
+                </button>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
 
       {/* -------------------------------------------------------------- AGENDA */}
-      <section id="agenda" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+      <section id="agenda" data-seccion="cronograma" className="py-24 px-5">
         <div className="max-w-3xl mx-auto">
           <Reveal>
             <SectionTitle eyebrow={lx("Programa oficial", "Official programme")} title={lx("Agenda ejecutiva", "Executive agenda")} />
@@ -410,7 +578,7 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
       </section>
 
       {/* ------------------------------------------------------------ PONENTES */}
-      <section id="ponentes" className="py-24 px-5">
+      <section id="ponentes" data-seccion="padrinos" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <SectionTitle eyebrow={lx("Quiénes hablan", "Who speaks")} title={lx("Ponentes principales", "Featured speakers")} />
@@ -445,160 +613,11 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
         </div>
       </section>
 
-      {/* ----------------------------------------------------------- PASE QR */}
-      <section id="pase" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
-        <div className="max-w-4xl mx-auto">
-          <Reveal>
-            <SectionTitle eyebrow={lx("Control de acceso", "Access control")} title={lx("Tu pase personal", "Your personal pass")} />
-          </Reveal>
-
-          <Reveal delay={100}>
-            <div className="rounded-3xl border p-8 sm:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center" style={{ background: NAVY_SOFT, borderColor: `${GOLD}4D` }}>
-              <div>
-                <h3 className="font-serif-display text-2xl font-bold text-white mb-3">
-                  {lx("Acreditación en segundos", "Accreditation in seconds")}
-                </h3>
-                <p className="text-sm text-white/65 leading-relaxed mb-6">
-                  {lx(
-                    "Cada invitado confirmado recibe un código QR único con su nombre y su mesa. En la entrada se escanea y queda registrada la llegada, sin listas impresas ni colas.",
-                    "Every confirmed guest receives a unique QR code with their name and table. At the door it is scanned and the arrival is logged — no printed lists, no queues."
-                  )}
-                </p>
-
-                <ul className="space-y-2.5 mb-7">
-                  {[
-                    { es: "Código único e intransferible por invitado", en: "Unique, non-transferable code per guest" },
-                    { es: "Mesa asignada visible en el pase", en: "Assigned table shown on the pass" },
-                    { es: "Se guarda en el teléfono o se comparte", en: "Save to phone or share it" },
-                  ].map((f) => (
-                    <li key={f.es} className="flex items-start gap-2.5 text-xs text-white/75">
-                      <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" style={{ color: GOLD }} aria-hidden="true" />
-                      {lx(f.es, f.en)}
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  onClick={() => setShowVipPassModal(true)}
-                  className="px-7 py-3.5 font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl inline-flex items-center gap-2 min-h-[48px] transition-transform active:scale-95"
-                  style={{ background: GOLD, color: NAVY }}
-                >
-                  <QrCode className="w-4 h-4" aria-hidden="true" />
-                  {lx("Ver mi pase de ejemplo", "See a sample pass")}
-                </button>
-              </div>
-
-              {/* Representación del pase */}
-              <div className="rounded-2xl border p-7 text-center" style={{ background: NAVY_DEEP, borderColor: `${GOLD}33` }}>
-                <QrCode className="w-24 h-24 mx-auto mb-4" style={{ color: GOLD }} aria-hidden="true" />
-                <p className="text-[10px] uppercase tracking-[0.3em] font-bold mb-1" style={{ color: GOLD }}>
-                  {lx("Pase ejecutivo", "Executive pass")}
-                </p>
-                <p className="text-xs text-white/50">{lx("Mesa asignada · Acceso VIP", "Assigned table · VIP access")}</p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ----------------------------------------------------------- UBICACIÓN */}
-      <section id="ubicacion" className="py-24 px-5">
-        <div className="max-w-5xl mx-auto">
-          <Reveal>
-            <SectionTitle eyebrow={lx("Dónde", "Where")} title={lx("Sede del evento", "Event venue")} />
-          </Reveal>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <Reveal from="left">
-              <div className="rounded-3xl overflow-hidden border h-full min-h-[340px]" style={{ borderColor: `${GOLD}33` }}>
-                <iframe
-                  title={lx("Mapa de El Embajador", "Map of El Embajador")}
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3783.7431289154627!2d-69.93284562398285!3d18.45032828262846!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8ea5620fc12b32f9%3A0x6b45a90e38604d55!2sEl%20Embajador%2C%20a%20Royal%20Hideaway%20Hotel!5e0!3m2!1ses!2sdo!4v1700000000000"
-                  className="w-full h-full min-h-[340px] border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
-            </Reveal>
-
-            <Reveal from="right" delay={100}>
-              <div className="space-y-5">
-                <div className="p-7 rounded-3xl border" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
-                  <h3 className="font-serif-display text-2xl font-bold text-white mb-1.5">El Embajador</h3>
-                  <p className="text-sm text-white/60 mb-6">
-                    {lx("A Royal Hideaway Hotel · Salón Embajador · Santo Domingo", "A Royal Hideaway Hotel · Embajador Ballroom · Santo Domingo")}
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <a
-                      href="https://www.google.com/maps/search/?api=1&query=El+Embajador+Royal+Hideaway+Santo+Domingo"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]"
-                      style={{ background: GOLD, color: NAVY }}
-                    >
-                      <Navigation className="w-4 h-4" aria-hidden="true" /> Google Maps
-                    </a>
-                    <a
-                      href="https://waze.com/ul?q=El%20Embajador%20Santo%20Domingo"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 px-5 py-3.5 border text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-white/5 transition-colors"
-                      style={{ borderColor: `${GOLD}80`, color: GOLD }}
-                    >
-                      <Navigation className="w-4 h-4" aria-hidden="true" /> Waze
-                    </a>
-                  </div>
-                </div>
-
-                <div id="vestimenta" className="p-7 rounded-3xl border scroll-mt-24" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
-                    <Sparkles className="w-4 h-4" aria-hidden="true" /> {lx("Código de vestimenta", "Dress code")}
-                  </div>
-                  <h3 className="font-serif-display text-xl font-bold text-white mb-1.5">Black Tie</h3>
-                  <p className="text-sm text-white/60 mb-5">
-                    {lx(
-                      "Esmoquin o traje oscuro para caballeros. Vestido largo para damas.",
-                      "Tuxedo or dark suit for gentlemen. Long dress for ladies."
-                    )}
-                  </p>
-                  <div className="flex items-center gap-3">
-                    {[
-                      { n: lx("Negro", "Black"), c: "#111111" },
-                      { n: lx("Azul noche", "Midnight"), c: NAVY },
-                      { n: lx("Oro", "Gold"), c: GOLD },
-                      { n: lx("Marfil", "Ivory"), c: "#F3EFE7" },
-                    ].map((c) => (
-                      <div key={c.n} className="text-center">
-                        <span className="block w-11 h-11 rounded-full border mb-1.5" style={{ background: c.c, borderColor: "rgba(255,255,255,0.25)" }} aria-hidden="true" />
-                        <span className="text-[9px] text-white/50 uppercase tracking-wider">{c.n}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div id="parqueo" className="p-7 rounded-3xl border scroll-mt-24" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
-                    <Car className="w-4 h-4" aria-hidden="true" /> {lx("Parqueo y valet", "Parking & valet")}
-                  </div>
-                  <p className="text-sm text-white/65 leading-relaxed">
-                    {lx(
-                      "Valet parking cortesía del evento en la entrada principal. Presenta tu pase QR al llegar y el personal se encargará del resto.",
-                      "Complimentary valet parking at the main entrance. Show your QR pass on arrival and the staff will take care of the rest."
-                    )}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
       {/* ------------------------------------------------------------ GALERÍA */}
-      <section id="galeria" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+      <section id="galeria" data-seccion="galeria" className="py-24 px-5">
         <div className="max-w-5xl mx-auto">
           <Reveal>
-            <SectionTitle eyebrow={lx("Antecedentes", "Background")} title={lx("Ediciones anteriores", "Past editions")} />
+            <SectionTitle eyebrow={lx("Momentos", "Moments")} title={lx("Galería de la gala", "Gala gallery")} />
           </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -631,19 +650,77 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
         </div>
       </section>
 
+      {/* --------------------------------------------------------------- NOTAS */}
+      <section id="avisos" data-seccion="notas" className="py-24 px-5" style={{ background: NAVY_DEEP }}>
+        <div className="max-w-4xl mx-auto">
+          <Reveal>
+            <SectionTitle eyebrow={lx("Antes de llegar", "Before you arrive")} title={lx("Avisos para los invitados", "Notices for guests")} />
+          </Reveal>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {[
+              {
+                icon: Car,
+                es: "Parqueo y valet",
+                en: "Parking & valet",
+                d_es: "Valet parking cortesía del evento en la entrada principal. Entrega las llaves al llegar y el personal se encargará del resto.",
+                d_en: "Complimentary valet parking at the main entrance. Hand over your keys on arrival and the staff will take care of the rest.",
+              },
+              {
+                icon: Clock,
+                es: "Puntualidad",
+                en: "Punctuality",
+                d_es: "La recepción abre a las 7:30 PM y el programa inicia a las 8:15 PM. Te pedimos llegar con unos minutos de antelación.",
+                d_en: "Reception opens at 7:30 PM and the programme starts at 8:15 PM. Please arrive a few minutes early.",
+              },
+              {
+                icon: Accessibility,
+                es: "Acceso y requerimientos",
+                en: "Access & requirements",
+                d_es: "El salón es accesible sin escaleras. Si necesitas algo especial (menú, movilidad), indícalo al confirmar.",
+                d_en: "The ballroom is step-free. If you need anything special (menu, mobility), mention it when you RSVP.",
+              },
+              {
+                icon: BedDouble,
+                es: "Hospedaje",
+                en: "Lodging",
+                d_es: "Si vienes de otra ciudad, escríbenos al confirmar y te sugerimos hoteles cercanos a la sede.",
+                d_en: "If you are travelling from another city, write to us when you RSVP and we will suggest hotels near the venue.",
+              },
+            ].map((n, idx) => (
+              <Reveal key={n.es} delay={idx * 80}>
+                <div className="p-6 rounded-2xl border h-full" style={{ background: NAVY_SOFT, borderColor: `${GOLD}33` }}>
+                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: GOLD }}>
+                    <n.icon className="w-4 h-4" aria-hidden="true" /> {lx(n.es, n.en)}
+                  </div>
+                  <p className="text-sm text-white/65 leading-relaxed">{lx(n.d_es, n.d_en)}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal delay={200}>
+            <p className="text-center text-xs text-white/55 mt-8 inline-flex items-center justify-center gap-2 w-full">
+              <Phone className="w-3.5 h-3.5" style={{ color: GOLD }} aria-hidden="true" />
+              {lx("Coordinación del evento:", "Event coordination:")} +1 (809) 555-0142
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ------------------------------------------------------------ REGISTRO */}
-      <section id="registro" className="py-24 px-5 pb-32">
+      <section id="registro" data-seccion="rsvp" className="py-24 px-5">
         <div className="max-w-xl mx-auto">
           <Reveal>
-            <SectionTitle eyebrow={lx("Aforo limitado", "Limited capacity")} title={lx("Registro de ejecutivos", "Executive registration")} />
+            <SectionTitle eyebrow={lx("Aforo limitado", "Limited capacity")} title={lx("Confirmación de asistencia", "RSVP")} />
           </Reveal>
 
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-3xl border-2 shadow-2xl" style={{ background: NAVY_SOFT, borderColor: GOLD }}>
               <p className="text-xs text-white/60 text-center mb-7">
                 {lx(
-                  "Confirme su participación para la reserva de cupo y la acreditación.",
-                  "Confirm your participation for seat reservation and accreditation."
+                  "Confirme su participación para la reserva de cupo.",
+                  "Confirm your participation for seat reservation."
                 )}
               </p>
 
@@ -769,7 +846,7 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
                   style={{ background: GOLD, color: NAVY }}
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
-                  {lx("Enviar registro por WhatsApp", "Send registration via WhatsApp")}
+                  {lx("Enviar confirmación por WhatsApp", "Send confirmation via WhatsApp")}
                 </button>
               </form>
 
@@ -780,8 +857,8 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
                   {/* La muestra no procesa ni almacena nada: sólo abre el chat. */}
                   <p className="text-xs text-white/70">
                     {lx(
-                      "Su registro quedó redactado en WhatsApp. Envíe el mensaje para completarlo.",
-                      "Your registration is written out in WhatsApp. Send the message to complete it."
+                      "Su confirmación quedó redactada en WhatsApp. Envíe el mensaje para completarla.",
+                      "Your confirmation is written out in WhatsApp. Send the message to complete it."
                     )}
                   </p>
                   <p className="text-[10px] text-white/45 mt-2">
@@ -797,16 +874,26 @@ export default function CorporateDemo({ onBackToHome }: CorporateDemoProps) {
         </div>
       </section>
 
-      {showVipPassModal && (
-        <VipPassModal
-          eventName="Gala Anual de Innovación 2026"
-          defaultGuestName={rsvpData.fullName || "Lic. Alejandro Mendoza"}
-          tableNumber="Mesa VIP #04"
-          eventDate="28 de Octubre, 2026 — 7:30 PM"
-          eventLocation="El Embajador, A Royal Hideaway Hotel"
-          onClose={() => setShowVipPassModal(false)}
-        />
-      )}
+      {/* ------------------------------------------------------ MENSAJE FINAL */}
+      <section id="cierre" data-seccion="mensaje_final" className="py-24 px-5 pb-32 text-center" style={{ background: NAVY_DEEP }}>
+        <div className="max-w-2xl mx-auto">
+          <Reveal>
+            <Divider />
+            <p className="font-serif-display text-2xl sm:text-4xl font-bold text-white leading-snug my-6">
+              {lx("Gracias por ser parte de la innovación.", "Thank you for being part of innovation.")}
+            </p>
+            <p className="text-sm sm:text-base text-white/60 font-light leading-relaxed">
+              {lx(
+                "Será un honor contar con su presencia en la Gala Anual de Innovación 2026.",
+                "It will be an honour to have you at the Annual Innovation Gala 2026."
+              )}
+            </p>
+            <p className="font-serif-display italic text-lg mt-8" style={{ color: GOLD }}>
+              Consejo de Innovación
+            </p>
+          </Reveal>
+        </div>
+      </section>
 
       {activePhoto && (
         <div

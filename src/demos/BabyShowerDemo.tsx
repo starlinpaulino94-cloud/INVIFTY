@@ -3,14 +3,16 @@ import {
   ArrowRight,
   Baby,
   Calendar,
+  CalendarPlus,
+  Car,
   Check,
   Copy,
   Gift,
   Heart,
+  Info,
   MapPin,
   Music,
   Navigation,
-  Quote,
   Send,
   Sparkles,
   Utensils,
@@ -69,17 +71,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
   const [copiedGift, setCopiedGift] = useState(false);
-  const [predictions, setPredictions] = useState({ weight: "", date: "", name: "" });
-  const [predictionSent, setPredictionSent] = useState(false);
-
-  const [wishes, setWishes] = useState([
-    { id: "1", name: "Abuela Beatriz", text: "Esperando con los brazos abiertos a nuestro amado Mateo. ¡Dios te bendiga siempre!", date: lx("Hace 1 hora", "1 hour ago") },
-    { id: "2", name: "Tía Claudia", text: "Ya tengo listo el cuento que le leeré cada noche. No puedo esperar a conocerte.", date: lx("Ayer", "Yesterday") },
-    { id: "3", name: "Los vecinos Fernández", text: "Que llegue con salud y llene esa casa de risas. ¡Enhorabuena!", date: lx("Hace 2 días", "2 days ago") },
-  ]);
-  const [wishName, setWishName] = useState("");
-  const [wishText, setWishText] = useState("");
-  const [wishPublished, setWishPublished] = useState(false);
+  const [copiedAddress, setCopiedAddress] = useState(false);
 
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
     fullName: "",
@@ -123,28 +115,23 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
     setRsvpSubmitted(true);
   };
 
-  const handleAddWish = (e: FormEvent) => {
-    e.preventDefault();
-    if (!wishName.trim() || !wishText.trim()) return;
-    setWishes([{ id: String(Date.now()), name: wishName.trim(), text: wishText.trim(), date: lx("Justo ahora", "Just now") }, ...wishes]);
-    setWishName("");
-    setWishText("");
-    setWishPublished(true);
-    setTimeout(() => setWishPublished(false), 4000);
-  };
-
-  const handlePrediction = (e: FormEvent) => {
-    e.preventDefault();
-    if (!predictions.weight.trim() && !predictions.date.trim()) return;
-    setPredictionSent(true);
-    setTimeout(() => setPredictionSent(false), 5000);
-  };
-
   const copyGift = () => {
     navigator.clipboard?.writeText("Banco Popular · 655-73218-1 · Familia Guzmán Peña");
     setCopiedGift(true);
     setTimeout(() => setCopiedGift(false), 2500);
   };
+
+  const copyAddress = () => {
+    navigator.clipboard?.writeText("Terraza Las Verandas, Casa de Campo, La Romana");
+    setCopiedAddress(true);
+    setTimeout(() => setCopiedAddress(false), 2500);
+  };
+
+  const googleCalendarUrl =
+    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+    "&text=" + encodeURIComponent("Baby Shower de Mateo") +
+    "&dates=20261010T200000Z/20261010T230000Z" +
+    "&location=" + encodeURIComponent("Terraza Las Verandas, Casa de Campo, La Romana");
 
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -176,17 +163,58 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
     { time: "7:00 PM", icon: Music, es: "Brindis de despedida", en: "Farewell toast", d_es: "Con mocktails para todos.", d_en: "With mocktails for everyone." },
   ];
 
+  const honorCourt = [
+    { role: lx("Futuros papás", "Parents-to-be"), name: "Daniela Peña & Andrés Guzmán" },
+    { role: lx("Abuela anfitriona", "Hostess grandmother"), name: "Beatriz de Guzmán" },
+    { role: lx("Madrina de Mateo", "Mateo's godmother"), name: "Claudia Peña" },
+    { role: lx("Padrino de Mateo", "Mateo's godfather"), name: "Rafael Guzmán" },
+  ];
+
+  const notices = [
+    {
+      icon: Car,
+      es: "Parqueo",
+      en: "Parking",
+      d_es: "Hay estacionamiento gratuito dentro de Casa de Campo, junto a la terraza.",
+      d_en: "Free parking inside Casa de Campo, next to the terrace.",
+    },
+    {
+      icon: Baby,
+      es: "Niños bienvenidos",
+      en: "Children welcome",
+      d_es: "Habrá un rincón de juegos con una persona a cargo para los más pequeños.",
+      d_en: "There will be a play corner with a supervisor for the little ones.",
+    },
+    {
+      icon: Gift,
+      es: "Sobre los regalos",
+      en: "About gifts",
+      d_es: "Si prefieres entregar tu regalo en persona, tendremos una mesa en la entrada.",
+      d_en: "If you'd rather hand over your gift in person, there will be a table at the entrance.",
+    },
+    {
+      icon: Info,
+      es: "Hospedaje cercano",
+      en: "Nearby lodging",
+      d_es: "Quienes viajen pueden preguntarnos por hoteles a pocos minutos del lugar.",
+      d_en: "Guests travelling in can ask us about hotels a few minutes from the venue.",
+    },
+  ];
+
   const field = "w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus-visible:ring-2 transition-colors min-h-[48px]";
   const fieldStyle = { background: CREAM, border: `1px solid ${TERRACOTTA}55`, color: COCOA };
 
   const navItems = [
     { id: "llegada", label: lx("Bienvenida", "Welcome") },
-    { id: "programa", label: lx("Programa", "Programme") },
+    { id: "cuenta", label: lx("Cuenta regresiva", "Countdown") },
+    { id: "historia", label: lx("Mensaje", "Message") },
     { id: "detalles", label: lx("Ubicación", "Venue") },
-    { id: "prediccion", label: lx("Adivina", "Guess") },
+    { id: "vestimenta", label: lx("Vestimenta", "Dress code") },
+    { id: "programa", label: lx("Programa", "Programme") },
+    { id: "padrinos", label: lx("Personas especiales", "Special people") },
     { id: "galeria", label: lx("Galería", "Gallery") },
     { id: "regalos", label: lx("Mesa de Regalos", "Registry") },
-    { id: "muro", label: lx("Muro de Amor", "Love Wall") },
+    { id: "avisos", label: lx("Avisos", "Notices") },
   ];
 
   return (
@@ -216,7 +244,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
       />
 
       {/* ---------------------------------------------------------------- HERO */}
-      <header id="llegada" className="relative min-h-[92vh] flex items-center justify-center text-center px-5 overflow-hidden">
+      <header id="llegada" data-seccion="portada" className="relative min-h-[92vh] flex items-center justify-center text-center px-5 overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={HERO}
@@ -271,15 +299,6 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
             </p>
           </Reveal>
 
-          <Reveal delay={420}>
-            <DemoCountdown
-              target={targetDate}
-              accent={TERRACOTTA}
-              cell="#FFFFFFCC"
-              labels={{ days: lx("Días", "Days"), hours: lx("Horas", "Hours"), minutes: lx("Min", "Min"), seconds: lx("Seg", "Sec") }}
-            />
-          </Reveal>
-
           <Reveal delay={500}>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-10">
               <button
@@ -290,21 +309,176 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
                 {lx("Confirmar asistencia", "Confirm attendance")}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
-              <button
-                onClick={addToCalendar}
-                className="px-8 py-4 border font-semibold text-[11px] uppercase tracking-[0.2em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white"
-                style={{ borderColor: TERRACOTTA, color: TERRACOTTA }}
-              >
-                <Calendar className="w-4 h-4" aria-hidden="true" />
-                {lx("Guardar la fecha", "Save the date")}
-              </button>
             </div>
           </Reveal>
         </div>
       </header>
 
+      {/* ------------------------------------------------------ CUENTA REGRESIVA */}
+      <section id="cuenta" data-seccion="cuenta_regresiva" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
+        <div className="max-w-3xl mx-auto text-center">
+          <Reveal>
+            <DemoSectionTitle eyebrow={lx("Falta poco", "Almost here")} title={lx("Cuenta regresiva", "Countdown")} accent={TERRACOTTA} titleColor={COCOA} />
+          </Reveal>
+          <Reveal delay={80}>
+            <DemoCountdown
+              target={targetDate}
+              accent={TERRACOTTA}
+              cell="#FFFFFFCC"
+              labels={{ days: lx("Días", "Days"), hours: lx("Horas", "Hours"), minutes: lx("Min", "Min"), seconds: lx("Seg", "Sec") }}
+            />
+          </Reveal>
+          <Reveal delay={160}>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center mt-10">
+              <a
+                href={googleCalendarUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-7 py-3.5 text-white font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl shadow-lg transition-transform active:scale-95 min-h-[48px] inline-flex items-center justify-center gap-2"
+                style={{ background: TERRACOTTA }}
+              >
+                <Calendar className="w-4 h-4" aria-hidden="true" />
+                {lx("Guardar la fecha · Google Calendar", "Save the date · Google Calendar")}
+              </a>
+              <button
+                onClick={addToCalendar}
+                className="px-7 py-3.5 border font-semibold text-[11px] uppercase tracking-[0.2em] rounded-xl transition-colors min-h-[48px] inline-flex items-center justify-center gap-2 hover:bg-white"
+                style={{ borderColor: TERRACOTTA, color: TERRACOTTA }}
+              >
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                {lx("Apple / Outlook (.ics)", "Apple / Outlook (.ics)")}
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ HISTORIA */}
+      <section id="historia" data-seccion="historia" className="py-24 px-5">
+        <div className="max-w-2xl mx-auto text-center">
+          <Reveal>
+            <DemoSectionTitle eyebrow={lx("De los futuros papás", "From the parents-to-be")} title={lx("Nuestra pequeña gran historia", "Our little big story")} accent={TERRACOTTA} titleColor={COCOA} />
+          </Reveal>
+          <Reveal delay={100}>
+            <div className="space-y-5 font-serif text-lg sm:text-xl font-light italic leading-relaxed opacity-85">
+              <p>
+                {lx(
+                  "Hace unos meses nuestra vida cambió con una noticia: Mateo viene en camino. Desde entonces cada día es una ilusión nueva, una patadita, un nombre susurrado en voz baja.",
+                  "A few months ago our lives changed with a piece of news: Mateo is on his way. Since then every day has been a new joy, a little kick, a name whispered softly."
+                )}
+              </p>
+              <p>
+                {lx(
+                  "Queremos recibirlo rodeados de las personas que más queremos. Gracias por acompañarnos en esta tarde tan especial.",
+                  "We want to welcome him surrounded by the people we love most. Thank you for joining us on this special afternoon."
+                )}
+              </p>
+              <p className="not-italic text-sm uppercase tracking-[0.25em] font-sans font-semibold pt-2" style={{ color: TERRACOTTA }}>
+                Daniela &amp; Andrés
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ DETALLES */}
+      <section id="detalles" data-seccion="detalles" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
+        <div className="max-w-5xl mx-auto">
+          <Reveal>
+            <DemoSectionTitle eyebrow={lx("Dónde y cuándo", "Where and when")} title={lx("Terraza Las Verandas", "Las Verandas Terrace")} accent={TERRACOTTA} titleColor={COCOA} />
+          </Reveal>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <Reveal from="left">
+              <div className="rounded-3xl overflow-hidden border h-full min-h-[320px]" style={{ borderColor: `${TERRACOTTA}33` }}>
+                <iframe
+                  title={lx("Mapa de Casa de Campo", "Map of Casa de Campo")}
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3776.5!2d-68.91!3d18.42!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sCasa%20de%20Campo%20La%20Romana!5e0!3m2!1ses!2sdo!4v1700000000000"
+                  className="w-full h-full min-h-[320px] border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </Reveal>
+
+            <Reveal from="right" delay={100}>
+              <div className="p-7 rounded-3xl border bg-white" style={{ borderColor: `${TERRACOTTA}33` }}>
+                <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: TERRACOTTA }}>
+                  <MapPin className="w-4 h-4" aria-hidden="true" /> {lx("Lugar", "Venue")}
+                </div>
+                <h3 className="font-serif text-2xl mb-1.5" style={{ color: COCOA }}>
+                  Terraza Las Verandas
+                </h3>
+                <p className="text-sm opacity-65 mb-1">{lx("Casa de Campo · La Romana", "Casa de Campo · La Romana")}</p>
+                <p className="text-sm font-semibold mb-6" style={{ color: TERRACOTTA }}>
+                  {lx("Sábado 10 de octubre, 2026 · 4:00 PM", "Saturday, October 10, 2026 · 4:00 PM")}
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Casa+de+Campo+La+Romana"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 px-5 py-3.5 text-white text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]"
+                    style={{ background: TERRACOTTA }}
+                  >
+                    <Navigation className="w-4 h-4" aria-hidden="true" /> Google Maps
+                  </a>
+                  <a
+                    href="https://waze.com/ul?q=Casa%20de%20Campo%20La%20Romana"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 px-5 py-3.5 border text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-[#F5EDE4] transition-colors"
+                    style={{ borderColor: TERRACOTTA, color: TERRACOTTA }}
+                  >
+                    <Navigation className="w-4 h-4" aria-hidden="true" /> Waze
+                  </a>
+                </div>
+                <button
+                  onClick={copyAddress}
+                  className="mt-3 w-full px-5 py-3 text-[11px] font-semibold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[44px] hover:bg-[#F5EDE4] transition-colors"
+                  style={{ color: copiedAddress ? TERRACOTTA_LIGHT : TERRACOTTA }}
+                >
+                  {copiedAddress ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                  {copiedAddress ? lx("¡Copiado!", "Copied!") : lx("Copiar dirección", "Copy address")}
+                </button>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------- DRESS CODE */}
+      <section id="vestimenta" data-seccion="dress_code" className="py-24 px-5">
+        <div className="max-w-2xl mx-auto text-center">
+          <Reveal>
+            <DemoSectionTitle eyebrow={lx("Cómo vestir", "What to wear")} title={lx("Código de vestimenta", "Dress code")} accent={TERRACOTTA} titleColor={COCOA} subtitle={lx("Tonos tierra y nude, cómodo y fresco para la terraza.", "Earth and nude tones, comfortable and light for the terrace.")} />
+          </Reveal>
+          <Reveal delay={100}>
+            <div className="p-7 rounded-3xl border bg-white" style={{ borderColor: `${TERRACOTTA}33` }}>
+              <div className="flex items-center justify-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-4" style={{ color: TERRACOTTA }}>
+                <Sparkles className="w-4 h-4" aria-hidden="true" /> {lx("Paleta sugerida", "Suggested palette")}
+              </div>
+              <div className="flex items-center justify-center gap-4">
+                {[
+                  { n: lx("Nude", "Nude"), c: TERRACOTTA_LIGHT },
+                  { n: lx("Terracota", "Terracotta"), c: TERRACOTTA },
+                  { n: lx("Cacao", "Cocoa"), c: COCOA },
+                  { n: lx("Arena", "Sand"), c: "#E5D7C6" },
+                ].map((c) => (
+                  <div key={c.n} className="text-center">
+                    <span className="block w-12 h-12 rounded-full border mb-1.5" style={{ background: c.c, borderColor: `${TERRACOTTA}55` }} aria-hidden="true" />
+                    <span className="text-[9px] opacity-60 uppercase tracking-wider">{c.n}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ----------------------------------------------------------- PROGRAMA */}
-      <section id="programa" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
+      <section id="programa" data-seccion="cronograma" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
         <div className="max-w-3xl mx-auto">
           <Reveal>
             <DemoSectionTitle eyebrow={lx("La tarde", "The afternoon")} title={lx("Programa de la merienda", "Afternoon programme")} accent={TERRACOTTA} titleColor={COCOA} />
@@ -335,142 +509,38 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------ DETALLES */}
-      <section id="detalles" className="py-24 px-5">
-        <div className="max-w-5xl mx-auto">
+      {/* ------------------------------------------------------------ PADRINOS */}
+      <section id="padrinos" data-seccion="padrinos" className="py-24 px-5">
+        <div className="max-w-4xl mx-auto">
           <Reveal>
-            <DemoSectionTitle eyebrow={lx("Dónde", "Where")} title={lx("Terraza Las Verandas", "Las Verandas Terrace")} accent={TERRACOTTA} titleColor={COCOA} />
+            <DemoSectionTitle
+              eyebrow={lx("Quienes lo esperan", "Those waiting for him")}
+              title={lx("Personas especiales", "Special people")}
+              accent={TERRACOTTA}
+              titleColor={COCOA}
+              subtitle={lx("La familia que acompañará a Mateo desde el primer día.", "The family who will be by Mateo's side from day one.")}
+            />
           </Reveal>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <Reveal from="left">
-              <div className="rounded-3xl overflow-hidden border h-full min-h-[320px]" style={{ borderColor: `${TERRACOTTA}33` }}>
-                <iframe
-                  title={lx("Mapa de Casa de Campo", "Map of Casa de Campo")}
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3776.5!2d-68.91!3d18.42!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sCasa%20de%20Campo%20La%20Romana!5e0!3m2!1ses!2sdo!4v1700000000000"
-                  className="w-full h-full min-h-[320px] border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              </div>
-            </Reveal>
-
-            <Reveal from="right" delay={100}>
-              <div className="space-y-5">
-                <div className="p-7 rounded-3xl border bg-white" style={{ borderColor: `${TERRACOTTA}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: TERRACOTTA }}>
-                    <MapPin className="w-4 h-4" aria-hidden="true" /> {lx("Lugar", "Venue")}
-                  </div>
-                  <h3 className="font-serif text-2xl mb-1.5" style={{ color: COCOA }}>
-                    Terraza Las Verandas
-                  </h3>
-                  <p className="text-sm opacity-65 mb-6">{lx("Casa de Campo · La Romana", "Casa de Campo · La Romana")}</p>
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <a
-                      href="https://www.google.com/maps/search/?api=1&query=Casa+de+Campo+La+Romana"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 px-5 py-3.5 text-white text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]"
-                      style={{ background: TERRACOTTA }}
-                    >
-                      <Navigation className="w-4 h-4" aria-hidden="true" /> Google Maps
-                    </a>
-                    <a
-                      href="https://waze.com/ul?q=Casa%20de%20Campo%20La%20Romana"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex-1 px-5 py-3.5 border text-[11px] font-bold uppercase tracking-wider rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px] hover:bg-[#F5EDE4] transition-colors"
-                      style={{ borderColor: TERRACOTTA, color: TERRACOTTA }}
-                    >
-                      <Navigation className="w-4 h-4" aria-hidden="true" /> Waze
-                    </a>
-                  </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {honorCourt.map((p, idx) => (
+              <Reveal key={p.name} delay={idx * 80}>
+                <div className="p-8 rounded-3xl border bg-white text-center h-full" style={{ borderColor: `${TERRACOTTA}33` }}>
+                  <Heart className="w-7 h-7 mx-auto mb-4" style={{ color: TERRACOTTA }} aria-hidden="true" />
+                  <span className="block text-[10px] uppercase tracking-[0.25em] font-bold mb-2" style={{ color: TERRACOTTA }}>
+                    {p.role}
+                  </span>
+                  <p className="font-serif text-xl" style={{ color: COCOA }}>
+                    {p.name}
+                  </p>
                 </div>
-
-                <div className="p-7 rounded-3xl border bg-white" style={{ borderColor: `${TERRACOTTA}33` }}>
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold mb-3" style={{ color: TERRACOTTA }}>
-                    <Sparkles className="w-4 h-4" aria-hidden="true" /> {lx("Código de vestimenta", "Dress code")}
-                  </div>
-                  <h3 className="font-serif text-lg mb-3" style={{ color: COCOA }}>
-                    {lx("Tonos tierra y nude", "Earth and nude tones")}
-                  </h3>
-                  <div className="flex items-center gap-3">
-                    {[
-                      { n: lx("Nude", "Nude"), c: TERRACOTTA_LIGHT },
-                      { n: lx("Terracota", "Terracotta"), c: TERRACOTTA },
-                      { n: lx("Cacao", "Cocoa"), c: COCOA },
-                      { n: lx("Arena", "Sand"), c: "#E5D7C6" },
-                    ].map((c) => (
-                      <div key={c.n} className="text-center">
-                        <span className="block w-11 h-11 rounded-full border mb-1.5" style={{ background: c.c, borderColor: `${TERRACOTTA}55` }} aria-hidden="true" />
-                        <span className="text-[9px] opacity-60 uppercase tracking-wider">{c.n}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </Reveal>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* --------------------------------------------------------- PREDICCIÓN */}
-      <section id="prediccion" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
-        <div className="max-w-2xl mx-auto">
-          <Reveal>
-            <DemoSectionTitle
-              eyebrow={lx("Juego", "Game")}
-              title={lx("Adivina y gana", "Guess and win")}
-              accent={TERRACOTTA}
-              titleColor={COCOA}
-              subtitle={lx(
-                "¿Cuánto pesará Mateo y qué día llegará? Quien más se acerque se lleva un detalle.",
-                "How much will Mateo weigh and what day will he arrive? Whoever gets closest wins a prize."
-              )}
-            />
-          </Reveal>
-
-          <Reveal delay={100}>
-            <form onSubmit={handlePrediction} className="p-7 rounded-3xl border bg-white space-y-5" style={{ borderColor: `${TERRACOTTA}33` }}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label htmlFor="baby-peso" className="block text-[10px] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-                    {lx("Peso (libras)", "Weight (pounds)")}
-                  </label>
-                  <input id="baby-peso" type="text" value={predictions.weight} onChange={(e) => setPredictions({ ...predictions, weight: e.target.value })} placeholder="7.5" className={field} style={fieldStyle} />
-                </div>
-                <div>
-                  <label htmlFor="baby-fecha" className="block text-[10px] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-                    {lx("Fecha de nacimiento", "Birth date")}
-                  </label>
-                  <input id="baby-fecha" type="date" value={predictions.date} onChange={(e) => setPredictions({ ...predictions, date: e.target.value })} className={field} style={fieldStyle} />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="baby-quien" className="block text-[10px] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-                  {lx("Tu nombre", "Your name")}
-                </label>
-                <input id="baby-quien" type="text" value={predictions.name} onChange={(e) => setPredictions({ ...predictions, name: e.target.value })} placeholder={lx("Ej. Tía Claudia", "E.g. Aunt Claudia")} className={field} style={fieldStyle} />
-              </div>
-              <button type="submit" className="w-full py-3.5 text-white font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]" style={{ background: TERRACOTTA }}>
-                <Sparkles className="w-4 h-4" aria-hidden="true" /> {lx("Enviar mi predicción", "Send my guess")}
-              </button>
-              {predictionSent && (
-                <p role="status" aria-live="polite" className="text-xs text-center" style={{ color: TERRACOTTA }}>
-                  {lx(
-                    "¡Anotada! En una invitación real tu predicción quedaría guardada para el sorteo.",
-                    "Noted! In a real invitation your guess would be saved for the draw."
-                  )}
-                </p>
-              )}
-            </form>
-          </Reveal>
-        </div>
-      </section>
-
       {/* ------------------------------------------------------------ GALERÍA */}
-      <section id="galeria" className="py-24 px-5">
+      <section id="galeria" data-seccion="galeria" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
         <div className="max-w-5xl mx-auto">
           <Reveal>
             <DemoSectionTitle eyebrow={lx("La espera", "The wait")} title={lx("Camino a conocerte", "On our way to meet you")} accent={TERRACOTTA} titleColor={COCOA} />
@@ -482,7 +552,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
       </section>
 
       {/* ------------------------------------------------------------ REGALOS */}
-      <section id="regalos" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
+      <section id="regalos" data-seccion="regalos" className="py-24 px-5">
         <div className="max-w-2xl mx-auto text-center">
           <Reveal>
             <DemoSectionTitle
@@ -514,56 +584,24 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
         </div>
       </section>
 
-      {/* ---------------------------------------------------------------- MURO */}
-      <section id="muro" className="py-24 px-5">
+      {/* -------------------------------------------------------------- AVISOS */}
+      <section id="avisos" data-seccion="notas" className="py-24 px-5" style={{ background: CREAM_SOFT }}>
         <div className="max-w-3xl mx-auto">
           <Reveal>
-            <DemoSectionTitle eyebrow={lx("Para Mateo", "For Mateo")} title={lx("Muro de amor", "Wall of love")} accent={TERRACOTTA} titleColor={COCOA} />
+            <DemoSectionTitle eyebrow={lx("Para que todo salga bien", "To make it smooth")} title={lx("Avisos para los invitados", "Notices for guests")} accent={TERRACOTTA} titleColor={COCOA} />
           </Reveal>
-
-          <Reveal>
-            <form onSubmit={handleAddWish} className="p-6 sm:p-8 rounded-3xl border bg-white mb-8 space-y-4" style={{ borderColor: `${TERRACOTTA}33` }}>
-              <div>
-                <label htmlFor="baby-nombre" className="block text-[10px] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-                  {lx("Tu nombre", "Your name")}
-                </label>
-                <input id="baby-nombre" type="text" value={wishName} onChange={(e) => setWishName(e.target.value)} placeholder={lx("Ej. Abuela Beatriz", "E.g. Grandma Beatriz")} className={field} style={fieldStyle} />
-              </div>
-              <div>
-                <label htmlFor="baby-mensaje" className="block text-[10px] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-                  {lx("Tu mensaje", "Your message")}
-                </label>
-                <textarea id="baby-mensaje" rows={3} value={wishText} onChange={(e) => setWishText(e.target.value)} placeholder={lx("Escribe unas palabras para Mateo...", "Write a few words for Mateo...")} className={`${field} resize-none`} style={fieldStyle} />
-              </div>
-              <button type="submit" className="w-full py-3.5 text-white font-bold text-[11px] uppercase tracking-[0.2em] rounded-xl inline-flex items-center justify-center gap-2 min-h-[48px]" style={{ background: TERRACOTTA }}>
-                <Send className="w-4 h-4" aria-hidden="true" /> {lx("Publicar mensaje", "Post message")}
-              </button>
-              {wishPublished && (
-                <p role="status" aria-live="polite" className="text-xs text-center" style={{ color: TERRACOTTA }}>
-                  {lx(
-                    "Tu mensaje aparece abajo. En una invitación real quedaría guardado para los papás.",
-                    "Your message appears below. In a real invitation it would be saved for the parents."
-                  )}
-                </p>
-              )}
-            </form>
-          </Reveal>
-
-          <div className="space-y-4">
-            {wishes.map((w, idx) => (
-              <Reveal key={w.id} delay={idx * 60}>
-                <article className="p-6 rounded-2xl border bg-white relative" style={{ borderColor: `${TERRACOTTA}26` }}>
-                  <Quote className="w-7 h-7 absolute top-5 right-5" style={{ color: `${TERRACOTTA}33` }} aria-hidden="true" />
-                  <p className="font-serif text-base sm:text-lg italic leading-relaxed mb-4 pr-8" style={{ color: COCOA }}>
-                    “{w.text}”
-                  </p>
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em]">
-                    <span className="font-semibold" style={{ color: TERRACOTTA }}>
-                      {w.name}
-                    </span>
-                    <span className="opacity-45">{w.date}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {notices.map((n, idx) => (
+              <Reveal key={n.es} delay={idx * 70}>
+                <div className="p-6 rounded-2xl border bg-white h-full" style={{ borderColor: `${TERRACOTTA}33` }}>
+                  <div className="w-11 h-11 mb-4 rounded-full border flex items-center justify-center" style={{ borderColor: `${TERRACOTTA}66`, background: `${TERRACOTTA}0F` }}>
+                    <n.icon className="w-5 h-5" style={{ color: TERRACOTTA }} aria-hidden="true" />
                   </div>
-                </article>
+                  <h3 className="font-serif text-lg mb-1" style={{ color: COCOA }}>
+                    {lx(n.es, n.en)}
+                  </h3>
+                  <p className="text-xs opacity-65 leading-relaxed">{lx(n.d_es, n.d_en)}</p>
+                </div>
               </Reveal>
             ))}
           </div>
@@ -571,7 +609,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
       </section>
 
       {/* --------------------------------------------------------------- RSVP */}
-      <section id="rsvp" className="py-24 px-5 pb-32" style={{ background: CREAM_SOFT }}>
+      <section id="rsvp" data-seccion="rsvp" className="py-24 px-5">
         <div className="max-w-xl mx-auto">
           <Reveal>
             <DemoSectionTitle eyebrow={lx("Te esperamos", "We're expecting you")} title={lx("Confirma tu asistencia", "Confirm your attendance")} accent={TERRACOTTA} titleColor={COCOA} />
@@ -646,12 +684,22 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
               {rsvpSubmitted && <DemoRsvpNotice isEs={isEs} tone="light" />}
             </div>
           </Reveal>
+        </div>
+      </section>
 
-          <Reveal delay={200}>
-            <p className="text-center text-xs opacity-50 mt-10 flex items-center gap-2 justify-center">
-              <Heart className="w-3.5 h-3.5" style={{ color: TERRACOTTA }} aria-hidden="true" />
-              {lx("Con amor, la familia Guzmán Peña", "With love, the Guzmán Peña family")}
+      {/* ------------------------------------------------------- MENSAJE FINAL */}
+      <section id="despedida" data-seccion="mensaje_final" className="py-24 px-5 pb-32" style={{ background: CREAM_SOFT }}>
+        <div className="max-w-2xl mx-auto text-center">
+          <Reveal>
+            <Heart className="w-8 h-8 mx-auto mb-6" style={{ color: TERRACOTTA }} aria-hidden="true" />
+            <p className="font-serif text-2xl sm:text-3xl font-light italic leading-relaxed mb-6" style={{ color: COCOA }}>
+              {lx(
+                "Gracias por ser parte de la llegada de Mateo. Te esperamos con el corazón lleno de ilusión.",
+                "Thank you for being part of Mateo's arrival. We await you with hearts full of joy."
+              )}
             </p>
+            <DemoDivider accent={TERRACOTTA} />
+            <p className="text-xs opacity-60 mt-6">{lx("Con amor, la familia Guzmán Peña", "With love, the Guzmán Peña family")}</p>
           </Reveal>
         </div>
       </section>

@@ -62,8 +62,8 @@ export const SEO_PAGE_INDEX: SeoPageSummary[] = [
       en: "Digital Invitations for Quinceañeras | Invifty",
     },
     seoDescription: {
-      es: "Invitaciones para 15 años y quinceañeras que impresionan: paletas celestiales y rose gold, itinerario, dress code, muro de felicitaciones y música en un enlace. Hechas en República Dominicana.",
-      en: "Quinceañera invitations that impress: celestial and rose gold palettes, itinerary, dress code, well-wishes wall and music in one link. Made in the Dominican Republic.",
+      es: "Invitaciones para 15 años y quinceañeras que impresionan: paletas celestiales y rose gold, itinerario, dress code, corte de honor y música en un enlace. Hechas en República Dominicana.",
+      en: "Quinceañera invitations that impress: celestial and rose gold palettes, itinerary, dress code, honor court and music in one link. Made in the Dominican Republic.",
     },
     navLabel: { es: "15 Años & Quinceañeras", en: "Quinceañeras" },
   },
