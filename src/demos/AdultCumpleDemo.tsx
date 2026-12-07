@@ -80,7 +80,7 @@ const GOOGLE_CALENDAR_URL = enlaceGoogleCalendar(EVENTO_CALENDARIO);
 
 const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** «Sábado 5 de Diciembre, 2026» (portada) o «Sábado 5 de diciembre, 2026» (lugar) / «Saturday, December 5, 2026». */
+/** Portada («Sábado 5 de Diciembre, año») o lugar («Sábado 5 de diciembre, año»); en inglés, fecha completa. */
 function fechaEvento(lang: "es" | "en", mesCapital: boolean): string {
   if (lang === "en") return fechaCompleta(FECHA, "en");
   const p = partesFecha(FECHA, "es");
