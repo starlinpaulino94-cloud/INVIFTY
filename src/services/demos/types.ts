@@ -67,6 +67,14 @@ export interface PublicDemo {
   demoUrl: string;
   /** Las demos inactivas no se listan. */
   active: boolean;
+  /**
+   * Si la muestra vive fuera de la web (una plantilla de Invifty Studio), la
+   * dirección completa que se abre en otra pestaña. Sin valor, `demoUrl` es una
+   * ruta interna de la web.
+   */
+  externalUrl?: string;
+  /** Plantilla principal de su tipo de evento: va primero y lleva su etiqueta. */
+  featured?: boolean;
 }
 
 /** Origen de demos. Hoy estático; mañana, la API de Studio. */

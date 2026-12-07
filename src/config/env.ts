@@ -23,6 +23,7 @@ interface RawEnv {
   readonly VITE_GOOGLE_SITE_VERIFICATION?: string;
   readonly VITE_STUDIO_API_URL?: string;
   readonly VITE_ENABLE_STUDIO_LEADS?: string;
+  readonly VITE_STUDIO_PUBLIC_URL?: string;
 }
 
 const raw = import.meta.env as unknown as RawEnv;
@@ -74,6 +75,12 @@ const vercelAnalyticsEnabled = readBoolean(raw.VITE_ENABLE_VERCEL_ANALYTICS, tru
 const googleSiteVerification = readString(raw.VITE_GOOGLE_SITE_VERIFICATION, "");
 
 const studioApiUrl = readString(raw.VITE_STUDIO_API_URL, "").replace(/\/+$/, "");
+
+/**
+ * Dirección pública de Invifty Studio, donde viven las plantillas principales
+ * (/modelos/a/<id>). No es la API: es la página que el visitante abre.
+ */
+const studioPublicUrl = readString(raw.VITE_STUDIO_PUBLIC_URL, "https://studio.invifty.com").replace(/\/+$/, "");
 
 const enableStudioLeadsRequested = readBoolean(raw.VITE_ENABLE_STUDIO_LEADS, false);
 
@@ -162,6 +169,8 @@ export const ENV = {
   googleSiteVerification,
   /** URL base de la API pública de Invifty Studio. Vacío = no configurada. */
   studioApiUrl,
+  /** Dirección pública de Studio (para abrir sus plantillas). */
+  studioPublicUrl,
   /** true sólo si el flag está activo Y hay URL. Ver docs/integracion-futura-studio.md. */
   studioLeadsEnabled,
   /** Avisos de validación, expuestos para pruebas y diagnóstico. */

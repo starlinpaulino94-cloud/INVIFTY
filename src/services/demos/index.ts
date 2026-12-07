@@ -1,8 +1,10 @@
 import { createStaticDemoSource } from "./staticSource";
+import { getStudioTemplates } from "./studioSource";
 import { DemoCategory, DemoSource, PublicDemo } from "./types";
 
 export * from "./types";
 export { toPublicDemo } from "./staticSource";
+export { getStudioTemplates, urlDePlantillaStudio } from "./studioSource";
 
 /**
  * Origen de demos en uso.
@@ -21,6 +23,15 @@ export function setDemoSource(next: DemoSource): void {
 /** Todas las demos publicadas, en el orden del catálogo. */
 export function getPublicDemos(): PublicDemo[] {
   return source.list().filter((demo) => demo.active);
+}
+
+/**
+ * Lo que enseña el catálogo de la home: primero las plantillas principales de
+ * Studio (boda y 15 años), después las muestras de la web. Solo la sección del
+ * catálogo usa esto; las rutas, el SEO y el mapa del sitio usan `getPublicDemos()`.
+ */
+export function getCatalogDemos(): PublicDemo[] {
+  return [...getStudioTemplates(), ...getPublicDemos()];
 }
 
 export function getDemoById(id: string): PublicDemo | undefined {
