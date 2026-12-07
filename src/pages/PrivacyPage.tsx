@@ -76,7 +76,7 @@ export default function PrivacyPage({ onBackToHome }: PageProps) {
               política de privacidad (incluidas sus cookies); mientras no pulses el botón, esta web
               no se comunica con PayPal. El pago se procesa íntegramente en PayPal: Invifty no recibe ni almacena los datos de tu tarjeta
               ni tu contraseña; sólo recibimos de PayPal la confirmación del pago (nombre, correo y
-              monto) para poder iniciar tu pedido.
+              monto) para poder iniciar tu pedido. Al terminar el pago, PayPal te lleva a nuestro formulario (en studio.invifty.com), donde nos das tus datos de contacto y los de tu evento.
             </p>
             <p>
               Para saber cuántas personas visitan el sitio utilizamos Vercel Web Analytics,
@@ -165,7 +165,7 @@ export default function PrivacyPage({ onBackToHome }: PageProps) {
               (including its cookies); until you press the button, this site does not communicate
               with PayPal. The payment is processed entirely by PayPal: Invifty
               does not receive or store your card details or password; we only receive the payment
-              confirmation from PayPal (name, email and amount) so we can start your order.
+              confirmation from PayPal (name, email and amount) so we can start your order. When you finish paying, PayPal takes you to our form (at studio.invifty.com), where you give us your contact details and your event details.
             </p>
             <p>
               To understand website traffic we use Vercel Web Analytics, which measures aggregate
