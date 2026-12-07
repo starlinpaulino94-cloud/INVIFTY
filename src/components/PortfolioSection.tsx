@@ -5,7 +5,7 @@ import {
   PublicDemo,
   countByCategory,
   filterDemos,
-  getPublicDemos,
+  getCatalogDemos,
   getUsedCategories,
 } from "../services/demos";
 import { ExternalLink, Check, Eye, Sparkles, Search, X, Grid, Heart, Crown, Building2, Baby, Cake, Church, Store, Filter, RotateCcw, MapPin } from "lucide-react";
@@ -56,8 +56,8 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
   const [selectedQuickViewItem, setSelectedQuickViewItem] = useState<PublicDemo | null>(null);
 
   // El catálogo llega ya como PublicDemo: este componente no conoce el formato
-  // del archivo estático, así que podrá venir de Studio sin tocarlo.
-  const allDemos = useMemo(() => getPublicDemos(), []);
+  // del archivo estático. Primero van las plantillas principales de Studio.
+  const allDemos = useMemo(() => getCatalogDemos(), []);
   const categoryCounts = useMemo(() => countByCategory(allDemos), [allDemos]);
   const usedCategories = useMemo(() => getUsedCategories(allDemos), [allDemos]);
 
@@ -90,6 +90,25 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
       placement: "portfolio_card",
     });
     document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  /**
+   * Abre una muestra. Las de la web son una ruta interna; las plantillas
+   * principales viven en Studio y se abren en otra pestaña.
+   */
+  const handleOpenDemo = (demo: PublicDemo) => {
+    if (!demo.externalUrl) {
+      onNavigateDemo(demo.demoUrl);
+      return;
+    }
+    trackEvent("view_demo", {
+      demo_id: demo.id,
+      category: demo.category,
+      event_type: demo.eventTypeLabel.es,
+      language,
+      source_page: "portfolio_card",
+    });
+    window.open(demo.externalUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleResetFilters = () => {
@@ -247,7 +266,10 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
                   {/* Interactive Sample Badge */}
                   <div className="absolute top-4 right-4 z-10">
                     <span className="bg-gradient-to-r from-gold to-gold-hover text-black text-[9px] uppercase tracking-[0.2em] font-extrabold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-black" /> {isEs ? "MUESTRA EN VIVO" : "LIVE DEMO"}
+                      <Sparkles className="w-3 h-3 text-black" />{" "}
+                      {item.featured
+                        ? (isEs ? "PLANTILLA PRINCIPAL" : "FEATURED TEMPLATE")
+                        : (isEs ? "MUESTRA EN VIVO" : "LIVE DEMO")}
                     </span>
                   </div>
                 </div>
@@ -299,7 +321,7 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
                   {/* Actions */}
                   <div className="pt-2 space-y-2">
                     <button
-                      onClick={() => onNavigateDemo(item.demoUrl)}
+                      onClick={() => handleOpenDemo(item)}
                       className="w-full py-3.5 bg-gold hover:bg-gold-hover text-black font-bold text-[11px] uppercase tracking-[0.2em] transition-all duration-300 flex items-center justify-center gap-2 rounded-xl shadow-lg active:scale-98 group/btn"
                     >
                       <Eye className="w-4 h-4 text-black" />
@@ -403,9 +425,9 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
 
             <button
               onClick={() => {
-                const path = selectedQuickViewItem.demoUrl;
+                const demo = selectedQuickViewItem;
                 setSelectedQuickViewItem(null);
-                onNavigateDemo(path);
+                handleOpenDemo(demo);
               }}
               className="w-full bg-gold text-black font-bold text-xs uppercase tracking-widest py-3.5 rounded-xl hover:bg-gold-hover transition-colors flex items-center justify-center gap-2"
             >
