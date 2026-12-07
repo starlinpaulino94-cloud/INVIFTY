@@ -31,6 +31,13 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { RsvpFormData } from "../types";
+import {
+  construirIcs,
+  enlaceGoogleCalendar,
+  fechaDeMuestra,
+  partesFecha,
+  sumarDias,
+} from "../utils/fechaMuestra";
 import { parseAttendance } from "../utils/rsvp";
 import { createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
@@ -61,13 +68,33 @@ const GALLERY = [
   "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&q=80&w=900",
 ];
 
+// Primer domingo a 50 días o más, a las 10:30 AM (hora dominicana): se mueve sola con el tiempo.
+const FECHA = fechaDeMuestra({ minDias: 50, diaSemana: 0, hora: "10:30" });
+const DURACION_HORAS = 4.5;
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Hora (12 h) de un momento del día: FECHA más `min` minutos. */
+const horaMas = (min: number) => partesFecha(new Date(FECHA.getTime() + min * 60_000), "en").hora12;
+const fechaEs = () => {
+  const p = partesFecha(FECHA, "es");
+  return `${cap(p.diaSemana)} ${p.dia} de ${cap(p.mes)}, ${p.anio} · ${p.hora12}`;
+};
+const fechaEn = () => {
+  const p = partesFecha(FECHA, "en");
+  return `${p.diaSemana}, ${p.mes} ${p.dia}, ${p.anio} · ${p.hora12}`;
+};
+const EVENTO = {
+  titulo: "Bautizo de Sofía María",
+  detalle: "Bautizo de Sofía María",
+  lugar: "Catedral Primada de América, Santo Domingo",
+  inicio: FECHA,
+  duracionHoras: DURACION_HORAS,
+};
+
 export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
   const { language, setLanguage } = useLanguage();
   const isEs = language === "es";
   const lx = (es: string, en: string) => (isEs ? es : en);
   useSectionReveal();
-
-  const targetDate = new Date("2026-11-22T10:30:00").getTime();
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
@@ -121,26 +148,12 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
     setTimeout(() => setCopiedAddress(null), 2500);
   };
 
-  const googleCalendarUrl =
-    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-    "&text=" + encodeURIComponent("Bautizo de Sofía María") +
-    "&dates=20261122T143000Z/20261122T190000Z" +
-    "&location=" + encodeURIComponent("Catedral Primada de América, Santo Domingo");
+  const googleCalendarUrl = enlaceGoogleCalendar(EVENTO);
 
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   const addToCalendar = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "BEGIN:VEVENT",
-      "DTSTART:20261122T143000Z",
-      "DTEND:20261122T190000Z",
-      "SUMMARY:Bautizo de Sofía María",
-      "LOCATION:Catedral Primada de América, Santo Domingo",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\n");
+    const ics = construirIcs(EVENTO);
     const blob = new Blob([ics], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -148,6 +161,9 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
     link.click();
     URL.revokeObjectURL(link.href);
   };
+
+  const limiteEs = partesFecha(sumarDias(FECHA, -12), "es");
+  const limiteEn = partesFecha(sumarDias(FECHA, -12), "en");
 
   const godparents = [
     { role: lx("Padre", "Father"), name: "Miguel Almanzar" },
@@ -269,7 +285,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
           <Reveal delay={260}>
             <DemoDivider accent={GOLD} />
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.35em] font-semibold my-6" style={{ color: GOLD }}>
-              {lx("Domingo 22 de Noviembre, 2026 · 10:30 AM", "Sunday, November 22, 2026 · 10:30 AM")}
+              {lx(fechaEs(), fechaEn())}
               <span className="block mt-2 opacity-60 tracking-[0.2em]">Catedral Primada de América</span>
             </p>
           </Reveal>
@@ -306,7 +322,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
           </Reveal>
           <Reveal delay={80}>
             <DemoCountdown
-              target={targetDate}
+              target={FECHA.getTime()}
               accent={GOLD}
               cell="#FFFFFFCC"
               labels={{ days: lx("Días", "Days"), hours: lx("Horas", "Hours"), minutes: lx("Min", "Min"), seconds: lx("Seg", "Sec") }}
@@ -391,7 +407,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
                 {[
                   {
                     icon: Church,
-                    tag: lx("Ceremonia · 10:30 AM", "Ceremony · 10:30 AM"),
+                    tag: lx(`Ceremonia · ${horaMas(0)}`, `Ceremony · ${horaMas(0)}`),
                     name: "Catedral Primada de América",
                     detail: lx("Calle Isabel la Católica, Zona Colonial", "Isabel la Católica St., Colonial Zone"),
                     query: "Catedral+Primada+de+America+Santo+Domingo",
@@ -399,7 +415,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
                   },
                   {
                     icon: Utensils,
-                    tag: lx("Almuerzo · 12:30 PM", "Lunch · 12:30 PM"),
+                    tag: lx(`Almuerzo · ${horaMas(120)}`, `Lunch · ${horaMas(120)}`),
                     name: "Restaurante Pepperoni",
                     detail: lx("Salón privado · Santo Domingo", "Private room · Santo Domingo"),
                     query: "Pepperoni+Santo+Domingo",
@@ -559,7 +575,7 @@ export default function BautizoDemo({ onBackToHome }: BautizoDemoProps) {
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-3xl border-2 shadow-xl bg-white" style={{ borderColor: FOREST }}>
               <p className="text-xs opacity-60 text-center mb-7">
-                {lx("Agradecemos confirmar antes del 10 de noviembre", "Please confirm before November 10")}
+                {lx(`Agradecemos confirmar antes del ${limiteEs.dia} de ${limiteEs.mes}`, `Please confirm before ${limiteEn.mes} ${limiteEn.dia}`)}
               </p>
 
               <form onSubmit={handleRsvpSubmit} className="space-y-5">

@@ -9,6 +9,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { Rama, EsquinaBotanica, Brote, SeparadorBotanico } from "../components/demo/Botanica";
 import SobreApertura from "../components/demo/SobreApertura";
+import { fechaDeMuestra, partesFecha, fechaCompleta, fechaLarga, sumarDias, enlaceGoogleCalendar, construirIcs } from "../utils/fechaMuestra";
 
 interface BodaDemoProps {
   onBackToHome: () => void;
@@ -76,9 +77,13 @@ function Encabezado({
   );
 }
 
-/** Evento de la boda, en UTC (16:30 hora de Santo Domingo = 20:30 UTC). */
-const INICIO_UTC = "20261114T203000Z";
-const FIN_UTC = "20261115T040000Z";
+/** Fecha de la boda: el primer sábado a 120 días o más, 4:30 PM hora de Santo Domingo. */
+const FECHA = fechaDeMuestra({ minDias: 120, diaSemana: 6, hora: "16:30" });
+/** Fecha límite para confirmar asistencia: 6 semanas antes. */
+const LIMITE_RSVP = sumarDias(FECHA, -42);
+/** Años de la línea del tiempo, relativos a la boda. */
+const ANIO_BODA = partesFecha(FECHA, "es").anio;
+const EMAIL_ZELLE = `camilaylucas${ANIO_BODA}@gmail.com`;
 
 export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
   const { language, setLanguage } = useLanguage();
@@ -87,8 +92,10 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
   useSectionReveal();
   useDemoFonts();
 
-  // Target date: November 14, 2026 16:30:00 AST
-  const targetDate = new Date("2026-11-14T16:30:00").getTime();
+  // Fecha objetivo de la cuenta regresiva (calculada a partir de hoy)
+  const targetDate = FECHA.getTime();
+  const lang = isEs ? "es" : "en";
+  const pf = partesFecha(FECHA, lang);
 
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   // La invitación llega dentro de un sobre lacrado: hasta que el invitado lo
@@ -196,30 +203,18 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
     }
   };
 
-  const createGoogleCalendarUrl = () => {
-    const title = encodeURIComponent("Boda Camila & Lucas — Enlace Matrimonial");
-    const details = encodeURIComponent("Celebración del enlace matrimonial de Camila & Lucas en Altos de Chavón, La Romana.");
-    const location = encodeURIComponent("Altos de Chavón, La Romana");
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${INICIO_UTC}/${FIN_UTC}&details=${details}&location=${location}`;
+  const eventoCalendario = {
+    titulo: "Boda Camila & Lucas — Enlace Matrimonial",
+    detalle: "Celebración del enlace matrimonial de Camila & Lucas en Altos de Chavón, La Romana.",
+    lugar: "Altos de Chavón, La Romana",
+    inicio: FECHA,
+    duracionHoras: 7.5,
   };
+  const createGoogleCalendarUrl = () => enlaceGoogleCalendar(eventoCalendario);
 
   /** Descarga un .ics para Apple Calendar / Outlook. */
   const descargarIcs = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Invifty//Muestra//ES",
-      "BEGIN:VEVENT",
-      "UID:boda-camila-lucas-2026@invifty.muestra",
-      `DTSTAMP:${INICIO_UTC}`,
-      `DTSTART:${INICIO_UTC}`,
-      `DTEND:${FIN_UTC}`,
-      "SUMMARY:Boda Camila & Lucas",
-      "LOCATION:Altos de Chavón\\, La Romana",
-      "DESCRIPTION:Ceremonia religiosa y gran recepción de gala.",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n");
+    const ics = construirIcs(eventoCalendario, "boda-camila-lucas@invifty.muestra");
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -510,7 +505,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           </p>
 
           <div className="font-sans-clean text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#F5EFE3] font-semibold flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-8">
-            <span className="flex items-center gap-2"><Calendar className="w-4 h-4" style={{ color: ORO_CLARO }} /> {lx("Sábado, 14.NOV.2026 · 4:30 PM", "Saturday, 14.NOV.2026 · 4:30 PM")}</span>
+            <span className="flex items-center gap-2"><Calendar className="w-4 h-4" style={{ color: ORO_CLARO }} /> {`${isEs ? pf.diaSemana.charAt(0).toUpperCase() + pf.diaSemana.slice(1) : pf.diaSemana}, ${pf.dia}.${pf.mesCorto.toUpperCase()}.${pf.anio} · ${pf.hora12}`}</span>
             <span className="hidden sm:block w-1 h-1 rotate-45" style={{ background: ORO_CLARO }} aria-hidden="true"></span>
             <span className="flex items-center gap-2"><MapPin className="w-4 h-4" style={{ color: ORO_CLARO }} /> Altos de Chavón, La Romana</span>
           </div>
@@ -564,8 +559,8 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
 
         <p className="text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-16 font-light" style={{ color: TINTA_SUAVE }}>
           {lx(
-            "Nos conocimos en Santo Domingo hace 5 años. Entre viajes a las playas de las Terrenas y tazas de café por las mañanas, supimos que queríamos caminar juntos para siempre. En diciembre de 2025, bajo las estrellas de Altos de Chavón, dijimos ¡SÍ! al compromiso.",
-            "We met in Santo Domingo 5 years ago. Between trips to the beaches of Las Terrenas and morning cups of coffee, we knew we wanted to walk together forever. In December 2025, under the stars of Altos de Chavón, we said YES to the engagement."
+            `Nos conocimos en Santo Domingo hace 5 años. Entre viajes a las playas de las Terrenas y tazas de café por las mañanas, supimos que queríamos caminar juntos para siempre. En diciembre de ${ANIO_BODA - 1}, bajo las estrellas de Altos de Chavón, dijimos ¡SÍ! al compromiso.`,
+            `We met in Santo Domingo 5 years ago. Between trips to the beaches of Las Terrenas and morning cups of coffee, we knew we wanted to walk together forever. In December ${ANIO_BODA - 1}, under the stars of Altos de Chavón, we said YES to the engagement.`
           )}
         </p>
 
@@ -575,9 +570,9 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
 
           <div className="space-y-16">
             {[
-              { year: "2021", title: lx("Nos Conocimos", "We Met"), text: lx("Un primer café en la Zona Colonial que se convirtió en horas de conversación inolvidables.", "A first coffee in the Colonial Zone that turned into hours of unforgettable conversation.") },
-              { year: "2025", title: lx("El Compromiso", "The Engagement"), text: lx("Una noche mágica en Altos de Chavón con la respuesta más esperada de nuestras vidas.", "A magical night in Altos de Chavón with the most awaited answer of our lives.") },
-              { year: "2026", title: lx("¡Nuestra Boda!", "Our Wedding!"), text: lx("Celebraremos el inicio de nuestro nuevo capítulo rodeados de todos ustedes.", "We will celebrate the start of our new chapter surrounded by all of you.") },
+              { year: String(ANIO_BODA - 5), title: lx("Nos Conocimos", "We Met"), text: lx("Un primer café en la Zona Colonial que se convirtió en horas de conversación inolvidables.", "A first coffee in the Colonial Zone that turned into hours of unforgettable conversation.") },
+              { year: String(ANIO_BODA - 1), title: lx("El Compromiso", "The Engagement"), text: lx("Una noche mágica en Altos de Chavón con la respuesta más esperada de nuestras vidas.", "A magical night in Altos de Chavón with the most awaited answer of our lives.") },
+              { year: String(ANIO_BODA), title: lx("¡Nuestra Boda!", "Our Wedding!"), text: lx("Celebraremos el inicio de nuestro nuevo capítulo rodeados de todos ustedes.", "We will celebrate the start of our new chapter surrounded by all of you.") },
             ].map((hito) => (
               <div key={hito.year} className="relative z-10 px-4">
                 <span className="block w-2.5 h-2.5 rotate-45 mx-auto mb-5 border" style={{ background: MARFIL, borderColor: ORO }} aria-hidden="true"></span>
@@ -611,7 +606,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
                 </span>
                 <h3 className="font-cormorant text-3xl font-medium mb-2" style={{ color: VERDE }}>{l.titulo}</h3>
                 <p className="text-[11px] font-sans-clean font-semibold mb-1 flex items-center gap-2 uppercase tracking-wider" style={{ color: TINTA_SUAVE }}>
-                  <Calendar className="w-4 h-4" style={{ color: ORO }} /> {lx("Sábado 14 de noviembre de 2026", "Saturday, November 14, 2026")}
+                  <Calendar className="w-4 h-4" style={{ color: ORO }} /> {(() => { const t = fechaCompleta(FECHA, lang); return isEs ? t.charAt(0).toUpperCase() + t.slice(1) : t; })()}
                 </p>
                 <p className="text-[11px] font-sans-clean font-semibold mb-5 flex items-center gap-2 uppercase tracking-wider" style={{ color: TINTA_SUAVE }}>
                   <Clock className="w-4 h-4" style={{ color: ORO }} /> {l.hora}
@@ -872,11 +867,11 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
             <div className="rounded-xl border px-7 py-8" style={{ background: "#FCFAF5", borderColor: LINEA }}>
               <span className="text-[10px] font-sans-clean font-bold tracking-[0.25em] block mb-2" style={{ color: ORO }}>{lx("ZELLE / DÓLARES (US$)", "ZELLE / DOLLARS (US$)")}</span>
               <p className="font-cormorant text-xl" style={{ color: VERDE }}>{lx("Transferencia Zelle", "Zelle Transfer")}</p>
-              <p className="text-sm font-mono my-2 break-all" style={{ color: TINTA }}>camilaylucas2026@gmail.com</p>
+              <p className="text-sm font-mono my-2 break-all" style={{ color: TINTA }}>{EMAIL_ZELLE}</p>
               <p className="text-[11px] mb-6" style={{ color: TINTA_SUAVE }}>{lx("Titular", "Holder")}: Lucas Almanzar</p>
 
               <button
-                onClick={() => copiar("camilaylucas2026@gmail.com", "zelle")}
+                onClick={() => copiar(EMAIL_ZELLE, "zelle")}
                 className={`${BTN_LINEA} w-full !py-3`}
               >
                 {copiado === "zelle" ? <Check className="w-4 h-4" style={{ color: ORO }} /> : <Copy className="w-4 h-4" style={{ color: ORO }} />}
@@ -920,7 +915,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           </h2>
           <SeparadorBotanico variante="rama" className="text-[#CBB077]" />
           <p className="text-xs font-light mt-5 mb-12" style={{ color: "#F5EFE3B3" }}>
-            {lx("Agradecemos confirmar antes del 1ro de octubre de 2026.", "Please confirm before October 1, 2026.")}
+            {lx(`Agradecemos confirmar antes del ${fechaLarga(LIMITE_RSVP, "es")}.`, `Please confirm before ${fechaLarga(LIMITE_RSVP, "en")}.`)}
           </p>
 
           {rsvpSubmitted ? (

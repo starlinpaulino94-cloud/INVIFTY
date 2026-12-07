@@ -6,17 +6,44 @@ import { Sparkles, MapPin, Calendar, CalendarPlus, Clock, Gift, CheckCircle2, Vo
 import quinceImg from "../assets/images/quince_valeria_demo.webp";
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
+import {
+  fechaDeMuestra,
+  partesFecha,
+  diaYMes,
+  sumarDias,
+  enlaceGoogleCalendar,
+  urlIcs,
+  type EventoCalendario,
+} from "../utils/fechaMuestra";
 
 interface CumpleDemoProps {
   onBackToHome: () => void;
 }
 
+// Fecha de la muestra: se calcula a partir de hoy para que la cuenta regresiva nunca marque ceros.
+const FECHA = fechaDeMuestra({ minDias: 150, diaSemana: 0, hora: "19:00" });
+// La misa es a las 7:00 PM; la recepción y fiesta empieza hora y media después, el mismo día.
+const FECHA_FIESTA = new Date(FECHA.getTime() + 90 * 60_000);
+
+const EVENTO_CALENDARIO: EventoCalendario = {
+  titulo: "15 Años Valeria Sofía",
+  detalle: "Celebración de los 15 Años de Valeria Sofía en el Grand Ballroom Hotel Jaragua.",
+  lugar: "Hotel Jaragua, Av. George Washington, Santo Domingo",
+  inicio: FECHA,
+  duracionHoras: 8,
+};
+
 export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
   const { language, setLanguage, t } = useLanguage();
   useSectionReveal();
 
-  // Target date: September 20, 2026 19:00:00 AST
-  const targetDate = new Date("2026-09-20T19:00:00").getTime();
+  const targetDate = FECHA.getTime();
+  const pf = partesFecha(FECHA, language);
+  const pfMisa = pf;
+  const pfFiesta = partesFecha(FECHA_FIESTA, language);
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const limiteRsvp = diaYMes(sumarDias(FECHA, -15), language);
+  const limiteHotel = diaYMes(sumarDias(FECHA, -19), language);
 
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   // La barra de secciones aparece al dejar atrás la portada.
@@ -111,35 +138,6 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
-  };
-
-  // Archivo .ics para Apple Calendar / Outlook: va dentro del propio enlace, sin servidor.
-  const createIcsUrl = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Invifty//Muestra//ES",
-      "BEGIN:VEVENT",
-      "UID:valeria-15-2026@invifty.muestra",
-      "DTSTAMP:20260101T000000Z",
-      "DTSTART:20260920T230000Z",
-      "DTEND:20260921T070000Z",
-      "SUMMARY:15 Años Valeria Sofía",
-      "LOCATION:Hotel Jaragua\\, Av. George Washington\\, Santo Domingo",
-      "DESCRIPTION:Celebración de los 15 Años de Valeria Sofía.",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n");
-    return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
-  };
-
-  const createGoogleCalendarUrl = () => {
-    const title = encodeURIComponent("15 Años Valeria Sofía");
-    const details = encodeURIComponent("Celebración de los 15 Años de Valeria Sofía en el Grand Ballroom Hotel Jaragua.");
-    const location = encodeURIComponent("Hotel Jaragua, Av. George Washington");
-    const start = "20260920T230000Z";
-    const end = "20260921T070000Z";
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}`;
   };
 
   const galleryImages = [
@@ -285,8 +283,8 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
 
 
           <div className="pt-4 text-xs uppercase tracking-widest text-gray-300 font-semibold flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-            <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-[#E29578]" /> {language === "es" ? "Domingo, 20 de Septiembre de 2026" : "Sunday, September 20, 2026"}</span>
-            <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-[#E29578]" /> 7:00 PM</span>
+            <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-[#E29578]" /> {language === "es" ? `${cap(pf.diaSemana)}, ${pf.dia} de ${cap(pf.mes)} de ${pf.anio}` : `${pf.diaSemana}, ${cap(pf.mes)} ${pf.dia}, ${pf.anio}`}</span>
+            <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-[#E29578]" /> {pf.hora12}</span>
             <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-[#E29578]" /> Hotel Jaragua, Santo Domingo</span>
           </div>
         </div>
@@ -323,7 +321,7 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
           </p>
           <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3">
             <a
-              href={createGoogleCalendarUrl()}
+              href={enlaceGoogleCalendar(EVENTO_CALENDARIO)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-[#E29578] text-[#120B10] text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-[#FFCAD4] transition-colors shadow-sm"
@@ -331,7 +329,7 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
               <Calendar className="w-4 h-4" /> Google Calendar
             </a>
             <a
-              href={createIcsUrl()}
+              href={urlIcs(EVENTO_CALENDARIO, "valeria-15@invifty.muestra")}
               download="valeria-15-anos.ics"
               className="inline-flex items-center justify-center gap-2 bg-black/60 border border-[#E29578]/50 text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-xl hover:bg-black transition-colors"
             >
@@ -385,7 +383,7 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
               label: language === "es" ? "Misa de Acción de Gracias" : "Thanksgiving Mass",
               name: language === "es" ? "Parroquia San Judas Tadeo" : "San Judas Tadeo Parish",
               address: "Av. Winston Churchill 120, Santo Domingo",
-              when: language === "es" ? "Domingo 20 de septiembre · 7:00 PM" : "Sunday, September 20 · 7:00 PM",
+              when: language === "es" ? `${cap(pfMisa.diaSemana)} ${pfMisa.dia} de ${pfMisa.mes} · ${pfMisa.hora12}` : `${pfMisa.diaSemana}, ${cap(pfMisa.mes)} ${pfMisa.dia} · ${pfMisa.hora12}`,
               maps: "https://maps.google.com/?q=Parroquia+San+Judas+Tadeo+Santo+Domingo",
               waze: "https://waze.com/ul?q=Parroquia+San+Judas+Tadeo+Santo+Domingo",
               embed: false,
@@ -396,7 +394,7 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
               label: language === "es" ? "Recepción y Fiesta" : "Reception & Party",
               name: "Grand Ballroom — Hotel Jaragua",
               address: "Av. George Washington, Santo Domingo",
-              when: language === "es" ? "Domingo 20 de septiembre · 8:30 PM" : "Sunday, September 20 · 8:30 PM",
+              when: language === "es" ? `${cap(pfFiesta.diaSemana)} ${pfFiesta.dia} de ${pfFiesta.mes} · ${pfFiesta.hora12}` : `${pfFiesta.diaSemana}, ${cap(pfFiesta.mes)} ${pfFiesta.dia} · ${pfFiesta.hora12}`,
               maps: "https://maps.google.com/?q=Renaissance+Santo+Domingo+Jaragua",
               waze: "https://waze.com/ul?q=Hotel+Jaragua+Santo+Domingo",
               embed: true,
@@ -702,15 +700,15 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
               icon: <BedDouble className="w-5 h-5 text-[#E29578]" />,
               title: language === "es" ? "Hospedaje" : "Lodging",
               text: language === "es"
-                ? "Tarifa especial para invitados en el Hotel Jaragua. Reserva antes del 1 de septiembre mencionando «Valeria 15»."
-                : "Special guest rate at Hotel Jaragua. Book before September 1 mentioning “Valeria 15”.",
+                ? `Tarifa especial para invitados en el Hotel Jaragua. Reserva antes del ${limiteHotel} mencionando «Valeria 15».`
+                : `Special guest rate at Hotel Jaragua. Book before ${limiteHotel} mentioning “Valeria 15”.`,
             },
             {
               icon: <Clock className="w-5 h-5 text-[#E29578]" />,
               title: language === "es" ? "Puntualidad" : "Punctuality",
               text: language === "es"
-                ? "La misa comienza puntual a las 7:00 PM. Te pedimos llegar 15 minutos antes."
-                : "Mass starts sharp at 7:00 PM. Please arrive 15 minutes early.",
+                ? `La misa comienza puntual a las ${pf.hora12}. Te pedimos llegar 15 minutos antes.`
+                : `Mass starts sharp at ${pf.hora12}. Please arrive 15 minutes early.`,
             },
           ].map((n) => (
             <div key={n.title} className="bg-[#1E1119] p-5 rounded-2xl border border-[#E29578]/30">
@@ -733,7 +731,7 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
           <h2 className="text-3xl font-serif font-bold text-white mb-2">
             {language === "es" ? "Confirmación de Asistencia (RSVP)" : "RSVP"}
           </h2>
-          <p className="text-xs text-gray-300 mb-8">{language === "es" ? "Por favor confirma tu presencia antes del 5 de Septiembre." : "Please confirm by September 5."}</p>
+          <p className="text-xs text-gray-300 mb-8">{language === "es" ? `Por favor confirma tu presencia antes del ${limiteRsvp}.` : `Please confirm by ${limiteRsvp}.`}</p>
 
           {rsvpSubmitted ? (
             <div className="bg-[#120B10] border border-[#E29578] p-8 rounded-3xl">

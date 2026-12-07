@@ -52,7 +52,7 @@ const MUESTRAS: Omit<PortfolioItem, "features">[] = [
   {
     id: "muestra-empresarial",
     slug: "gala-anual-vitrexi",
-    title: "Gala Anual de Innovación 2026",
+    title: "Gala Anual de Innovación",
     eventType: "Corporativo & Galas",
     category: "corporativo",
     style: { es: "Gala ejecutiva · Azul noche y oro", en: "Executive gala · Midnight blue & gold" },
@@ -162,7 +162,7 @@ const MUESTRAS: Omit<PortfolioItem, "features">[] = [
   {
     id: "muestra-summit-aurora",
     slug: "summit-aurora-vitrexi",
-    title: "Aurora Summit 2027 — Grupo Aurora",
+    title: "Aurora Summit — Grupo Aurora",
     eventType: "Corporativo & Galas",
     category: "corporativo",
     style: { es: "Minimal corporativo · Violeta y gris", en: "Corporate minimal · Violet & grey" },

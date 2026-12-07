@@ -28,6 +28,15 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { RsvpFormData } from "../types";
+import {
+  construirIcs,
+  diaYMes,
+  enlaceGoogleCalendar,
+  fechaCompleta,
+  fechaDeMuestra,
+  partesFecha,
+  sumarDias,
+} from "../utils/fechaMuestra";
 import { parseAttendance } from "../utils/rsvp";
 import { createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
@@ -56,12 +65,26 @@ const glowCyan = { textShadow: `0 0 12px ${CYAN}99, 0 0 40px ${CYAN}55` };
 
 const VENUE_ADDRESS = "Sky Lounge 27, Torre Alto Naco, Piso 27, Santo Domingo";
 
-/** Google Calendar: sábado 5 de septiembre, 9:00 PM (Santo Domingo, UTC-4). */
-const GOOGLE_CALENDAR_URL =
-  "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-  `&text=${encodeURIComponent("Neon Party — Marcos 40")}` +
-  "&dates=20260906T010000Z/20260906T070000Z" +
-  `&location=${encodeURIComponent(VENUE_ADDRESS)}`;
+/** El evento: primer sábado a 70 días o más desde hoy, 9:00 PM (hora de Santo Domingo). */
+const FECHA = fechaDeMuestra({ minDias: 70, diaSemana: 6, hora: "21:00" });
+
+/** Evento de calendario (9:00 PM, seis horas de fiesta). */
+const EVENTO_CALENDARIO = {
+  titulo: "Neon Party — Marcos 40",
+  detalle: "Neon Party por los 40 de Marcos · Sky Lounge 27, Torre Alto Naco.",
+  lugar: VENUE_ADDRESS,
+  inicio: FECHA,
+  duracionHoras: 6,
+};
+const GOOGLE_CALENDAR_URL = enlaceGoogleCalendar(EVENTO_CALENDARIO);
+
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Fecha del evento: «Sábado 5 de Septiembre» (portada) o «Sábado 5 de septiembre» (lugar), con el año tras la coma. */
+function fechaEs(mesCapital: boolean): string {
+  const p = partesFecha(FECHA, "es");
+  return `${mayuscula(p.diaSemana)} ${p.dia} de ${mesCapital ? mayuscula(p.mes) : p.mes}, ${p.anio}`;
+}
 
 const HERO =
   "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80&w=1600";
@@ -91,7 +114,8 @@ export default function NeonPartyDemo({ onBackToHome }: NeonPartyDemoProps) {
   const lx = (es: string, en: string) => (isEs ? es : en);
   useSectionReveal();
 
-  const targetDate = new Date("2026-09-05T21:00:00").getTime();
+  const targetDate = FECHA.getTime();
+  const limiteRsvp = sumarDias(FECHA, -11);
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
@@ -150,17 +174,7 @@ export default function NeonPartyDemo({ onBackToHome }: NeonPartyDemoProps) {
 
   // Apple Calendar / Outlook: un archivo .ics con el evento.
   const addToCalendar = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "BEGIN:VEVENT",
-      "DTSTART:20260906T010000Z",
-      "DTEND:20260906T070000Z",
-      "SUMMARY:Neon Party — Marcos 40",
-      `LOCATION:${VENUE_ADDRESS}`,
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\n");
+    const ics = construirIcs(EVENTO_CALENDARIO);
     const blob = new Blob([ics], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -254,7 +268,7 @@ export default function NeonPartyDemo({ onBackToHome }: NeonPartyDemoProps) {
 
           <Reveal delay={220}>
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.3em] font-bold mb-8" style={{ color: CYAN }}>
-              {lx("Sábado 5 de Septiembre, 2026 · 9:00 PM", "Saturday, September 5, 2026 · 9:00 PM")}
+              {lx(`${fechaEs(true)} · 9:00 PM`, `${fechaCompleta(FECHA, "en")} · 9:00 PM`)}
               <span className="block mt-2 text-white/45 tracking-[0.2em] font-medium">Sky Lounge 27 · Naco</span>
             </p>
           </Reveal>
@@ -389,7 +403,7 @@ export default function NeonPartyDemo({ onBackToHome }: NeonPartyDemoProps) {
                 <ul className="space-y-2.5 mb-8 text-sm text-white/80">
                   <li className="flex items-center gap-3">
                     <Calendar className="w-4 h-4 shrink-0" style={{ color: CYAN }} aria-hidden="true" />
-                    {lx("Sábado 5 de septiembre, 2026", "Saturday, September 5, 2026")}
+                    {lx(fechaEs(false), fechaCompleta(FECHA, "en"))}
                   </li>
                   <li className="flex items-center gap-3">
                     <Clock className="w-4 h-4 shrink-0" style={{ color: CYAN }} aria-hidden="true" />
@@ -549,7 +563,7 @@ export default function NeonPartyDemo({ onBackToHome }: NeonPartyDemoProps) {
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-3xl border-2" style={{ background: SURFACE, borderColor: MAGENTA, boxShadow: `0 0 40px ${MAGENTA}22` }}>
               <p className="text-xs text-white/55 text-center mb-7">
-                {lx("Cupo limitado. Confirma antes del 25 de agosto.", "Limited capacity. Confirm before August 25.")}
+                {lx(`Cupo limitado. Confirma antes del ${diaYMes(limiteRsvp, "es")}.`, `Limited capacity. Confirm before ${diaYMes(limiteRsvp, "en")}.`)}
               </p>
 
               <form onSubmit={handleRsvpSubmit} className="space-y-5">

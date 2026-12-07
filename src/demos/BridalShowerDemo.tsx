@@ -34,6 +34,7 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { RsvpFormData } from "../types";
+import { diaYMes, enlaceGoogleCalendar, construirIcs, fechaDeMuestra, partesFecha, sumarDias } from "../utils/fechaMuestra";
 import { parseAttendance } from "../utils/rsvp";
 import { createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
@@ -60,13 +61,29 @@ const GALLERY = [
   "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=900",
 ];
 
+/* Primer sábado a 80 días o más, a las 5:00 PM (hora dominicana). */
+const FECHA = fechaDeMuestra({ minDias: 80, diaSemana: 6, hora: "17:00" });
+
+const EVENTO_CALENDARIO = {
+  titulo: "Bridal Shower de Isabella — Fiesta Blanca",
+  detalle: "Fiesta Blanca para celebrar a Isabella antes del gran sí.",
+  lugar: "Punta Cana Resort & Club, Punta Cana",
+  inicio: FECHA,
+};
+
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export default function BridalShowerDemo({ onBackToHome }: BridalShowerDemoProps) {
   const { language, setLanguage } = useLanguage();
   const isEs = language === "es";
   const lx = (es: string, en: string) => (isEs ? es : en);
   useSectionReveal();
 
-  const targetDate = new Date("2026-10-24T17:00:00").getTime();
+  const targetDate = FECHA.getTime();
+  const pf = partesFecha(FECHA, language);
+  const fechaHora = isEs
+    ? `${mayuscula(pf.diaSemana)} ${pf.dia} de ${mayuscula(pf.mes)}, ${pf.anio} · ${pf.hora12}`
+    : `${pf.diaSemana}, ${pf.mes} ${pf.dia}, ${pf.anio} · ${pf.hora12}`;
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
@@ -130,18 +147,7 @@ export default function BridalShowerDemo({ onBackToHome }: BridalShowerDemoProps
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   const addToCalendar = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "BEGIN:VEVENT",
-      "DTSTART:20261024T210000Z",
-      "DTEND:20261025T010000Z",
-      "SUMMARY:Bridal Shower de Isabella",
-      "LOCATION:Punta Cana Resort & Club",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\n");
-    const blob = new Blob([ics], { type: "text/calendar" });
+    const blob = new Blob([construirIcs(EVENTO_CALENDARIO)], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "bridal-shower-isabella.ics";
@@ -149,16 +155,7 @@ export default function BridalShowerDemo({ onBackToHome }: BridalShowerDemoProps
     URL.revokeObjectURL(link.href);
   };
 
-  const googleCalendarUrl = () => {
-    const p = new URLSearchParams({
-      action: "TEMPLATE",
-      text: "Bridal Shower de Isabella — Fiesta Blanca",
-      dates: "20261024T210000Z/20261025T010000Z",
-      details: "Fiesta Blanca para celebrar a Isabella antes del gran sí.",
-      location: "Punta Cana Resort & Club, Punta Cana",
-    });
-    return `https://calendar.google.com/calendar/render?${p.toString()}`;
-  };
+  const googleCalendarUrl = () => enlaceGoogleCalendar(EVENTO_CALENDARIO);
 
   const programme = [
     { time: "5:00 PM", icon: Martini, es: "Recepción con espumoso", en: "Sparkling reception", d_es: "Bienvenida en la terraza frente al mar.", d_en: "Welcome on the oceanfront terrace." },
@@ -288,7 +285,7 @@ export default function BridalShowerDemo({ onBackToHome }: BridalShowerDemoProps
           <Reveal delay={200}>
             <DemoDivider accent={BRONZE} />
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.35em] font-semibold my-6" style={{ color: BRONZE }}>
-              {lx("Sábado 24 de Octubre, 2026 · 5:00 PM", "Saturday, October 24, 2026 · 5:00 PM")}
+              {fechaHora}
               <span className="block mt-2 opacity-60 tracking-[0.2em]">Punta Cana Resort &amp; Club</span>
             </p>
           </Reveal>
@@ -426,7 +423,7 @@ export default function BridalShowerDemo({ onBackToHome }: BridalShowerDemoProps
                 </h3>
                 <p className="text-sm opacity-65 mb-1">{lx("Terraza Playa Blanca · Punta Cana", "Playa Blanca Terrace · Punta Cana")}</p>
                 <p className="text-sm font-semibold mb-6" style={{ color: BRONZE }}>
-                  {lx("Sábado 24 de Octubre, 2026 · 5:00 PM", "Saturday, October 24, 2026 · 5:00 PM")}
+                  {fechaHora}
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -665,7 +662,7 @@ export default function BridalShowerDemo({ onBackToHome }: BridalShowerDemoProps
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-3xl border-2 shadow-xl bg-white" style={{ borderColor: INK }}>
               <p className="text-xs opacity-60 text-center mb-7">
-                {lx("Agradecemos confirmar antes del 10 de octubre", "Please confirm before October 10")}
+                {lx(`Agradecemos confirmar antes del ${diaYMes(sumarDias(FECHA, -14), "es")}`, `Please confirm before ${diaYMes(sumarDias(FECHA, -14), "en")}`)}
               </p>
 
               <form onSubmit={handleRsvpSubmit} className="space-y-5">

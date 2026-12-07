@@ -32,6 +32,13 @@ import {
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { RsvpFormData } from "../types";
+import {
+  construirIcs,
+  enlaceGoogleCalendar,
+  fechaDeMuestra,
+  partesFecha,
+  sumarDias,
+} from "../utils/fechaMuestra";
 import { parseAttendance } from "../utils/rsvp";
 import { createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
@@ -60,13 +67,34 @@ const GALLERY = [
   "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&q=80&w=900",
 ];
 
+// Primer sábado a 75 días o más, a las 4:00 PM (hora dominicana): se mueve sola con el tiempo.
+const FECHA = fechaDeMuestra({ minDias: 75, diaSemana: 6, hora: "16:00" });
+const DURACION_HORAS = 3;
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+/** Hora (12 h) de un momento del programa: FECHA más `min` minutos. */
+const horaMas = (min: number) => partesFecha(new Date(FECHA.getTime() + min * 60_000), "en").hora12;
+/** «Sábado 10 de Octubre, 2026 · 4:00 PM» / «Saturday, October 10, 2026 · 4:00 PM». */
+const fechaEs = (mesMayuscula: boolean) => {
+  const p = partesFecha(FECHA, "es");
+  return `${cap(p.diaSemana)} ${p.dia} de ${mesMayuscula ? cap(p.mes) : p.mes}, ${p.anio} · ${p.hora12}`;
+};
+const fechaEn = () => {
+  const p = partesFecha(FECHA, "en");
+  return `${p.diaSemana}, ${p.mes} ${p.dia}, ${p.anio} · ${p.hora12}`;
+};
+const EVENTO = {
+  titulo: "Baby Shower de Mateo",
+  detalle: "Baby Shower de Mateo",
+  lugar: "Terraza Las Verandas, Casa de Campo, La Romana",
+  inicio: FECHA,
+  duracionHoras: DURACION_HORAS,
+};
+
 export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
   const { language, setLanguage } = useLanguage();
   const isEs = language === "es";
   const lx = (es: string, en: string) => (isEs ? es : en);
   useSectionReveal();
-
-  const targetDate = new Date("2026-10-10T16:00:00").getTime();
 
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
@@ -127,26 +155,12 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
     setTimeout(() => setCopiedAddress(false), 2500);
   };
 
-  const googleCalendarUrl =
-    "https://calendar.google.com/calendar/render?action=TEMPLATE" +
-    "&text=" + encodeURIComponent("Baby Shower de Mateo") +
-    "&dates=20261010T200000Z/20261010T230000Z" +
-    "&location=" + encodeURIComponent("Terraza Las Verandas, Casa de Campo, La Romana");
+  const googleCalendarUrl = enlaceGoogleCalendar(EVENTO);
 
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   const addToCalendar = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "BEGIN:VEVENT",
-      "DTSTART:20261010T200000Z",
-      "DTEND:20261010T230000Z",
-      "SUMMARY:Baby Shower de Mateo",
-      "LOCATION:Terraza Las Verandas, Casa de Campo",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\n");
+    const ics = construirIcs(EVENTO);
     const blob = new Blob([ics], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
@@ -155,12 +169,15 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
     URL.revokeObjectURL(link.href);
   };
 
+  const limiteEs = partesFecha(sumarDias(FECHA, -9), "es");
+  const limiteEn = partesFecha(sumarDias(FECHA, -9), "en");
+
   const programme = [
-    { time: "4:00 PM", icon: Heart, es: "Recepción y merienda", en: "Reception & tea", d_es: "Bienvenida en la terraza, entre flores y globos.", d_en: "Welcome on the terrace, among flowers and balloons." },
-    { time: "4:45 PM", icon: Sparkles, es: "Juegos para invitados", en: "Guest games", d_es: "«Adivina el biberón» y el clásico de los pañales.", d_en: "'Guess the bottle' and the classic diaper game." },
-    { time: "5:30 PM", icon: Gift, es: "Apertura de regalos", en: "Gift opening", d_es: "Con la mamá en el sillón de honor.", d_en: "With mum in the seat of honour." },
-    { time: "6:15 PM", icon: Utensils, es: "Corte del pastel", en: "Cake cutting", d_es: "Pastel de dos pisos en tonos nude.", d_en: "Two-tier cake in nude tones." },
-    { time: "7:00 PM", icon: Music, es: "Brindis de despedida", en: "Farewell toast", d_es: "Con mocktails para todos.", d_en: "With mocktails for everyone." },
+    { time: horaMas(0), icon: Heart, es: "Recepción y merienda", en: "Reception & tea", d_es: "Bienvenida en la terraza, entre flores y globos.", d_en: "Welcome on the terrace, among flowers and balloons." },
+    { time: horaMas(45), icon: Sparkles, es: "Juegos para invitados", en: "Guest games", d_es: "«Adivina el biberón» y el clásico de los pañales.", d_en: "'Guess the bottle' and the classic diaper game." },
+    { time: horaMas(90), icon: Gift, es: "Apertura de regalos", en: "Gift opening", d_es: "Con la mamá en el sillón de honor.", d_en: "With mum in the seat of honour." },
+    { time: horaMas(135), icon: Utensils, es: "Corte del pastel", en: "Cake cutting", d_es: "Pastel de dos pisos en tonos nude.", d_en: "Two-tier cake in nude tones." },
+    { time: horaMas(180), icon: Music, es: "Brindis de despedida", en: "Farewell toast", d_es: "Con mocktails para todos.", d_en: "With mocktails for everyone." },
   ];
 
   const honorCourt = [
@@ -285,7 +302,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
           <Reveal delay={260}>
             <DemoDivider accent={TERRACOTTA} />
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.35em] font-semibold my-6" style={{ color: TERRACOTTA }}>
-              {lx("Sábado 10 de Octubre, 2026 · 4:00 PM", "Saturday, October 10, 2026 · 4:00 PM")}
+              {lx(fechaEs(true), fechaEn())}
               <span className="block mt-2 opacity-60 tracking-[0.2em]">Terraza Privada · Casa de Campo</span>
             </p>
           </Reveal>
@@ -322,7 +339,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
           </Reveal>
           <Reveal delay={80}>
             <DemoCountdown
-              target={targetDate}
+              target={FECHA.getTime()}
               accent={TERRACOTTA}
               cell="#FFFFFFCC"
               labels={{ days: lx("Días", "Days"), hours: lx("Horas", "Hours"), minutes: lx("Min", "Min"), seconds: lx("Seg", "Sec") }}
@@ -412,7 +429,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
                 </h3>
                 <p className="text-sm opacity-65 mb-1">{lx("Casa de Campo · La Romana", "Casa de Campo · La Romana")}</p>
                 <p className="text-sm font-semibold mb-6" style={{ color: TERRACOTTA }}>
-                  {lx("Sábado 10 de octubre, 2026 · 4:00 PM", "Saturday, October 10, 2026 · 4:00 PM")}
+                  {lx(fechaEs(false), fechaEn())}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <a
@@ -618,7 +635,7 @@ export default function BabyShowerDemo({ onBackToHome }: BabyShowerDemoProps) {
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-3xl border-2 shadow-xl bg-white" style={{ borderColor: TERRACOTTA }}>
               <p className="text-xs opacity-60 text-center mb-7">
-                {lx("Agradecemos confirmar antes del 1 de octubre", "Please confirm before October 1")}
+                {lx(`Agradecemos confirmar antes del ${limiteEs.dia} de ${limiteEs.mes}`, `Please confirm before ${limiteEn.mes} ${limiteEn.dia}`)}
               </p>
 
               <form onSubmit={handleRsvpSubmit} className="space-y-5">

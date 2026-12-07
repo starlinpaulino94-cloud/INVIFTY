@@ -7,6 +7,7 @@ import { ArrowLeft, Clock, Navigation, Send, CheckCircle2, Sparkles, Calendar, D
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { DemoGallery } from "../components/demo/DemoKit";
+import { fechaDeMuestra, fechaCompleta, fechaLarga, sumarDias, enlaceGoogleCalendar, construirIcs } from "../utils/fechaMuestra";
 
 /**
  * MUESTRA — BODA EDITORIAL "ELENA & GABRIEL"
@@ -74,6 +75,23 @@ function Filete() {
   );
 }
 
+/** Fecha de la boda: el primer sábado a 100 días o más, 5:30 PM hora de Santo Domingo. */
+const FECHA = fechaDeMuestra({ minDias: 100, diaSemana: 6, hora: "17:30" });
+/** Fecha límite para confirmar asistencia: 27 días antes. */
+const LIMITE_RSVP = sumarDias(FECHA, -27);
+
+/** «12 · 12 · 2026»: día, mes y año en números, en hora dominicana. */
+function fechaNumerica(d: Date): string {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Santo_Domingo", day: "2-digit", month: "2-digit", year: "numeric" });
+  return f.format(d).split("/").join(" · ");
+}
+
+/** «Sábado 12 de diciembre de 2026» (con inicial mayúscula en español). */
+function fechaEncabezado(d: Date, isEs: boolean): string {
+  const t = fechaCompleta(d, isEs ? "es" : "en");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 interface DemoProps {
   onBackToHome: () => void;
 }
@@ -93,8 +111,8 @@ export default function EditorialBodaDemo({ onBackToHome }: DemoProps) {
     window.setTimeout(() => setSobreRetirado(true), reduceMotion() ? 0 : 900);
   };
 
-  // Cuenta regresiva al 12 de diciembre de 2026, 5:30 PM
-  const targetDate = new Date("2026-12-12T17:30:00").getTime();
+  // Cuenta regresiva a la fecha de la boda (calculada a partir de hoy)
+  const targetDate = FECHA.getTime();
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
@@ -128,32 +146,17 @@ export default function EditorialBodaDemo({ onBackToHome }: DemoProps) {
     window.setTimeout(() => setCopiado(null), 3000);
   };
 
-  // 12 de diciembre de 2026, 5:30 PM hora de Santo Domingo (UTC-4) = 21:30 UTC
-  const INICIO_UTC = "20261212T213000Z";
-  const FIN_UTC = "20261213T040000Z";
-  const urlGoogleCalendar = () => {
-    const title = encodeURIComponent("Boda Elena & Gabriel");
-    const details = encodeURIComponent("Ceremonia y recepción de la boda de Elena & Gabriel.");
-    const location = encodeURIComponent("Iglesia Regina Angelorum, Zona Colonial, Santo Domingo");
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${INICIO_UTC}/${FIN_UTC}&details=${details}&location=${location}`;
+  const eventoCalendario = {
+    titulo: "Boda Elena & Gabriel",
+    detalle: "Ceremonia y recepción de la boda de Elena & Gabriel.",
+    lugar: "Iglesia Regina Angelorum, Zona Colonial, Santo Domingo",
+    inicio: FECHA,
+    duracionHoras: 6.5,
   };
+  const urlGoogleCalendar = () => enlaceGoogleCalendar(eventoCalendario);
   /** Descarga un .ics para Apple Calendar / Outlook. */
   const descargarIcs = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Invifty//Muestra//ES",
-      "BEGIN:VEVENT",
-      "UID:boda-elena-gabriel-2026@invifty.muestra",
-      `DTSTAMP:${INICIO_UTC}`,
-      `DTSTART:${INICIO_UTC}`,
-      `DTEND:${FIN_UTC}`,
-      "SUMMARY:Boda Elena & Gabriel",
-      "LOCATION:Iglesia Regina Angelorum\\, Zona Colonial\\, Santo Domingo",
-      "DESCRIPTION:Ceremonia y recepción.",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n");
+    const ics = construirIcs(eventoCalendario, "boda-elena-gabriel@invifty.muestra");
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -205,7 +208,7 @@ export default function EditorialBodaDemo({ onBackToHome }: DemoProps) {
             <h1 className="text-5xl italic mb-2">Elena</h1>
             <p className="text-xl" style={{ color: ORO }}>&amp;</p>
             <h1 className="text-5xl italic mb-6">Gabriel</h1>
-            <p className="text-sm tracking-[0.35em] mb-10">12 · 12 · 2026</p>
+            <p className="text-sm tracking-[0.35em] mb-10">{fechaNumerica(FECHA)}</p>
 
             {/* Sello de lacre */}
             <button
@@ -279,7 +282,7 @@ export default function EditorialBodaDemo({ onBackToHome }: DemoProps) {
                 : "With great joy, we want to share the beginning of this new chapter with you."}
             </p>
             <p className="text-sm uppercase tracking-[0.35em] mt-8 font-sans-clean">
-              {isEs ? "Sábado 12 de diciembre de 2026 · 5:30 PM" : "Saturday, December 12, 2026 · 5:30 PM"}
+              {`${fechaEncabezado(FECHA, isEs)} · 5:30 PM`}
             </p>
           </Revelar>
         </section>
@@ -365,7 +368,7 @@ export default function EditorialBodaDemo({ onBackToHome }: DemoProps) {
                   <p className="text-[11px] uppercase tracking-[0.4em] mb-4 font-sans-clean" style={{ color: ORO }}>{sede.titulo}</p>
                   <h3 className="text-2xl italic mb-1">{sede.lugar}</h3>
                   <p className="text-sm opacity-70 mb-2">{sede.direccion}</p>
-                  <p className="text-sm inline-flex items-center gap-1.5 mb-1"><Calendar className="w-4 h-4" style={{ color: ORO }} /> {isEs ? "Sábado 12 de diciembre de 2026" : "Saturday, December 12, 2026"}</p>
+                  <p className="text-sm inline-flex items-center gap-1.5 mb-1"><Calendar className="w-4 h-4" style={{ color: ORO }} /> {fechaEncabezado(FECHA, isEs)}</p>
                   <p className="text-sm inline-flex items-center gap-1.5 mb-6"><Clock className="w-4 h-4" style={{ color: ORO }} /> {sede.hora}</p>
                   <div className="grid grid-cols-2 gap-3 font-sans-clean">
                     <a
@@ -513,7 +516,7 @@ export default function EditorialBodaDemo({ onBackToHome }: DemoProps) {
             <h2 className="text-center text-3xl italic mb-2">{isEs ? "Confirma tu Asistencia" : "Confirm Your Attendance"}</h2>
             <Filete />
             <p className="text-center text-sm italic opacity-70 mt-4 mb-8">
-              {isEs ? "Por favor confirma antes del 15 de noviembre de 2026." : "Please confirm by November 15, 2026."}
+              {isEs ? `Por favor confirma antes del ${fechaLarga(LIMITE_RSVP, "es")}.` : `Please confirm by ${fechaLarga(LIMITE_RSVP, "en")}.`}
             </p>
 
             {rsvpSubmittedView(rsvpEnviado, isEs) ?? (

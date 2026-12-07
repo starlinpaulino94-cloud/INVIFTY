@@ -7,6 +7,16 @@ import { ArrowLeft, Clock, Navigation, Send, CheckCircle2, Sparkles, Music2, Gla
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { DemoGallery } from "../components/demo/DemoKit";
+import {
+  fechaDeMuestra,
+  partesFecha,
+  fechaLarga,
+  diaYMes,
+  sumarDias,
+  enlaceGoogleCalendar,
+  urlIcs as urlIcsDe,
+  type EventoCalendario,
+} from "../utils/fechaMuestra";
 
 /**
  * MUESTRA — QUINCE AÑOS CELESTIAL "AMARA"
@@ -19,6 +29,19 @@ const NOCHE = "#0B1026";
 const NOCHE_SUAVE = "#131A40";
 const PLATA = "#C9D4E8";
 const PLATA_TENUE = "#8E9CC9";
+
+// Fecha de la muestra: se calcula a partir de hoy para que la cuenta regresiva nunca marque ceros.
+const FECHA = fechaDeMuestra({ minDias: 140, diaSemana: 6, hora: "20:00" });
+
+const EVENTO_CALENDARIO: EventoCalendario = {
+  titulo: "XV Años Amara Isabel",
+  detalle: "Celebración de los XV de Amara Isabel en el Salón Estelar, Hotel Jaragua.",
+  lugar: "Salón Estelar, Hotel Jaragua, Av. George Washington 367, Santo Domingo",
+  inicio: FECHA,
+  duracionHoras: 4,
+};
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Posiciones fijas del cielo estrellado (deterministas, sin saltos de layout). */
 const ESTRELLAS: Array<[number, number, number, number]> = [
@@ -79,8 +102,11 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
   useDemoFonts();
   const isEs = language === "es";
 
-  // Cuenta regresiva al 21 de noviembre de 2026, 8:00 PM
-  const targetDate = new Date("2026-11-21T20:00:00").getTime();
+  // Cuenta regresiva a la fecha de la muestra.
+  const targetDate = FECHA.getTime();
+  const lang = isEs ? "es" : "en";
+  const pf = partesFecha(FECHA, lang);
+  const limite = sumarDias(FECHA, -20);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
@@ -121,24 +147,8 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
   };
 
   // Guardar la fecha: Google Calendar y un .ics (Apple / Outlook) dentro del propio enlace.
-  const urlGoogleCalendar = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("XV Años Amara Isabel")}&dates=20261122T000000Z/20261122T040000Z&details=${encodeURIComponent("Celebración de los XV de Amara Isabel en el Salón Estelar, Hotel Jaragua.")}&location=${encodeURIComponent("Salón Estelar, Hotel Jaragua, Av. George Washington 367, Santo Domingo")}`;
-  const urlIcs = `data:text/calendar;charset=utf-8,${encodeURIComponent(
-    [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Invifty//Muestra//ES",
-      "BEGIN:VEVENT",
-      "UID:xv-amara-2026@invifty.muestra",
-      "DTSTAMP:20260101T000000Z",
-      "DTSTART:20261122T000000Z",
-      "DTEND:20261122T040000Z",
-      "SUMMARY:XV Años Amara Isabel",
-      "LOCATION:Salón Estelar\\, Hotel Jaragua\\, Av. George Washington 367\\, Santo Domingo",
-      "DESCRIPTION:Celebración de los XV de Amara Isabel.",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n")
-  )}`;
+  const urlGoogleCalendar = enlaceGoogleCalendar(EVENTO_CALENDARIO);
+  const urlIcs = urlIcsDe(EVENTO_CALENDARIO, "xv-amara@invifty.muestra");
   const [rsvpEnviado, setRsvpEnviado] = useState(false);
 
   const enviarRsvp = (e: FormEvent) => {
@@ -174,8 +184,8 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
   const avisos = [
     { icono: Car, titulo: isEs ? "Parqueo" : "Parking", texto: isEs ? "El hotel ofrece valet parking sin costo para los invitados. Muestra esta invitación al llegar." : "The hotel offers complimentary valet parking for guests. Show this invitation on arrival." },
     { icono: Baby, titulo: isEs ? "Niños" : "Children", texto: isEs ? "Los niños son bienvenidos hasta las 10:30 PM; habrá menú infantil y una cuidadora." : "Children are welcome until 10:30 PM; a kids' menu and a sitter will be available." },
-    { icono: BedDouble, titulo: isEs ? "Hospedaje" : "Lodging", texto: isEs ? "Tarifa especial en el Hotel Jaragua hasta el 1 de noviembre. Menciona «XV Amara»." : "Special rate at Hotel Jaragua until November 1. Mention “XV Amara”." },
-    { icono: Clock, titulo: isEs ? "Puntualidad" : "Punctuality", texto: isEs ? "La recepción abre a las 8:00 PM y el vals es a las 9:00 PM. Te pedimos llegar con tiempo." : "Reception opens at 8:00 PM and the waltz is at 9:00 PM. Please arrive in good time." },
+    { icono: BedDouble, titulo: isEs ? "Hospedaje" : "Lodging", texto: isEs ? `Tarifa especial en el Hotel Jaragua hasta el ${diaYMes(limite, "es")}. Menciona «XV Amara».` : `Special rate at Hotel Jaragua until ${diaYMes(limite, "en")}. Mention “XV Amara”.` },
+    { icono: Clock, titulo: isEs ? "Puntualidad" : "Punctuality", texto: isEs ? `La recepción abre a las ${pf.hora12} y el vals es a las 9:00 PM. Te pedimos llegar con tiempo.` : `Reception opens at ${pf.hora12} and the waltz is at 9:00 PM. Please arrive in good time.` },
   ];
 
   return (
@@ -258,7 +268,7 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
                 : "A night to dream, to shine, and to celebrate the beginning of a new chapter."}
             </p>
             <p className="text-sm uppercase tracking-[0.35em] mt-8 font-sans-clean">
-              {isEs ? "Sábado 21 de noviembre de 2026 · 8:00 PM" : "Saturday, November 21, 2026 · 8:00 PM"}
+              {isEs ? `${cap(pf.diaSemana)} ${fechaLarga(FECHA, "es")} · ${pf.hora12}` : `${pf.diaSemana}, ${fechaLarga(FECHA, "en")} · ${pf.hora12}`}
             </p>
           </Revelar>
         </section>
@@ -331,7 +341,7 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
             <p className="text-sm opacity-70 mb-1">Av. George Washington 367, Santo Domingo</p>
             <p className="text-sm uppercase tracking-[0.25em] font-sans-clean mb-6 flex items-center justify-center gap-2" style={{ color: PLATA_TENUE }}>
               <Clock className="w-4 h-4" aria-hidden="true" />
-              {isEs ? "Sábado 21 de noviembre · 8:00 PM" : "Saturday, November 21 · 8:00 PM"}
+              {isEs ? `${cap(pf.diaSemana)} ${diaYMes(FECHA, "es")} · ${pf.hora12}` : `${pf.diaSemana}, ${diaYMes(FECHA, "en")} · ${pf.hora12}`}
             </p>
             <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3 font-sans-clean">
               <a
@@ -526,7 +536,7 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
               {isEs ? "Confirma tu Asistencia" : "Confirm Your Attendance"}
             </h2>
             <p className="text-center text-sm font-cormorant italic opacity-70 mb-8">
-              {isEs ? "Confirma antes del 1 de noviembre de 2026." : "Please confirm by November 1, 2026."}
+              {isEs ? `Confirma antes del ${fechaLarga(limite, "es")}.` : `Please confirm by ${fechaLarga(limite, "en")}.`}
             </p>
 
             {rsvpEnviado ? (

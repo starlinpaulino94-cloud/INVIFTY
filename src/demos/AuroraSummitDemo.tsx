@@ -33,6 +33,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { RsvpFormData } from "../types";
 import { parseAttendance } from "../utils/rsvp";
+import { construirIcs, enlaceGoogleCalendar, fechaCompleta, fechaDeMuestra, fechaLarga, partesFecha, sumarDias } from "../utils/fechaMuestra";
 import { createRsvpWhatsAppUrl } from "../utils/whatsapp";
 
 interface AuroraSummitDemoProps {
@@ -40,8 +41,8 @@ interface AuroraSummitDemoProps {
 }
 
 /**
- * MUESTRA — SUMMIT CORPORATIVO "AURORA 2027"
- * ==========================================
+ * MUESTRA — SUMMIT CORPORATIVO "AURORA SUMMIT"
+ * ============================================
  * Minimal corporativo claro: fondo casi blanco, tinta oscura y acento de marca.
  * Es la muestra que enseña que Invifty también sirve para un evento
  * profesional, no sólo para celebraciones. Datos ficticios.
@@ -64,13 +65,20 @@ const GALLERY = [
   "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&q=80&w=900",
 ];
 
+/* La fecha del evento se calcula a partir de hoy: la muestra nunca caduca. */
+const FECHA = fechaDeMuestra({ minDias: 180, diaSemana: 4, hora: "09:00" });
+const TITULO_EVENTO = "Aurora Summit";
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
 export default function AuroraSummitDemo({ onBackToHome }: AuroraSummitDemoProps) {
   const { language, setLanguage } = useLanguage();
   const isEs = language === "es";
   const lx = (es: string, en: string) => (isEs ? es : en);
   useSectionReveal();
 
-  const targetDate = new Date("2027-03-18T09:00:00").getTime();
+  const targetDate = FECHA.getTime();
+  const lang = isEs ? "es" : "en";
+  const pf = partesFecha(FECHA, lang);
 
   const [addressCopied, setAddressCopied] = useState(false);
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
@@ -102,43 +110,28 @@ export default function AuroraSummitDemo({ onBackToHome }: AuroraSummitDemoProps
         .join(" | "),
     };
 
-    window.open(createRsvpWhatsAppUrl("Aurora Summit 2027", payload), "_blank", "noopener,noreferrer");
+    window.open(createRsvpWhatsAppUrl(TITULO_EVENTO, payload), "_blank", "noopener,noreferrer");
     setRsvpSubmitted(true);
   };
 
   const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
-  const calendarUrl = () => {
-    const p = new URLSearchParams({
-      action: "TEMPLATE",
-      text: "Aurora Summit 2027",
-      dates: "20270318T130000Z/20270318T220000Z",
-      details: "Aurora Summit 2027 — Innovación, tecnología y networking.",
-      location: "Centro de Convenciones, Santo Domingo",
-    });
-    return `https://calendar.google.com/calendar/render?${p.toString()}`;
+  const eventoCalendario = {
+    titulo: TITULO_EVENTO,
+    detalle: `${TITULO_EVENTO} — Innovación, tecnología y networking.`,
+    lugar: "Centro de Convenciones, Santo Domingo",
+    inicio: FECHA,
+    duracionHoras: 9,
   };
+  const calendarUrl = () => enlaceGoogleCalendar(eventoCalendario);
 
   // Archivo .ics para Apple Calendar y Outlook (la muestra no guarda nada).
   const downloadIcs = () => {
-    const ics = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//Invifty//Muestra//ES",
-      "BEGIN:VEVENT",
-      "UID:aurora-summit-2027@invifty.demo",
-      "DTSTAMP:20270101T000000Z",
-      "DTSTART:20270318T130000Z",
-      "DTEND:20270318T220000Z",
-      "SUMMARY:Aurora Summit 2027",
-      "LOCATION:Centro de Convenciones\\, Santo Domingo",
-      "END:VEVENT",
-      "END:VCALENDAR",
-    ].join("\r\n");
+    const ics = construirIcs(eventoCalendario, "aurora-summit@invifty.demo");
     const blob = new Blob([ics], { type: "text/calendar" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "aurora-summit-2027.ics";
+    link.download = "aurora-summit.ics";
     link.click();
     URL.revokeObjectURL(link.href);
   };
@@ -185,7 +178,7 @@ export default function AuroraSummitDemo({ onBackToHome }: AuroraSummitDemoProps
 
   return (
     <div className="min-h-screen font-sans relative" style={{ background: PAPER, color: INK }}>
-      <DemoTopBar onBackToHome={onBackToHome} sampleName="Aurora Summit 2027" isEs={isEs} setLanguage={setLanguage} palette={PALETTE} />
+      <DemoTopBar onBackToHome={onBackToHome} sampleName={TITULO_EVENTO} isEs={isEs} setLanguage={setLanguage} palette={PALETTE} />
       <DemoSubNav
         items={navItems}
         ctaId="registro"
@@ -225,14 +218,16 @@ export default function AuroraSummitDemo({ onBackToHome }: AuroraSummitDemoProps
               Aurora
               <span className="block">Summit</span>
               <span className="block font-light" style={{ color: BRAND }}>
-                2027
+                {pf.anio}
               </span>
             </h1>
           </Reveal>
 
           <Reveal delay={220}>
             <p className="text-[11px] sm:text-xs uppercase tracking-[0.28em] font-bold my-7" style={{ color: GREY }}>
-              {lx("Jueves 18 de Marzo, 2027 · 9:00 AM", "Thursday, March 18, 2027 · 9:00 AM")}
+              {isEs
+                ? `${cap(pf.diaSemana)} ${pf.dia} de ${cap(pf.mes)}, ${pf.anio} · ${pf.hora12}`
+                : `${pf.diaSemana}, ${pf.mes} ${pf.dia}, ${pf.anio} · ${pf.hora12}`}
               <span className="block mt-2 opacity-70 tracking-[0.18em] font-medium">
                 {lx("Centro de Convenciones · Santo Domingo", "Convention Centre · Santo Domingo")}
               </span>
@@ -384,7 +379,7 @@ export default function AuroraSummitDemo({ onBackToHome }: AuroraSummitDemoProps
                 <ul className="space-y-3 mb-6 text-sm" style={{ color: GREY }}>
                   <li className="flex items-start gap-3">
                     <Calendar className="w-4 h-4 shrink-0 mt-0.5" style={{ color: BRAND }} aria-hidden="true" />
-                    {lx("Jueves 18 de marzo de 2027", "Thursday, March 18, 2027")}
+                    {cap(fechaCompleta(FECHA, lang))}
                   </li>
                   <li className="flex items-start gap-3">
                     <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: BRAND }} aria-hidden="true" />
@@ -607,7 +602,9 @@ export default function AuroraSummitDemo({ onBackToHome }: AuroraSummitDemoProps
           <Reveal delay={100}>
             <div className="p-7 sm:p-9 rounded-2xl border-2 shadow-lg bg-white" style={{ borderColor: BRAND }}>
               <p className="text-xs text-center mb-7" style={{ color: GREY }}>
-                {lx("Confirma tu asistencia hasta el 1 de marzo de 2027", "Please confirm by March 1, 2027")}
+                {isEs
+                  ? `Confirma tu asistencia hasta el ${fechaLarga(sumarDias(FECHA, -17), lang)}`
+                  : `Please confirm by ${fechaLarga(sumarDias(FECHA, -17), lang)}`}
               </p>
 
               <form onSubmit={handleRsvpSubmit} className="space-y-5">
