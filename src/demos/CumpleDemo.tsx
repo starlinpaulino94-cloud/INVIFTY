@@ -213,7 +213,6 @@ export default function CumpleDemo({ onBackToHome }: CumpleDemoProps) {
             { id: "regalos", label: language === "es" ? "Lluvia de Sobres" : "Gifts" },
             { id: "notas", label: language === "es" ? "Avisos" : "Notices" },
           ].map((item) => (
-          ].map((item) => (
             <button key={item.id} onClick={() => scrollToSection(item.id)} className="hover:text-white transition-colors px-2 py-1.5">
               {item.label}
             </button>

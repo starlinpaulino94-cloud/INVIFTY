@@ -3,24 +3,15 @@ import { parseAttendance } from "../utils/rsvp";
 import { useState, useEffect, FormEvent } from "react";
 import { createDemoWatermarkWhatsAppUrl, createRsvpWhatsAppUrl } from "../utils/whatsapp";
 import { RsvpFormData } from "../types";
-import { MapPin, Calendar, Clock, Heart, Gift, CheckCircle2, Volume2, VolumeX, Copy, Check, Send, ExternalLink, ArrowLeft, Camera, X, MessageSquare, Sparkles, Navigation, Church, Wine, Utensils, QrCode, ShieldCheck, Globe, Music2 } from "lucide-react";
+import { MapPin, Calendar, Clock, Heart, Gift, CheckCircle2, Volume2, VolumeX, Copy, Check, Send, ExternalLink, ArrowLeft, Camera, X, Sparkles, Navigation, Church, Wine, Utensils, Globe, Music2, Car, Baby, BedDouble, Download } from "lucide-react";
 import coupleImg from "../assets/images/wedding_couple_demo.webp";
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { Rama, EsquinaBotanica, Brote, SeparadorBotanico } from "../components/demo/Botanica";
 import SobreApertura from "../components/demo/SobreApertura";
-import VipPassModal from "../components/VipPassModal";
 
 interface BodaDemoProps {
   onBackToHome: () => void;
-}
-
-interface GuestbookMessage {
-  id: string;
-  name: string;
-  relationship: string;
-  message: string;
-  date: string;
 }
 
 /* -------------------------------------------------------------------------
@@ -30,6 +21,10 @@ interface GuestbookMessage {
  * apagado que funciona como acento, nunca como relleno. La serif editorial
  * (Cormorant) lleva los titulares; la sans (Montserrat) la información
  * funcional; la caligráfica se reserva para el "&" y pequeños gestos.
+ *
+ * ESTRUCTURA: las mismas secciones, en el mismo orden, que una invitación
+ * real hecha en Invifty Studio (src/data/estructuraInvitacion.ts). Cada una
+ * lleva `data-seccion` con su id.
  * ---------------------------------------------------------------------- */
 const VERDE = "#101713";
 const VERDE_2 = "#1B2620";
@@ -81,8 +76,14 @@ function Encabezado({
   );
 }
 
+/** Evento de la boda, en UTC (16:30 hora de Santo Domingo = 20:30 UTC). */
+const INICIO_UTC = "20261114T203000Z";
+const FIN_UTC = "20261115T040000Z";
+
 export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const isEs = language === "es";
+  const lx = (es: string, en: string) => (isEs ? es : en);
   useSectionReveal();
   useDemoFonts();
 
@@ -98,37 +99,8 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
   const [showSectionNav, setShowSectionNav] = useState(false);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [audioCtx, setAudioCtx] = useState<AudioContext | null>(null);
-  const [copiedAccount, setCopiedAccount] = useState<string | null>(null);
+  const [copiado, setCopiado] = useState<string | null>(null);
   const [activePhoto, setActivePhoto] = useState<string | null>(null);
-  const [showQrModal, setShowQrModal] = useState(false);
-  const [showVipPassModal, setShowVipPassModal] = useState(false);
-
-  // Guestbook State (Muro de buenos deseos)
-  const [guestMessages, setGuestMessages] = useState<GuestbookMessage[]>([
-    {
-      id: "1",
-      name: "Tía Sofía & Tío Roberto",
-      relationship: "Familia de la Novia",
-      message: "¡Que la bendición de Dios acompañe cada paso de sus vidas! Estamos felices de acompañarles en esta hermosa unión.",
-      date: "Hace 2 horas"
-    },
-    {
-      id: "2",
-      name: "Gabriel & Mariana",
-      relationship: "Amigos de la Universidad",
-      message: "¡Listos para celebrar en Altos de Chavón! Que su amor siga siendo tan inspirador como el primer día.",
-      date: "Ayer"
-    },
-    {
-      id: "3",
-      name: "Lic. Fernando Almanzar",
-      relationship: "Familia del Novio",
-      message: "Un honor ver crecer este amor. ¡Nos vemos en el baile y la hora loca!",
-      date: "Hace 3 días"
-    }
-  ]);
-  const [newMessage, setNewMessage] = useState({ name: "", relationship: "", message: "" });
-  const [messageSent, setMessageSent] = useState(false);
 
   // RSVP Form State
   const [rsvpData, setRsvpData] = useState<RsvpFormData>({
@@ -137,7 +109,6 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
     guestCount: 2,
     menuPreference: "Corte de Res Angus a las Tres Pimientas",
     dietaryNotes: "",
-    songRequest: ""
   });
   const [rsvpSubmitted, setRsvpSubmitted] = useState(false);
 
@@ -199,10 +170,14 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
     }
   };
 
-  const copyToClipboard = (text: string, accountName: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedAccount(accountName);
-    setTimeout(() => setCopiedAccount(null), 3000);
+  const copiar = (text: string, clave: string) => {
+    try {
+      void navigator.clipboard?.writeText(text);
+    } catch {
+      /* sin portapapeles: el aviso de copiado igual se muestra */
+    }
+    setCopiado(clave);
+    setTimeout(() => setCopiado(null), 3000);
   };
 
   const handleRsvpSubmit = (e: FormEvent) => {
@@ -212,24 +187,6 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
     const url = createRsvpWhatsAppUrl("Boda Camila & Lucas", rsvpData);
     window.open(url, "_blank", "noopener,noreferrer");
     setRsvpSubmitted(true);
-  };
-
-  const handleGuestbookSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.name.trim() || !newMessage.message.trim()) return;
-
-    const addedMsg: GuestbookMessage = {
-      id: Date.now().toString(),
-      name: newMessage.name,
-      relationship: newMessage.relationship || "Invitado Especial",
-      message: newMessage.message,
-      date: "Hace un momento"
-    };
-
-    setGuestMessages([addedMsg, ...guestMessages]);
-    setNewMessage({ name: "", relationship: "", message: "" });
-    setMessageSent(true);
-    setTimeout(() => setMessageSent(false), 4000);
   };
 
   const scrollToSection = (id: string) => {
@@ -243,9 +200,35 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
     const title = encodeURIComponent("Boda Camila & Lucas — Enlace Matrimonial");
     const details = encodeURIComponent("Celebración del enlace matrimonial de Camila & Lucas en Altos de Chavón, La Romana.");
     const location = encodeURIComponent("Altos de Chavón, La Romana");
-    const start = "20261114T203000Z";
-    const end = "20261115T040000Z";
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${location}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${INICIO_UTC}/${FIN_UTC}&details=${details}&location=${location}`;
+  };
+
+  /** Descarga un .ics para Apple Calendar / Outlook. */
+  const descargarIcs = () => {
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Invifty//Muestra//ES",
+      "BEGIN:VEVENT",
+      "UID:boda-camila-lucas-2026@invifty.muestra",
+      `DTSTAMP:${INICIO_UTC}`,
+      `DTSTART:${INICIO_UTC}`,
+      `DTEND:${FIN_UTC}`,
+      "SUMMARY:Boda Camila & Lucas",
+      "LOCATION:Altos de Chavón\\, La Romana",
+      "DESCRIPTION:Ceremonia religiosa y gran recepción de gala.",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "boda-camila-lucas.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const galleryImages = [
@@ -261,10 +244,91 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
   const alturasGaleria = ["h-72 sm:h-96", "h-56 sm:h-72", "h-72 sm:h-80", "h-56 sm:h-80", "h-72 sm:h-72", "h-56 sm:h-96"];
 
   const cuenta = [
-    { v: timeLeft.days, l: "Días" },
-    { v: timeLeft.hours, l: "Horas" },
-    { v: timeLeft.minutes, l: "Min" },
-    { v: timeLeft.seconds, l: "Seg" },
+    { v: timeLeft.days, l: lx("Días", "Days") },
+    { v: timeLeft.hours, l: lx("Horas", "Hours") },
+    { v: timeLeft.minutes, l: lx("Min", "Min") },
+    { v: timeLeft.seconds, l: lx("Seg", "Sec") },
+  ];
+
+  const lugares = [
+    {
+      clave: "ceremonia",
+      icono: <Church className="w-6 h-6" style={{ color: ORO }} />,
+      etiqueta: lx("1. SAGRADO MATRIMONIO", "1. HOLY MATRIMONY"),
+      titulo: lx("Ceremonia Religiosa", "Religious Ceremony"),
+      hora: lx("04:30 PM (Puntualidad solicitada)", "4:30 PM (Punctuality kindly requested)"),
+      nombre: "Iglesia San Estanislao de Kotska",
+      direccion: lx("Altos de Chavón, La Romana", "Altos de Chavón, La Romana"),
+      descripcion: lx(
+        "Nos uniremos ante el altar en la emblemática iglesia construida en piedra en el corazón de Altos de Chavón.",
+        "We will unite before the altar in the iconic stone church at the heart of Altos de Chavón."
+      ),
+      extra: lx("Música sacra interpretada por cuarteto de cuerdas en vivo.", "Sacred music performed live by a string quartet."),
+      extraIcono: <Music2 className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: ORO }} />,
+      maps: "https://maps.google.com/?q=Iglesia+San+Estanislao+Altos+de+Chavon",
+      waze: "https://waze.com/ul?q=Iglesia%20San%20Estanislao%20Altos%20de%20Chavon",
+    },
+    {
+      clave: "recepcion",
+      icono: <Wine className="w-6 h-6" style={{ color: ORO }} />,
+      etiqueta: lx("2. CELEBRACIÓN & FIESTA", "2. CELEBRATION & PARTY"),
+      titulo: lx("Gran Recepción & Gala", "Grand Reception & Gala"),
+      hora: lx("06:00 PM (Inmediatamente después)", "6:00 PM (Right after the ceremony)"),
+      nombre: lx("Salón Principal & Terrazas del Anfiteatro", "Main Hall & Amphitheater Terraces"),
+      direccion: lx("Altos de Chavón, La Romana", "Altos de Chavón, La Romana"),
+      descripcion: lx(
+        "Celebraremos nuestro banquete disfrutando de brisas tropicales y una vista espectacular al Río Chavón.",
+        "We will celebrate with a banquet, tropical breezes and a spectacular view of the Chavón River."
+      ),
+      extra: lx("Banquete gourmet de 3 tiempos, orquesta en vivo y Hora Loca.", "Three-course gourmet banquet, live orchestra and Crazy Hour."),
+      extraIcono: <Utensils className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: ORO }} />,
+      maps: "https://maps.google.com/?q=Altos+de+Chavon+La+Romana",
+      waze: "https://waze.com/ul?q=Altos%20de%20Chavon%20La%20Romana",
+    },
+  ];
+
+  const itinerario = [
+    { time: "04:30 PM", title: lx("Ceremonia Religiosa", "Religious Ceremony"), detail: lx("Iglesia San Estanislao, Altos de Chavón", "San Estanislao Church, Altos de Chavón") },
+    { time: "05:45 PM", title: lx("Cóctel de Bienvenida & Fotografía", "Welcome Cocktail & Photography"), detail: lx("Terraza del Anfiteatro con vista al Río Chavón", "Amphitheater terrace overlooking the Chavón River") },
+    { time: "07:30 PM", title: lx("Entrada Triunfal & Primer Baile", "Grand Entrance & First Dance"), detail: lx("Primer baile de esposos y brindis de honor", "The couple's first dance and a toast of honor") },
+    { time: "08:15 PM", title: lx("Cena de Gala 3 Tiempos", "Three-Course Gala Dinner"), detail: lx("Salón Principal Altos de Chavón", "Altos de Chavón Main Hall") },
+    { time: "09:30 PM", title: lx("Apertura de Pista & Orquesta", "Dance Floor Opening & Orchestra"), detail: lx("Música en vivo con orquesta bailable", "Live music with a dance orchestra") },
+    { time: "11:30 PM", title: lx("Hora Loca & Fiesta", "Crazy Hour & Party"), detail: lx("Sorpresas, cotillón y fiesta hasta la madrugada", "Surprises, party favors and dancing until dawn") },
+  ];
+
+  const avisos = [
+    {
+      icono: <Car className="w-5 h-5" style={{ color: ORO }} />,
+      titulo: lx("Parqueo", "Parking"),
+      texto: lx(
+        "Habrá parqueo con valet parking sin costo en la entrada de Altos de Chavón. Llega con 20 minutos de margen.",
+        "Complimentary valet parking at the entrance of Altos de Chavón. Please arrive 20 minutes early."
+      ),
+    },
+    {
+      icono: <Baby className="w-5 h-5" style={{ color: ORO }} />,
+      titulo: lx("Niños", "Children"),
+      texto: lx(
+        "Amamos a los más pequeños, pero esta será una celebración para adultos. Gracias por entender.",
+        "We love the little ones, but this will be an adults-only celebration. Thank you for understanding."
+      ),
+    },
+    {
+      icono: <BedDouble className="w-5 h-5" style={{ color: ORO }} />,
+      titulo: lx("Hospedaje", "Lodging"),
+      texto: lx(
+        "Reservamos un bloque de habitaciones en el Hotel Río Chavón Suites con tarifa preferencial. Menciona «Boda C&L» al reservar: +1 (809) 555-0142.",
+        "We reserved a room block at Hotel Río Chavón Suites at a special rate. Mention “Boda C&L” when booking: +1 (809) 555-0142."
+      ),
+    },
+    {
+      icono: <Clock className="w-5 h-5" style={{ color: ORO }} />,
+      titulo: lx("Puntualidad y clima", "Punctuality & weather"),
+      texto: lx(
+        "La ceremonia es al aire libre y empieza a las 4:30 PM en punto. Las noches son frescas: lleva un chal o saco ligero.",
+        "The ceremony is outdoors and starts sharp at 4:30 PM. Evenings are cool: bring a light shawl or jacket."
+      ),
+    },
   ];
 
   return (
@@ -280,8 +344,8 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
               <span className="font-serif-display text-xl tracking-wide">L</span>
             </span>
           }
-          etiqueta={language === "es" ? "Invitación — Boda Camila & Lucas" : "Invitation — Camila & Lucas Wedding"}
-          indicacion={language === "es" ? "Toca el sello para abrir tu invitación" : "Tap the seal to open your invitation"}
+          etiqueta={lx("Invitación — Boda Camila & Lucas", "Invitation — Camila & Lucas Wedding")}
+          indicacion={lx("Toca el sello para abrir la invitación", "Tap the seal to open the invitation")}
           onAbierto={() => setSobreAbierto(true)}
         />
       )}
@@ -292,7 +356,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           onClick={onBackToHome}
           className="flex items-center gap-1.5 text-[#F5EFE3]/75 hover:text-[#CBB077] font-sans-clean font-medium transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" /> {t("boda.back")}
+          <ArrowLeft className="w-4 h-4" /> {lx("Volver a Invifty", "Back to Invifty")}
         </button>
 
         {/* Language selector pill in demo watermark bar */}
@@ -300,20 +364,22 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           <Globe className="w-3.5 h-3.5 ml-1 mr-0.5" style={{ color: ORO_CLARO }} />
           <button
             onClick={() => setLanguage("es")}
+            aria-pressed={isEs}
             className={`px-2 py-0.5 rounded-full transition-all ${
-              language === "es" ? "font-bold" : "text-[#F5EFE3]/70 hover:text-white"
+              isEs ? "font-bold" : "text-[#F5EFE3]/70 hover:text-white"
             }`}
-            style={language === "es" ? { background: ORO_CLARO, color: VERDE } : undefined}
+            style={isEs ? { background: ORO_CLARO, color: VERDE } : undefined}
           >
             ES
           </button>
           <span className="text-[#F5EFE3]/30 text-[9px]">|</span>
           <button
             onClick={() => setLanguage("en")}
+            aria-pressed={!isEs}
             className={`px-2 py-0.5 rounded-full transition-all ${
-              language === "en" ? "font-bold" : "text-[#F5EFE3]/70 hover:text-white"
+              !isEs ? "font-bold" : "text-[#F5EFE3]/70 hover:text-white"
             }`}
-            style={language === "en" ? { background: ORO_CLARO, color: VERDE } : undefined}
+            style={!isEs ? { background: ORO_CLARO, color: VERDE } : undefined}
           >
             EN
           </button>
@@ -326,13 +392,13 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           className="hidden sm:flex font-semibold px-4 py-1.5 text-[10px] uppercase tracking-widest items-center gap-1.5 transition-colors rounded-full"
           style={{ background: ORO_CLARO, color: VERDE }}
         >
-          {t("boda.watermark")}
+          {lx("◆ Muestra de Exhibición — Cotizar este diseño", "◆ Live Showcase Sample — Request Quote")}
         </a>
       </div>
 
       {/* Barra de secciones: aparece al dejar la portada, oscura y sin ruido */}
       <nav
-        aria-label={language === "es" ? "Secciones de la invitación" : "Invitation sections"}
+        aria-label={lx("Secciones de la invitación", "Invitation sections")}
         className={`fixed top-10 inset-x-0 z-40 backdrop-blur-md border-b py-2.5 overflow-x-auto no-scrollbar transition-all duration-300 ${
           showSectionNav ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-3 pointer-events-none"
         }`}
@@ -340,14 +406,14 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
       >
         <div className="w-max mx-auto px-4 flex items-center gap-1.5 sm:gap-3 text-[11px] font-sans-clean uppercase tracking-wider font-semibold whitespace-nowrap text-[#F5EFE3]/70">
           {[
-            { id: "historia", label: t("boda.story") },
-            { id: "lugares", label: t("boda.venues") },
-            { id: "itinerario", label: t("boda.schedule") },
-            { id: "padrinos", label: t("boda.court") },
-            { id: "hospedaje", label: t("boda.location") },
-            { id: "regalos", label: t("boda.gifts") },
-            { id: "galeria", label: t("boda.gallery") },
-            { id: "muro", label: t("boda.guestbook") },
+            { id: "historia", label: lx("Historia", "Our Story") },
+            { id: "detalles", label: lx("Lugares", "Venues") },
+            { id: "dress_code", label: lx("Vestimenta", "Dress Code") },
+            { id: "cronograma", label: lx("Itinerario", "Schedule") },
+            { id: "padrinos", label: lx("Corte de Honor", "Honor Court") },
+            { id: "galeria", label: lx("Galería", "Gallery") },
+            { id: "regalos", label: lx("Regalos", "Gifts") },
+            { id: "notas", label: lx("Avisos", "Notices") },
           ].map((item) => (
             <button
               key={item.id}
@@ -362,7 +428,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
             className="px-3.5 py-1.5 rounded-full text-[10px] font-bold ml-1"
             style={{ background: ORO_CLARO, color: VERDE }}
           >
-            {t("boda.rsvp")}
+            {lx("Confirmar", "RSVP")}
           </button>
         </div>
       </nav>
@@ -379,22 +445,22 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
               ? { background: ORO_CLARO, color: VERDE, borderColor: ORO_CLARO }
               : { background: `${VERDE}F0`, color: ORO_CLARO, borderColor: `${ORO}66` }
           }
-          title={isPlayingMusic ? "Pausar música de fondo" : "Activar música de fondo"}
+          title={isPlayingMusic ? lx("Pausar música de fondo", "Pause background music") : lx("Activar música de fondo", "Play background music")}
         >
           {isPlayingMusic ? <Volume2 className="w-5 h-5 animate-pulse" /> : <VolumeX className="w-5 h-5" />}
           <div className="hidden sm:flex flex-col text-left">
             <span className="text-[9px] uppercase tracking-widest font-semibold leading-none">
-              {isPlayingMusic ? "Sinfonía Romántica" : "Música de Fondo"}
+              {isPlayingMusic ? lx("Sinfonía Romántica", "Romantic Symphony") : lx("Música de Fondo", "Background Music")}
             </span>
             <span className="text-[8px] opacity-80 leading-tight">
-              {isPlayingMusic ? "Canon in D (Violin & Cello)" : "Haz clic para escuchar"}
+              {isPlayingMusic ? "Canon in D (Violin & Cello)" : lx("Haz clic para escuchar", "Click to listen")}
             </span>
           </div>
         </button>
       </div>
 
-      {/* HERO COVER */}
-      <header className="relative min-h-[92vh] flex items-center justify-center text-center px-6 pt-12 pb-36 overflow-hidden" style={{ background: VERDE }}>
+      {/* PORTADA */}
+      <header data-seccion="portada" className="relative min-h-[92vh] flex items-center justify-center text-center px-6 pt-12 pb-36 overflow-hidden" style={{ background: VERDE }}>
         <div className="absolute inset-0">
           <img
             src={coupleImg}
@@ -416,7 +482,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           <div className="relative w-24 h-24 mx-auto mb-9">
             <div className="absolute inset-0 rounded-full border" style={{ borderColor: `${ORO_CLARO}99` }}></div>
             <div className="absolute inset-1.5 rounded-full border flex items-center justify-center backdrop-blur-[2px]" style={{ borderColor: `${ORO_CLARO}55`, background: `${VERDE}66` }}>
-              <span className="flex items-center leading-none whitespace-nowrap" aria-label="Camila y Lucas" style={{ color: ORO_CLARO }}>
+              <span className="flex items-center leading-none whitespace-nowrap" aria-label={lx("Camila y Lucas", "Camila and Lucas")} style={{ color: ORO_CLARO }}>
                 <span className="font-serif-display text-2xl tracking-wide">C</span>
                 <span className="font-script text-2xl mx-1 translate-y-[2px]" aria-hidden="true">&</span>
                 <span className="font-serif-display text-2xl tracking-wide">L</span>
@@ -427,7 +493,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           <div className="flex items-center justify-center gap-4 mb-7" aria-hidden="true">
             <span className="h-px w-10 sm:w-16" style={{ background: `linear-gradient(to right, transparent, ${ORO_CLARO}B3)` }}></span>
             <span className="text-[10px] sm:text-xs font-sans-clean uppercase tracking-[0.4em] font-semibold whitespace-nowrap" style={{ color: ORO_CLARO }}>
-              NUESTRA BODA DE GALA
+              {lx("NUESTRA BODA DE GALA", "OUR GALA WEDDING")}
             </span>
             <span className="h-px w-10 sm:w-16" style={{ background: `linear-gradient(to left, transparent, ${ORO_CLARO}B3)` }}></span>
           </div>
@@ -437,23 +503,26 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           </h1>
 
           <p className="font-cormorant italic text-xl sm:text-2xl text-[#F3EFE6] font-light max-w-lg mx-auto leading-relaxed mb-10">
-            "Hay momentos en la vida que son inolvidables, pero compartirlos con quienes más amamos los hace eternos."
+            {lx(
+              "“Hay momentos en la vida que son inolvidables, pero compartirlos con quienes más amamos los hace eternos.”",
+              "“Some moments in life are unforgettable, but sharing them with those we love most makes them eternal.”"
+            )}
           </p>
 
           <div className="font-sans-clean text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#F5EFE3] font-semibold flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-8">
-            <span className="flex items-center gap-2"><Calendar className="w-4 h-4" style={{ color: ORO_CLARO }} /> Sábado, 14.NOV.2026</span>
+            <span className="flex items-center gap-2"><Calendar className="w-4 h-4" style={{ color: ORO_CLARO }} /> {lx("Sábado, 14.NOV.2026 · 4:30 PM", "Saturday, 14.NOV.2026 · 4:30 PM")}</span>
             <span className="hidden sm:block w-1 h-1 rotate-45" style={{ background: ORO_CLARO }} aria-hidden="true"></span>
             <span className="flex items-center gap-2"><MapPin className="w-4 h-4" style={{ color: ORO_CLARO }} /> Altos de Chavón, La Romana</span>
           </div>
         </div>
       </header>
 
-      {/* COUNTDOWN TIMER & CALENDAR */}
-      <section className="max-w-2xl mx-auto -mt-16 relative z-20 px-5">
+      {/* CUENTA REGRESIVA + GUARDAR LA FECHA */}
+      <section id="cuenta" data-seccion="cuenta_regresiva" className="max-w-2xl mx-auto -mt-16 relative z-20 px-5">
         <div className="rounded-2xl px-6 py-9 sm:px-10 sm:py-10 shadow-[0_18px_50px_-20px_rgba(16,23,19,0.25)] text-center border" style={{ background: "#FCFAF5", borderColor: LINEA }}>
           <Brote className="w-5 h-8 mx-auto mb-3 text-[#B3924F]" />
           <span className="text-[10px] uppercase font-sans-clean tracking-[0.35em] font-semibold block mb-7" style={{ color: ORO }}>
-            CUÁNTO FALTA PARA EL GRAN DÍA
+            {lx("CUÁNTO FALTA PARA EL GRAN DÍA", "COUNTDOWN TO THE BIG DAY")}
           </span>
 
           <div className="flex items-stretch justify-center mb-9">
@@ -465,6 +534,9 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
             ))}
           </div>
 
+          <p className="text-[10px] uppercase font-sans-clean tracking-[0.3em] font-semibold mb-4" style={{ color: TINTA_SUAVE }}>
+            {lx("Guardar la fecha", "Save the date")}
+          </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
               href={createGoogleCalendarUrl()}
@@ -472,25 +544,29 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
               rel="noopener noreferrer"
               className={`${BTN_VERDE} w-full sm:w-auto`}
             >
-              <Calendar className="w-4 h-4" style={{ color: ORO_CLARO }} /> Agregar a mi Google Calendar
+              <Calendar className="w-4 h-4" style={{ color: ORO_CLARO }} /> Google Calendar
             </a>
 
             <button
-              onClick={() => setShowVipPassModal(true)}
+              type="button"
+              onClick={descargarIcs}
               className={`${BTN_LINEA} w-full sm:w-auto`}
             >
-              <QrCode className="w-4 h-4" style={{ color: ORO }} /> Ver Pase VIP Digital QR
+              <Download className="w-4 h-4" style={{ color: ORO }} /> Apple / Outlook (.ics)
             </button>
           </div>
         </div>
       </section>
 
       {/* NUESTRA HISTORIA */}
-      <section id="historia" className="py-24 sm:py-32 px-5 max-w-3xl mx-auto text-center scroll-mt-24">
-        <Encabezado eyebrow="NUESTRO CAMINO" titulo="Nuestra Historia de Amor" variante="rama" />
+      <section id="historia" data-seccion="historia" className="py-24 sm:py-32 px-5 max-w-3xl mx-auto text-center scroll-mt-24">
+        <Encabezado eyebrow={lx("NUESTRO CAMINO", "OUR JOURNEY")} titulo={lx("Nuestra Historia de Amor", "Our Love Story")} variante="rama" />
 
         <p className="text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-16 font-light" style={{ color: TINTA_SUAVE }}>
-          Nos conocimos en Santo Domingo hace 5 años. Entre viajes a las playas de las Terrenas y tazas de café por las mañanas, supimos que queríamos caminar juntos para siempre. En Diciembre de 2025, bajo las estrellas de Altos de Chavón, dijimos ¡SÍ! al compromiso.
+          {lx(
+            "Nos conocimos en Santo Domingo hace 5 años. Entre viajes a las playas de las Terrenas y tazas de café por las mañanas, supimos que queríamos caminar juntos para siempre. En diciembre de 2025, bajo las estrellas de Altos de Chavón, dijimos ¡SÍ! al compromiso.",
+            "We met in Santo Domingo 5 years ago. Between trips to the beaches of Las Terrenas and morning cups of coffee, we knew we wanted to walk together forever. In December 2025, under the stars of Altos de Chavón, we said YES to the engagement."
+          )}
         </p>
 
         {/* Línea del tiempo narrativa: hilo fino, rombos dorados, sin tarjetas */}
@@ -499,9 +575,9 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
 
           <div className="space-y-16">
             {[
-              { year: "2021", title: "Nos Conocimos", text: "Un primer café en la Zona Colonial que se convirtió en horas de conversación inolvidables." },
-              { year: "2025", title: "El Compromiso", text: "Una noche mágica en Altos de Chavón con la respuesta más esperada de nuestras vidas." },
-              { year: "2026", title: "¡Nuestra Boda!", text: "Celebraremos el inicio de nuestro nuevo capítulo rodeados de todos ustedes." },
+              { year: "2021", title: lx("Nos Conocimos", "We Met"), text: lx("Un primer café en la Zona Colonial que se convirtió en horas de conversación inolvidables.", "A first coffee in the Colonial Zone that turned into hours of unforgettable conversation.") },
+              { year: "2025", title: lx("El Compromiso", "The Engagement"), text: lx("Una noche mágica en Altos de Chavón con la respuesta más esperada de nuestras vidas.", "A magical night in Altos de Chavón with the most awaited answer of our lives.") },
+              { year: "2026", title: lx("¡Nuestra Boda!", "Our Wedding!"), text: lx("Celebraremos el inicio de nuestro nuevo capítulo rodeados de todos ustedes.", "We will celebrate the start of our new chapter surrounded by all of you.") },
             ].map((hito) => (
               <div key={hito.year} className="relative z-10 px-4">
                 <span className="block w-2.5 h-2.5 rotate-45 mx-auto mb-5 border" style={{ background: MARFIL, borderColor: ORO }} aria-hidden="true"></span>
@@ -516,108 +592,121 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
         </div>
       </section>
 
-      {/* SECCIÓN SEPARADA DE CEREMONIA & RECEPCIÓN */}
-      <section id="lugares" className="py-24 sm:py-32 px-5 scroll-mt-24 border-y" style={{ background: CREMA, borderColor: `${LINEA}99` }}>
+      {/* LUGAR, FECHA Y HORA: CEREMONIA & RECEPCIÓN */}
+      <section id="detalles" data-seccion="detalles" className="py-24 sm:py-32 px-5 scroll-mt-24 border-y" style={{ background: CREMA, borderColor: `${LINEA}99` }}>
         <div className="max-w-4xl mx-auto text-center">
-          <Encabezado eyebrow="PUNTOS DE ENCUENTRO" titulo="Ceremonia Religiosa & Gran Recepción" />
+          <Encabezado
+            eyebrow={lx("PUNTOS DE ENCUENTRO", "MEETING POINTS")}
+            titulo={lx("Ceremonia Religiosa & Gran Recepción", "Religious Ceremony & Grand Reception")}
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-0 md:divide-x" style={{ borderColor: LINEA }}>
-            {/* Ceremonia */}
-            <div className="md:px-10 flex flex-col items-center">
-              <span className="w-14 h-14 rounded-full border flex items-center justify-center mb-6" style={{ borderColor: `${ORO}66` }}>
-                <Church className="w-6 h-6" style={{ color: ORO }} />
-              </span>
-              <span className="text-[10px] font-sans-clean uppercase font-bold tracking-[0.3em] block mb-2" style={{ color: ORO }}>
-                1. SAGRADO MATRIMONIO
-              </span>
-              <h3 className="font-cormorant text-3xl font-medium mb-2" style={{ color: VERDE }}>Ceremonia Religiosa</h3>
-              <p className="text-[11px] font-sans-clean font-semibold mb-5 flex items-center gap-2 uppercase tracking-wider" style={{ color: TINTA_SUAVE }}>
-                <Clock className="w-4 h-4" style={{ color: ORO }} /> 04:30 PM (Puntualidad solicitada)
-              </p>
-
-              <p className="text-xs sm:text-sm font-light leading-relaxed mb-6 max-w-xs" style={{ color: TINTA_SUAVE }}>
-                Nos uniremos ante el altar en la emblemática <strong className="font-semibold" style={{ color: TINTA }}>Iglesia San Estanislao de Kotska</strong>, construida en piedra en el corazón de Altos de Chavón.
-              </p>
-
-              <div className="text-left border-l pl-4 space-y-2 mb-8" style={{ borderColor: `${ORO}59` }}>
-                <p className="text-[11px] font-sans-clean flex items-start gap-2" style={{ color: TINTA }}>
-                  <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: ORO }} />
-                  <span><strong>Lugar:</strong> Iglesia San Estanislao, Altos de Chavón, La Romana.</span>
+            {lugares.map((l, i) => (
+              <div key={l.clave} className="md:px-10 flex flex-col items-center">
+                <span className="w-14 h-14 rounded-full border flex items-center justify-center mb-6" style={{ borderColor: `${ORO}66` }}>
+                  {l.icono}
+                </span>
+                <span className="text-[10px] font-sans-clean uppercase font-bold tracking-[0.3em] block mb-2" style={{ color: ORO }}>
+                  {l.etiqueta}
+                </span>
+                <h3 className="font-cormorant text-3xl font-medium mb-2" style={{ color: VERDE }}>{l.titulo}</h3>
+                <p className="text-[11px] font-sans-clean font-semibold mb-1 flex items-center gap-2 uppercase tracking-wider" style={{ color: TINTA_SUAVE }}>
+                  <Calendar className="w-4 h-4" style={{ color: ORO }} /> {lx("Sábado 14 de noviembre de 2026", "Saturday, November 14, 2026")}
                 </p>
-                <p className="text-[11px] font-sans-clean flex items-start gap-2" style={{ color: TINTA_SUAVE }}>
-                  <Music2 className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: ORO }} />
-                  <span>Música sacra interpretada por cuarteto de cuerdas en vivo.</span>
+                <p className="text-[11px] font-sans-clean font-semibold mb-5 flex items-center gap-2 uppercase tracking-wider" style={{ color: TINTA_SUAVE }}>
+                  <Clock className="w-4 h-4" style={{ color: ORO }} /> {l.hora}
                 </p>
+
+                <p className="text-xs sm:text-sm font-light leading-relaxed mb-6 max-w-xs" style={{ color: TINTA_SUAVE }}>
+                  {l.descripcion}
+                </p>
+
+                <div className="text-left border-l pl-4 space-y-2 mb-8" style={{ borderColor: `${ORO}59` }}>
+                  <p className="text-[11px] font-sans-clean flex items-start gap-2" style={{ color: TINTA }}>
+                    <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: ORO }} />
+                    <span><strong>{lx("Lugar", "Place")}:</strong> {l.nombre}, {l.direccion}.</span>
+                  </p>
+                  <p className="text-[11px] font-sans-clean flex items-start gap-2" style={{ color: TINTA_SUAVE }}>
+                    {l.extraIcono}
+                    <span>{l.extra}</span>
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
+                  <a href={l.maps} target="_blank" rel="noopener noreferrer" className={`${i === 0 ? BTN_VERDE : BTN_LINEA} !px-3`}>
+                    Google Maps <ExternalLink className="w-3.5 h-3.5" style={{ color: i === 0 ? ORO_CLARO : ORO }} />
+                  </a>
+                  <a href={l.waze} target="_blank" rel="noopener noreferrer" className={`${i === 0 ? BTN_LINEA : BTN_VERDE} !px-3`}>
+                    Waze <Navigation className="w-3.5 h-3.5" style={{ color: i === 0 ? ORO : ORO_CLARO }} />
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copiar(`${l.nombre}, ${l.direccion}`, `dir-${l.clave}`)}
+                  className="mt-4 inline-flex items-center gap-2 text-[11px] font-sans-clean font-semibold uppercase tracking-[0.15em] min-h-[44px] hover:opacity-70 transition-opacity"
+                  style={{ color: TINTA_SUAVE }}
+                >
+                  {copiado === `dir-${l.clave}` ? <Check className="w-3.5 h-3.5" style={{ color: ORO }} /> : <Copy className="w-3.5 h-3.5" style={{ color: ORO }} />}
+                  {copiado === `dir-${l.clave}` ? lx("¡Dirección copiada!", "Address copied!") : lx("Copiar dirección", "Copy address")}
+                </button>
               </div>
-
-              <a
-                href="https://maps.google.com/?q=Iglesia+San+Estanislao+Altos+de+Chavon"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${BTN_VERDE} w-full sm:w-auto`}
-              >
-                <Navigation className="w-3.5 h-3.5" style={{ color: ORO_CLARO }} /> Abrir Ubicación de la Iglesia
-              </a>
-            </div>
-
-            {/* Recepción */}
-            <div className="md:px-10 flex flex-col items-center">
-              <span className="w-14 h-14 rounded-full border flex items-center justify-center mb-6" style={{ borderColor: `${ORO}66` }}>
-                <Wine className="w-6 h-6" style={{ color: ORO }} />
-              </span>
-              <span className="text-[10px] font-sans-clean uppercase font-bold tracking-[0.3em] block mb-2" style={{ color: ORO }}>
-                2. CELEBRACIÓN & FIESTA
-              </span>
-              <h3 className="font-cormorant text-3xl font-medium mb-2" style={{ color: VERDE }}>Gran Recepción & Gala</h3>
-              <p className="text-[11px] font-sans-clean font-semibold mb-5 flex items-center gap-2 uppercase tracking-wider" style={{ color: TINTA_SUAVE }}>
-                <Clock className="w-4 h-4" style={{ color: ORO }} /> 06:00 PM (Inmediatamente después)
-              </p>
-
-              <p className="text-xs sm:text-sm font-light leading-relaxed mb-6 max-w-xs" style={{ color: TINTA_SUAVE }}>
-                Celebraremos nuestro banquete en el <strong className="font-semibold" style={{ color: TINTA }}>Salón Principal & Terrazas del Anfiteatro</strong>, disfrutando de brisas tropicales y vista espectacular al Río Chavón.
-              </p>
-
-              <div className="text-left border-l pl-4 space-y-2 mb-8" style={{ borderColor: `${ORO}59` }}>
-                <p className="text-[11px] font-sans-clean flex items-start gap-2" style={{ color: TINTA }}>
-                  <Wine className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: ORO }} />
-                  <span><strong>Cóctel de Bienvenida:</strong> Terrazas del Anfiteatro.</span>
-                </p>
-                <p className="text-[11px] font-sans-clean flex items-start gap-2" style={{ color: TINTA_SUAVE }}>
-                  <Utensils className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: ORO }} />
-                  <span>Banquete gourmet 3 tiempos, orquesta en vivo y Hora Loca.</span>
-                </p>
-              </div>
-
-              <a
-                href="https://maps.google.com/?q=Altos+de+Chavon+La+Romana"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${BTN_LINEA} w-full sm:w-auto`}
-              >
-                <Utensils className="w-3.5 h-3.5" style={{ color: ORO }} /> Abrir Ubicación del Salón de Fiestas
-              </a>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
+      {/* CÓDIGO DE VESTIMENTA */}
+      <section id="dress_code" data-seccion="dress_code" className="py-24 sm:py-32 px-5 max-w-2xl mx-auto text-center scroll-mt-24">
+        <Brote className="w-5 h-9 mx-auto mb-4 text-[#B3924F]" />
+        <h2 className="font-cormorant text-4xl sm:text-5xl font-medium mb-2" style={{ color: VERDE }}>{lx("Código de Vestimenta", "Dress Code")}</h2>
+        <p className="text-[11px] font-sans-clean font-bold uppercase tracking-[0.3em] mb-5" style={{ color: ORO }}>
+          {lx("Rigurosa Etiqueta / Black Tie", "Strict Black Tie")}
+        </p>
+        <p className="text-xs sm:text-sm font-light leading-relaxed mb-8 max-w-md mx-auto" style={{ color: TINTA_SUAVE }}>
+          {lx(
+            "Queremos que todos lucen espectaculares. Damas con vestido largo formal y caballeros en smoking o traje oscuro elegante.",
+            "We want everyone to look spectacular. Ladies in a formal long gown and gentlemen in a tuxedo or elegant dark suit."
+          )}
+        </p>
+
+        <span className="text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] block mb-4" style={{ color: TINTA_SUAVE }}>
+          {lx("Paleta de colores inspiradora", "Inspiring color palette")}
+        </span>
+        <div className="flex items-center justify-center gap-4 mb-5">
+          {[
+            { c: "#1A2521", n: lx("Negro / Esmoquin", "Black / Tuxedo") },
+            { c: "#C5A059", n: lx("Dorado / Champagne", "Gold / Champagne") },
+            { c: "#4A0E17", n: lx("Vino Tinto", "Burgundy") },
+            { c: "#1B2A4A", n: lx("Azul Noche", "Midnight Blue") },
+          ].map((s) => (
+            <span key={s.c} className="w-11 h-11 rounded-full border p-[3px] inline-flex" style={{ borderColor: `${ORO}59` }} title={s.n}>
+              <span className="w-full h-full rounded-full block" style={{ background: s.c }}></span>
+            </span>
+          ))}
+        </div>
+        <p className="text-[11px] italic font-light mb-10" style={{ color: TINTA_SUAVE }}>
+          {lx(
+            "El color blanco y los tonos crema están reservados exclusivamente para la novia.",
+            "White and cream tones are reserved exclusively for the bride."
+          )}
+        </p>
+
+        <SeparadorBotanico variante="diamante" className="text-[#B3924F]" />
+        <p className="text-xs font-cormorant italic mt-4" style={{ color: TINTA_SUAVE }}>
+          {lx("Agradecemos su comprensión y elegancia para este día tan especial.", "Thank you for your understanding and elegance on this special day.")}
+        </p>
+      </section>
+
       {/* ITINERARIO DEL DÍA */}
-      <section id="itinerario" className="py-24 sm:py-32 px-5 max-w-2xl mx-auto text-center scroll-mt-24">
-        <Encabezado eyebrow="CRONOGRAMA OFICIAL" titulo="Itinerario de la Celebración" variante="estrella" />
+      <section id="cronograma" data-seccion="cronograma" className="py-24 sm:py-32 px-5 max-w-2xl mx-auto text-center scroll-mt-24">
+        <Encabezado eyebrow={lx("CRONOGRAMA OFICIAL", "OFFICIAL SCHEDULE")} titulo={lx("Itinerario de la Celebración", "Celebration Itinerary")} variante="estrella" />
 
         {/* Línea temporal real: hilo central, rombos y aire entre momentos */}
         <div className="relative mt-4">
           <span className="absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-px" style={{ background: `${ORO}4D` }} aria-hidden="true"></span>
 
           <div className="space-y-14">
-            {[
-              { time: "04:30 PM", title: "Ceremonia Religiosa", detail: "Iglesia San Estanislao, Altos de Chavón" },
-              { time: "05:45 PM", title: "Cóctel de Bienvenida & Fotografía", detail: "Terraza del Anfiteatro con vista al Río Chavón" },
-              { time: "07:30 PM", title: "Entrada Triunfal & Primer Baile", detail: "Primer baile de esposos y brindis de honor" },
-              { time: "08:15 PM", title: "Cena de Gala 3 Tiempos", detail: "Salón Principal Altos de Chavón" },
-              { time: "09:30 PM", title: "Apertura de Pista & Orquesta", detail: "Música en vivo con orquesta bailable" },
-              { time: "11:30 PM", title: "Hora Loca Venetian & DJ Set", detail: "Sorpresas, cotillón y fiesta hasta la madrugada" }
-            ].map((item, idx) => (
+            {itinerario.map((item, idx) => (
               <div key={idx} className="relative z-10 px-6">
                 <span className="block w-2 h-2 rotate-45 mx-auto mb-4 border" style={{ background: MARFIL, borderColor: ORO }} aria-hidden="true"></span>
                 <span className="block text-[11px] font-sans-clean font-bold tracking-[0.3em]" style={{ color: ORO }}>
@@ -632,23 +721,23 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
       </section>
 
       {/* CORTE DE HONOR & PADRINOS */}
-      <section id="padrinos" className="py-24 sm:py-32 px-5 scroll-mt-24 border-y" style={{ background: CREMA_2, borderColor: `${LINEA}99` }}>
+      <section id="padrinos" data-seccion="padrinos" className="py-24 sm:py-32 px-5 scroll-mt-24 border-y" style={{ background: CREMA_2, borderColor: `${LINEA}99` }}>
         <div className="max-w-3xl mx-auto text-center">
-          <Encabezado eyebrow="ACOMPAÑANTES ESPECIALES" titulo="Corte de Honor & Padrinos" />
+          <Encabezado eyebrow={lx("ACOMPAÑANTES ESPECIALES", "SPECIAL COMPANIONS")} titulo={lx("Corte de Honor & Padrinos", "Honor Court & Godparents")} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-0 md:divide-x" style={{ borderColor: LINEA }}>
             {/* Padrinos */}
             <div className="md:px-10">
               <h3 className="font-cormorant text-2xl font-medium mb-6 flex items-center justify-center gap-2" style={{ color: VERDE }}>
-                <Sparkles className="w-4 h-4" style={{ color: ORO }} /> Padrinos de Boda
+                <Sparkles className="w-4 h-4" style={{ color: ORO }} /> {lx("Padrinos de Boda", "Wedding Godparents")}
               </h3>
               <div className="space-y-6">
                 <div>
-                  <span className="text-[10px] font-sans-clean font-bold uppercase tracking-[0.3em] block mb-1" style={{ color: ORO }}>Padrino de Honor</span>
+                  <span className="text-[10px] font-sans-clean font-bold uppercase tracking-[0.3em] block mb-1" style={{ color: ORO }}>{lx("Padrino de Honor", "Godfather of Honor")}</span>
                   <p className="font-cormorant text-xl" style={{ color: TINTA }}>D. Manuel Rodríguez</p>
                 </div>
                 <div>
-                  <span className="text-[10px] font-sans-clean font-bold uppercase tracking-[0.3em] block mb-1" style={{ color: ORO }}>Madrina de Honor</span>
+                  <span className="text-[10px] font-sans-clean font-bold uppercase tracking-[0.3em] block mb-1" style={{ color: ORO }}>{lx("Madrina de Honor", "Godmother of Honor")}</span>
                   <p className="font-cormorant text-xl" style={{ color: TINTA }}>Dña. Carmen Almanzar</p>
                 </div>
               </div>
@@ -657,11 +746,11 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
             {/* Damas de Honor & Best Men */}
             <div className="md:px-10 pt-2 md:pt-0">
               <h3 className="font-cormorant text-2xl font-medium mb-6 flex items-center justify-center gap-2" style={{ color: VERDE }}>
-                <Heart className="w-4 h-4" style={{ color: ORO }} /> Damas de Honor & Caballeros
+                <Heart className="w-4 h-4" style={{ color: ORO }} /> {lx("Damas de Honor & Caballeros", "Bridesmaids & Groomsmen")}
               </h3>
               <div className="grid grid-cols-2 gap-8">
                 <div>
-                  <span className="text-[10px] font-sans-clean font-bold uppercase tracking-[0.3em] block mb-3" style={{ color: ORO }}>Damas de Honor</span>
+                  <span className="text-[10px] font-sans-clean font-bold uppercase tracking-[0.3em] block mb-3" style={{ color: ORO }}>{lx("Damas de Honor", "Bridesmaids")}</span>
                   <ul className="font-cormorant text-lg space-y-2" style={{ color: TINTA }}>
                     <li>Valeria Rodríguez</li>
                     <li>Sofía Almanzar</li>
@@ -682,182 +771,17 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
         </div>
       </section>
 
-      {/* DRESS CODE & UBICACIÓN */}
-      <section id="hospedaje" className="py-24 sm:py-32 px-5 max-w-4xl mx-auto scroll-mt-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20">
-
-          {/* Ubicación Mapa */}
-          <div className="text-center md:text-left">
-            <span className="w-12 h-12 rounded-full border inline-flex items-center justify-center mb-5" style={{ borderColor: `${ORO}66` }}>
-              <MapPin className="w-5 h-5" style={{ color: ORO }} />
-            </span>
-            <h3 className="font-cormorant text-3xl font-medium mb-1" style={{ color: VERDE }}>Lugar de Celebración</h3>
-            <p className="text-sm font-sans-clean font-medium" style={{ color: TINTA }}>Altos de Chavón</p>
-            <p className="text-xs font-sans-clean mb-6" style={{ color: TINTA_SUAVE }}>La Romana</p>
-
-            <div className="rounded-xl overflow-hidden border h-52 mb-6" style={{ borderColor: LINEA }}>
-              <iframe
-                title="Mapa de Altos de Chavón"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3784.8966838842426!2d-68.89136122398418!3d18.41164928266205!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8ea24d14a6015555%3A0x6a0c59828ef05001!2sAltos%20de%20Chav%C3%B3n!5e0!3m2!1ses!2sdo!4v1700000000000!5m2!1ses!2sdo"
-                className="w-full h-full border-0"
-                loading="lazy"
-              ></iframe>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <a
-                href="https://maps.google.com/?q=Altos+de+Chavon+La+Romana"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${BTN_VERDE} !px-3`}
-              >
-                Google Maps <ExternalLink className="w-3.5 h-3.5" style={{ color: ORO_CLARO }} />
-              </a>
-              <a
-                href="https://waze.com/ul?q=Altos+de+Chavon"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${BTN_LINEA} !px-3`}
-              >
-                Abrir Waze <Navigation className="w-3.5 h-3.5" style={{ color: ORO }} />
-              </a>
-            </div>
-          </div>
-
-          {/* Dress Code: página de revista, sin tarjeta */}
-          <div className="text-center md:text-left">
-            <Brote className="w-5 h-9 mx-auto md:mx-0 mb-4 text-[#B3924F]" />
-            <h3 className="font-cormorant text-3xl font-medium mb-2" style={{ color: VERDE }}>Código de Vestimenta</h3>
-            <p className="text-[11px] font-sans-clean font-bold uppercase tracking-[0.3em] mb-5" style={{ color: ORO }}>
-              Rigurosa Etiqueta / Black Tie
-            </p>
-            <p className="text-xs sm:text-sm font-light leading-relaxed mb-8" style={{ color: TINTA_SUAVE }}>
-              Queremos que todos lucen espectaculares. Damas con vestido largo formal y caballeros en smoking o traje oscuro elegante.
-            </p>
-
-            <span className="text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] block mb-4" style={{ color: TINTA_SUAVE }}>
-              Paleta de colores inspiradora
-            </span>
-            <div className="flex items-center justify-center md:justify-start gap-4 mb-5">
-              {[
-                { c: "#1A2521", n: "Negro / Esmoquin" },
-                { c: "#C5A059", n: "Dorado / Champagne" },
-                { c: "#4A0E17", n: "Vino Tinto" },
-                { c: "#1B2A4A", n: "Azul Noche" },
-              ].map((s) => (
-                <span key={s.c} className="w-11 h-11 rounded-full border p-[3px] inline-flex" style={{ borderColor: `${ORO}59` }} title={s.n}>
-                  <span className="w-full h-full rounded-full block" style={{ background: s.c }}></span>
-                </span>
-              ))}
-            </div>
-            <p className="text-[11px] italic font-light mb-10" style={{ color: TINTA_SUAVE }}>
-              El color blanco y tonos crema están reservados exclusivamente para la novia.
-            </p>
-
-            <SeparadorBotanico variante="diamante" className="text-[#B3924F] md:justify-start" />
-            <p className="text-xs font-cormorant italic mt-4" style={{ color: TINTA_SUAVE }}>
-              Agradecemos su comprensión y elegancia para este día tan especial.
-            </p>
-          </div>
-
-        </div>
-      </section>
-
-      {/* QR MODAL PREVIEW */}
-      {showQrModal && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-md">
-          <div className="border p-8 rounded-2xl max-w-sm w-full text-center relative shadow-2xl space-y-4" style={{ background: MARFIL, borderColor: ORO }}>
-            <button
-              onClick={() => setShowQrModal(false)}
-              className="absolute top-4 right-4 text-gray-500 hover:text-black"
-            >
-              <X className="w-6 h-6" />
-            </button>
-
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase font-sans-clean" style={{ background: VERDE, color: ORO_CLARO }}>
-              <ShieldCheck className="w-3.5 h-3.5" /> Pase VIP Acreditado
-            </div>
-
-            <h3 className="font-cormorant text-3xl font-medium" style={{ color: VERDE }}>Boda Camila & Lucas</h3>
-            <p className="text-xs font-sans-clean" style={{ color: TINTA_SUAVE }}>Acreditación Personal para Ceremonia & Gala</p>
-
-            <div className="bg-white p-4 rounded-xl border-2 w-48 h-48 mx-auto flex flex-col items-center justify-center gap-2" style={{ borderColor: ORO }}>
-              <QrCode className="w-32 h-32" style={{ color: VERDE }} />
-              <span className="text-[10px] font-mono font-bold" style={{ color: VERDE }}>WEDDING-C&L-2026</span>
-            </div>
-
-            <p className="text-[11px] font-sans-clean" style={{ color: TINTA_SUAVE }}>
-              Muestre este pase digital en el control de acceso de Altos de Chavón para ingreso fluido.
-            </p>
-
-            <button
-              onClick={() => setShowQrModal(false)}
-              className={`${BTN_VERDE} w-full`}
-            >
-              Cerrar Pase Digital
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* MESA DE REGALOS */}
-      <section id="regalos" className="py-24 sm:py-32 px-5 scroll-mt-24 border-y" style={{ background: CREMA, borderColor: `${LINEA}99` }}>
-        <div className="max-w-3xl mx-auto text-center">
-          <span className="w-12 h-12 rounded-full border inline-flex items-center justify-center mb-5" style={{ borderColor: `${ORO}66` }}>
-            <Gift className="w-5 h-5" style={{ color: ORO }} />
-          </span>
-          <h2 className="font-cormorant text-4xl sm:text-5xl font-medium mb-4" style={{ color: VERDE }}>Mesa de Regalos & Luna de Miel</h2>
-          <p className="text-xs sm:text-sm font-light max-w-lg mx-auto mb-12 leading-relaxed" style={{ color: TINTA_SUAVE }}>
-            Su presencia es nuestro mejor regalo. Sin embargo, si desean hacernos un obsequio, agradeceremos enormemente una contribución para nuestro fondo de luna de miel.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-center max-w-2xl mx-auto">
-            {/* Banco Popular */}
-            <div className="rounded-xl border px-7 py-8" style={{ background: "#FCFAF5", borderColor: LINEA }}>
-              <span className="text-[10px] font-sans-clean font-bold tracking-[0.25em] block mb-2" style={{ color: ORO }}>BANCO POPULAR (RD$)</span>
-              <p className="font-cormorant text-xl" style={{ color: VERDE }}>Cuenta de Ahorros</p>
-              <p className="text-sm font-mono my-2" style={{ color: TINTA }}>No. 823-492019-3</p>
-              <p className="text-[11px] mb-6" style={{ color: TINTA_SUAVE }}>Titular: Camila Rodríguez</p>
-
-              <button
-                onClick={() => copyToClipboard("8234920193", "popular")}
-                className={`${BTN_VERDE} w-full !py-3`}
-              >
-                {copiedAccount === "popular" ? <Check className="w-4 h-4" style={{ color: ORO_CLARO }} /> : <Copy className="w-4 h-4" style={{ color: ORO_CLARO }} />}
-                {copiedAccount === "popular" ? "¡Número Copiado!" : "Copiar Cuenta Bancaria"}
-              </button>
-            </div>
-
-            {/* Zelle */}
-            <div className="rounded-xl border px-7 py-8" style={{ background: "#FCFAF5", borderColor: LINEA }}>
-              <span className="text-[10px] font-sans-clean font-bold tracking-[0.25em] block mb-2" style={{ color: ORO }}>ZELLE / DÓLARES (US$)</span>
-              <p className="font-cormorant text-xl" style={{ color: VERDE }}>Transferencia Zelle</p>
-              <p className="text-sm font-mono my-2 break-all" style={{ color: TINTA }}>camilaylucas2026@gmail.com</p>
-              <p className="text-[11px] mb-6" style={{ color: TINTA_SUAVE }}>Titular: Lucas Almanzar</p>
-
-              <button
-                onClick={() => copyToClipboard("camilaylucas2026@gmail.com", "zelle")}
-                className={`${BTN_LINEA} w-full !py-3`}
-              >
-                {copiedAccount === "zelle" ? <Check className="w-4 h-4" style={{ color: ORO }} /> : <Copy className="w-4 h-4" style={{ color: ORO }} />}
-                {copiedAccount === "zelle" ? "¡Correo Copiado!" : "Copiar Correo Zelle"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* GALERÍA DE FOTOS */}
-      <section id="galeria" className="py-24 sm:py-32 px-5 max-w-5xl mx-auto text-center scroll-mt-24">
+      <section id="galeria" data-seccion="galeria" className="py-24 sm:py-32 px-5 max-w-5xl mx-auto text-center scroll-mt-24">
         <div className="flex items-center justify-center gap-4 mb-4" aria-hidden="true">
           <Rama className="w-16 h-4 text-[#B3924F] -scale-x-100 opacity-70" />
           <Camera className="w-6 h-6" style={{ color: ORO }} />
           <Rama className="w-16 h-4 text-[#B3924F] opacity-70" />
         </div>
         <span className="text-[10px] uppercase font-sans-clean tracking-[0.4em] font-semibold block mb-4" style={{ color: ORO }}>
-          ÁLBUM DE RECUERDOS
+          {lx("ÁLBUM DE RECUERDOS", "ALBUM OF MEMORIES")}
         </span>
-        <h2 className="font-cormorant text-4xl sm:text-5xl font-medium mb-12" style={{ color: VERDE }}>Nuestros Momentos</h2>
+        <h2 className="font-cormorant text-4xl sm:text-5xl font-medium mb-12" style={{ color: VERDE }}>{lx("Nuestros Momentos", "Our Moments")}</h2>
 
         {/* Mosaico editorial: alturas variadas, como un álbum, no un catálogo */}
         <div className="columns-2 md:columns-3 gap-4 sm:gap-5 [column-fill:_balance]">
@@ -866,13 +790,13 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
               type="button"
               key={idx}
               onClick={() => setActivePhoto(img)}
-              aria-label={`Ampliar fotografía ${idx + 1}`}
+              aria-label={lx(`Ampliar fotografía ${idx + 1}`, `Enlarge photo ${idx + 1}`)}
               className={`relative w-full ${alturasGaleria[idx % alturasGaleria.length]} rounded-xl overflow-hidden cursor-pointer group border mb-4 sm:mb-5 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3924F]`}
               style={{ borderColor: LINEA }}
             >
               <img
                 src={img}
-                alt={`Galería ${idx + 1}`}
+                alt={lx(`Galería ${idx + 1}`, `Gallery ${idx + 1}`)}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 referrerPolicy="no-referrer"
                 loading="lazy"
@@ -880,7 +804,7 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
               />
               <span className="absolute inset-0 bg-[#101713]/45 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
                 <span className="text-[10px] font-sans-clean uppercase tracking-[0.25em] text-white border border-white/60 rounded-full px-5 py-2">
-                  Ampliar
+                  {lx("Ampliar", "Enlarge")}
                 </span>
               </span>
             </button>
@@ -890,164 +814,153 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
 
       {/* LIGHTBOX MODAL */}
       {activePhoto && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-md">
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lx("Fotografía ampliada", "Enlarged photo")}
+          onClick={() => setActivePhoto(null)}
+        >
           <button
             onClick={() => setActivePhoto(null)}
+            aria-label={lx("Cerrar", "Close")}
             className="absolute top-6 right-6 text-white hover:text-[#CBB077] p-2"
           >
             <X className="w-8 h-8" />
           </button>
           <img
             src={activePhoto}
-            alt="Foto ampliada"
+            alt={lx("Foto ampliada", "Enlarged photo")}
             className="max-w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl"
             referrerPolicy="no-referrer"
           />
         </div>
       )}
 
-      {/* MURO INTERACTIVO DE BUENOS DESEOS (GUESTBOOK) */}
-      <section id="muro" className="py-24 sm:py-32 px-5 scroll-mt-24 border-t" style={{ background: CREMA_2, borderColor: `${LINEA}99` }}>
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="w-12 h-12 rounded-full border inline-flex items-center justify-center mb-5" style={{ borderColor: `${ORO}66` }}>
-              <MessageSquare className="w-5 h-5" style={{ color: ORO }} />
-            </span>
-            <span className="text-[10px] uppercase font-sans-clean tracking-[0.4em] font-semibold block mb-3" style={{ color: ORO }}>
-              LIBRO DE FIRMAS DIGITAL
-            </span>
-            <h2 className="font-cormorant text-4xl sm:text-5xl font-medium mb-4" style={{ color: VERDE }}>Muro de Felicitaciones</h2>
-            <p className="text-xs sm:text-sm font-light max-w-md mx-auto" style={{ color: TINTA_SUAVE }}>
-              Deja un mensaje con tus mejores deseos para Camila & Lucas en este día tan especial.
-            </p>
-          </div>
-
-          {/* New Message Form */}
-          <form onSubmit={handleGuestbookSubmit} className="rounded-2xl border p-7 sm:p-9 mb-14 space-y-6" style={{ background: "#FCFAF5", borderColor: LINEA }}>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.2em] mb-2" style={{ color: TINTA_SUAVE }}>
-                  Tu Nombre o Familia *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={newMessage.name}
-                  onChange={(e) => setNewMessage({ ...newMessage, name: e.target.value })}
-                  placeholder="Ej. Familia Martínez"
-                  className="w-full bg-transparent border-0 border-b rounded-none px-0.5 py-2.5 text-sm focus:outline-none focus:border-[#B3924F] transition-colors"
-                  style={{ borderColor: LINEA, color: TINTA }}
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.2em] mb-2" style={{ color: TINTA_SUAVE }}>
-                  Relación con los novios
-                </label>
-                <input
-                  type="text"
-                  value={newMessage.relationship}
-                  onChange={(e) => setNewMessage({ ...newMessage, relationship: e.target.value })}
-                  placeholder="Ej. Amigos de la infancia"
-                  className="w-full bg-transparent border-0 border-b rounded-none px-0.5 py-2.5 text-sm focus:outline-none focus:border-[#B3924F] transition-colors"
-                  style={{ borderColor: LINEA, color: TINTA }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.2em] mb-2" style={{ color: TINTA_SUAVE }}>
-                Tu Mensaje de Felicitación *
-              </label>
-              <textarea
-                required
-                rows={3}
-                value={newMessage.message}
-                onChange={(e) => setNewMessage({ ...newMessage, message: e.target.value })}
-                placeholder="Escribe tus palabras y deseos para los novios aquí..."
-                className="w-full bg-transparent border-0 border-b rounded-none px-0.5 py-2.5 text-sm focus:outline-none focus:border-[#B3924F] transition-colors resize-none"
-                style={{ borderColor: LINEA, color: TINTA }}
-              ></textarea>
-            </div>
-
-            {messageSent && (
-              <div className="text-xs p-3.5 rounded-lg flex items-center gap-2 border" style={{ background: "#F0F4EC", color: "#3D5537", borderColor: "#C9D6BE" }}>
-                <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: "#5A7A50" }} />
-                <span>¡Tu mensaje ha sido publicado en el muro de felicitaciones!</span>
-              </div>
+      {/* MESA DE REGALOS */}
+      <section id="regalos" data-seccion="regalos" className="py-24 sm:py-32 px-5 scroll-mt-24 border-y" style={{ background: CREMA, borderColor: `${LINEA}99` }}>
+        <div className="max-w-3xl mx-auto text-center">
+          <span className="w-12 h-12 rounded-full border inline-flex items-center justify-center mb-5" style={{ borderColor: `${ORO}66` }}>
+            <Gift className="w-5 h-5" style={{ color: ORO }} />
+          </span>
+          <h2 className="font-cormorant text-4xl sm:text-5xl font-medium mb-4" style={{ color: VERDE }}>{lx("Mesa de Regalos & Luna de Miel", "Gift Registry & Honeymoon")}</h2>
+          <p className="text-xs sm:text-sm font-light max-w-lg mx-auto mb-12 leading-relaxed" style={{ color: TINTA_SUAVE }}>
+            {lx(
+              "Su presencia es nuestro mejor regalo. Sin embargo, si desean hacernos un obsequio, agradeceremos enormemente una contribución para nuestro fondo de luna de miel.",
+              "Your presence is our best gift. However, if you wish to give us a present, we would be deeply grateful for a contribution to our honeymoon fund."
             )}
+          </p>
 
-            <button type="submit" className={`${BTN_VERDE} w-full`}>
-              <Send className="w-3.5 h-3.5" style={{ color: ORO_CLARO }} /> Publicar Mensaje de Felicitación
-            </button>
-          </form>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-center max-w-2xl mx-auto">
+            {/* Banco Popular */}
+            <div className="rounded-xl border px-7 py-8" style={{ background: "#FCFAF5", borderColor: LINEA }}>
+              <span className="text-[10px] font-sans-clean font-bold tracking-[0.25em] block mb-2" style={{ color: ORO }}>BANCO POPULAR (RD$)</span>
+              <p className="font-cormorant text-xl" style={{ color: VERDE }}>{lx("Cuenta de Ahorros", "Savings Account")}</p>
+              <p className="text-sm font-mono my-2" style={{ color: TINTA }}>No. 823-492019-3</p>
+              <p className="text-[11px] mb-6" style={{ color: TINTA_SUAVE }}>{lx("Titular", "Holder")}: Camila Rodríguez</p>
 
-          {/* Dedicatorias: mensajes escritos para los novios, no tarjetas de app */}
-          <div>
-            {guestMessages.map((msg, idx) => (
-              <article key={msg.id} className="text-center px-2">
-                {idx > 0 && <SeparadorBotanico variante="estrella" className="text-[#B3924F] py-8" />}
-                <p className="font-cormorant italic text-lg sm:text-xl leading-relaxed mb-4" style={{ color: TINTA }}>
-                  "{msg.message}"
-                </p>
-                <p className="text-xs font-sans-clean font-semibold uppercase tracking-[0.2em]" style={{ color: VERDE }}>{msg.name}</p>
-                <p className="text-[10px] font-sans-clean uppercase tracking-[0.2em] mt-1" style={{ color: ORO }}>
-                  {msg.relationship} <span style={{ color: TINTA_SUAVE }} className="normal-case tracking-normal">· {msg.date}</span>
-                </p>
-              </article>
-            ))}
+              <button
+                onClick={() => copiar("8234920193", "popular")}
+                className={`${BTN_VERDE} w-full !py-3`}
+              >
+                {copiado === "popular" ? <Check className="w-4 h-4" style={{ color: ORO_CLARO }} /> : <Copy className="w-4 h-4" style={{ color: ORO_CLARO }} />}
+                {copiado === "popular" ? lx("¡Número Copiado!", "Number Copied!") : lx("Copiar Cuenta Bancaria", "Copy Bank Account")}
+              </button>
+            </div>
+
+            {/* Zelle */}
+            <div className="rounded-xl border px-7 py-8" style={{ background: "#FCFAF5", borderColor: LINEA }}>
+              <span className="text-[10px] font-sans-clean font-bold tracking-[0.25em] block mb-2" style={{ color: ORO }}>{lx("ZELLE / DÓLARES (US$)", "ZELLE / DOLLARS (US$)")}</span>
+              <p className="font-cormorant text-xl" style={{ color: VERDE }}>{lx("Transferencia Zelle", "Zelle Transfer")}</p>
+              <p className="text-sm font-mono my-2 break-all" style={{ color: TINTA }}>camilaylucas2026@gmail.com</p>
+              <p className="text-[11px] mb-6" style={{ color: TINTA_SUAVE }}>{lx("Titular", "Holder")}: Lucas Almanzar</p>
+
+              <button
+                onClick={() => copiar("camilaylucas2026@gmail.com", "zelle")}
+                className={`${BTN_LINEA} w-full !py-3`}
+              >
+                {copiado === "zelle" ? <Check className="w-4 h-4" style={{ color: ORO }} /> : <Copy className="w-4 h-4" style={{ color: ORO }} />}
+                {copiado === "zelle" ? lx("¡Correo Copiado!", "Email Copied!") : lx("Copiar Correo Zelle", "Copy Zelle Email")}
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
+      {/* AVISOS PARA LOS INVITADOS */}
+      <section id="notas" data-seccion="notas" className="py-24 sm:py-32 px-5 max-w-4xl mx-auto text-center scroll-mt-24">
+        <Encabezado eyebrow={lx("PARA DISFRUTAR SIN PREOCUPACIONES", "TO ENJOY WITHOUT WORRIES")} titulo={lx("Avisos para los Invitados", "Notices for Guests")} variante="rama" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-12 text-left">
+          {avisos.map((a) => (
+            <div key={a.titulo} className="flex gap-4">
+              <span className="w-11 h-11 shrink-0 rounded-full border flex items-center justify-center" style={{ borderColor: `${ORO}66` }}>
+                {a.icono}
+              </span>
+              <div>
+                <h3 className="font-cormorant text-2xl font-medium mb-1.5" style={{ color: VERDE }}>{a.titulo}</h3>
+                <p className="text-xs sm:text-sm font-light leading-relaxed" style={{ color: TINTA_SUAVE }}>{a.texto}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* RSVP FORM */}
-      <section id="rsvp" className="py-24 sm:py-32 px-5 scroll-mt-24 relative overflow-hidden" style={{ background: VERDE, color: "#F5EFE3" }}>
+      <section id="rsvp" data-seccion="rsvp" className="py-24 sm:py-32 px-5 scroll-mt-24 relative overflow-hidden" style={{ background: VERDE, color: "#F5EFE3" }}>
         <EsquinaBotanica className="absolute top-6 left-2 w-24 h-24 text-[#CBB077]" style={{ opacity: 0.18 }} />
         <EsquinaBotanica className="absolute bottom-6 right-2 w-24 h-24 text-[#CBB077] rotate-180" style={{ opacity: 0.18 }} />
 
         <div className="max-w-xl mx-auto text-center relative z-10">
           <span className="text-[10px] uppercase font-sans-clean tracking-[0.4em] font-semibold block mb-4" style={{ color: ORO_CLARO }}>
-            POR FAVOR CONFIRMA TU ASISTENCIA
+            {lx("POR FAVOR CONFIRMA TU ASISTENCIA", "PLEASE CONFIRM YOUR ATTENDANCE")}
           </span>
           <h2 className="font-cormorant text-5xl sm:text-6xl font-medium text-white mb-4">
-            ¿Nos Acompañas?
+            {lx("¿Nos Acompañas?", "Will You Join Us?")}
           </h2>
           <SeparadorBotanico variante="rama" className="text-[#CBB077]" />
           <p className="text-xs font-light mt-5 mb-12" style={{ color: "#F5EFE3B3" }}>
-            Agradecemos confirmar antes del 1ro de Octubre de 2026.
+            {lx("Agradecemos confirmar antes del 1ro de octubre de 2026.", "Please confirm before October 1, 2026.")}
           </p>
 
           {rsvpSubmitted ? (
             <div className="border p-9 rounded-2xl text-center" style={{ background: VERDE_2, borderColor: `${ORO_CLARO}80` }}>
               <CheckCircle2 className="w-11 h-11 mx-auto mb-4" style={{ color: ORO_CLARO }} />
-              <h3 className="font-cormorant text-3xl font-medium mb-3 text-white">Se abrió WhatsApp</h3>
+              <h3 className="font-cormorant text-3xl font-medium mb-3 text-white">{lx("Se abrió WhatsApp", "WhatsApp opened")}</h3>
               {/* El mensaje queda redactado, pero lo envía el invitado. */}
               <p className="text-xs font-light mb-2" style={{ color: "#F5EFE3CC" }}>
-                Tu confirmación quedó redactada en WhatsApp. Envía el mensaje para completarla.
+                {lx(
+                  "Tu confirmación quedó redactada en WhatsApp. Envía el mensaje para completarla.",
+                  "Your confirmation was drafted in WhatsApp. Send the message to complete it."
+                )}
               </p>
               <p className="text-[10px] font-light mb-7" style={{ color: "#F5EFE380" }}>
-                Es una muestra: los datos no se guardan en ningún sistema.
+                {lx(
+                  "Es una muestra: los datos no se guardan en ningún sistema.",
+                  "This is a sample: nothing is stored in any system."
+                )}
               </p>
               <button
                 onClick={() => setRsvpSubmitted(false)}
                 className="inline-flex items-center justify-center font-sans-clean font-bold text-[11px] uppercase tracking-[0.18em] px-7 py-3.5 rounded-lg min-h-[48px] transition-colors"
                 style={{ background: ORO_CLARO, color: VERDE }}
               >
-                Editar Respuesta
+                {lx("Editar Respuesta", "Edit Response")}
               </button>
             </div>
           ) : (
             <form onSubmit={handleRsvpSubmit} className="text-left space-y-7">
               <div>
-                <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
-                  Nombre Completo del Invitado Principal *
+                <label htmlFor="boda-nombre" className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
+                  {lx("Nombre Completo del Invitado Principal *", "Full Name of the Main Guest *")}
                 </label>
                 <input
+                  id="boda-nombre"
                   type="text"
                   required
                   value={rsvpData.fullName}
                   onChange={(e) => setRsvpData({ ...rsvpData, fullName: e.target.value })}
-                  placeholder="Ej. Juan Pérez"
+                  placeholder={lx("Ej. Juan Pérez", "E.g. John Smith")}
                   className="w-full bg-white/[0.05] border rounded-lg p-3.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#CBB077] transition-colors min-h-[48px]"
                   style={{ borderColor: "#FFFFFF26" }}
                 />
@@ -1055,77 +968,67 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
-                    ¿Asistirás?
+                  <label htmlFor="boda-asistencia" className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
+                    {lx("¿Asistirás?", "Will you attend?")}
                   </label>
                   <select
+                    id="boda-asistencia"
                     value={rsvpData.attendance}
                     onChange={(e) => setRsvpData({ ...rsvpData, attendance: parseAttendance(e.target.value) })}
                     className="w-full bg-white/[0.05] border rounded-lg p-3.5 text-sm text-white focus:outline-none focus:border-[#CBB077] transition-colors min-h-[48px]"
                     style={{ borderColor: "#FFFFFF26", background: VERDE_2 }}
                   >
-                    <option value="Confirmado">✅ Sí, asistiré</option>
-                    <option value="Declina">❌ No podré asistir</option>
+                    <option value="Confirmado">{lx("✅ Sí, asistiré", "✅ Yes, I'll attend")}</option>
+                    <option value="Declina">{lx("❌ No podré asistir", "❌ I can't make it")}</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
-                    Número de Pases Asignados
+                  <label htmlFor="boda-pases" className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
+                    {lx("Número de Pases Asignados", "Number of Assigned Seats")}
                   </label>
                   <select
+                    id="boda-pases"
                     value={rsvpData.guestCount}
                     onChange={(e) => setRsvpData({ ...rsvpData, guestCount: Number(e.target.value) })}
                     className="w-full bg-white/[0.05] border rounded-lg p-3.5 text-sm text-white focus:outline-none focus:border-[#CBB077] transition-colors min-h-[48px]"
                     style={{ borderColor: "#FFFFFF26", background: VERDE_2 }}
                   >
-                    <option value={1}>Solo yo (1 pase)</option>
-                    <option value={2}>2 Pases (Acompañante)</option>
-                    <option value={3}>3 Pases</option>
-                    <option value={4}>4 Pases (Familia)</option>
+                    <option value={1}>{lx("Solo yo (1 pase)", "Just me (1 seat)")}</option>
+                    <option value={2}>{lx("2 Pases (Acompañante)", "2 Seats (Plus one)")}</option>
+                    <option value={3}>{lx("3 Pases", "3 Seats")}</option>
+                    <option value={4}>{lx("4 Pases (Familia)", "4 Seats (Family)")}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
-                  Preferencia de Menú de Gala
+                <label htmlFor="boda-menu" className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
+                  {lx("Preferencia de Menú de Gala", "Gala Menu Preference")}
                 </label>
                 <select
+                  id="boda-menu"
                   value={rsvpData.menuPreference}
                   onChange={(e) => setRsvpData({ ...rsvpData, menuPreference: e.target.value })}
                   className="w-full bg-white/[0.05] border rounded-lg p-3.5 text-sm text-white focus:outline-none focus:border-[#CBB077] transition-colors min-h-[48px]"
                   style={{ borderColor: "#FFFFFF26", background: VERDE_2 }}
                 >
-                  <option value="Corte de Res Angus a las Tres Pimientas">🥩 Corte de Res Angus a las Tres Pimientas</option>
-                  <option value="Filete de Dorado en Salsa de Maracuyá">🐟 Filete de Dorado en Salsa de Maracuyá</option>
-                  <option value="Risotto de Hongos Silvestres (Vegetariano)">🍄 Risotto de Hongos Silvestres (Vegetariano)</option>
+                  <option value="Corte de Res Angus a las Tres Pimientas">{lx("🥩 Corte de Res Angus a las Tres Pimientas", "🥩 Angus Beef with Three Peppercorns")}</option>
+                  <option value="Filete de Dorado en Salsa de Maracuyá">{lx("🐟 Filete de Dorado en Salsa de Maracuyá", "🐟 Mahi-Mahi Fillet in Passion Fruit Sauce")}</option>
+                  <option value="Risotto de Hongos Silvestres (Vegetariano)">{lx("🍄 Risotto de Hongos Silvestres (Vegetariano)", "🍄 Wild Mushroom Risotto (Vegetarian)")}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
-                  Alergias o Restricciones Alimentarias
+                <label htmlFor="boda-notas" className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
+                  {lx("Alergias o Restricciones Alimentarias", "Allergies or Dietary Restrictions")}
                 </label>
                 <input
+                  id="boda-notas"
                   type="text"
                   value={rsvpData.dietaryNotes}
                   onChange={(e) => setRsvpData({ ...rsvpData, dietaryNotes: e.target.value })}
-                  placeholder="Ej. Alergia a mariscos / Intolerante al gluten"
-                  className="w-full bg-white/[0.05] border rounded-lg p-3.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#CBB077] transition-colors min-h-[48px]"
-                  style={{ borderColor: "#FFFFFF26" }}
-                />
-              </div>
-
-              <div>
-                <label className="block text-[10px] font-sans-clean uppercase font-bold tracking-[0.25em] mb-2" style={{ color: ORO_CLARO }}>
-                  ¿Qué canción no puede faltar en la fiesta?
-                </label>
-                <input
-                  type="text"
-                  value={rsvpData.songRequest}
-                  onChange={(e) => setRsvpData({ ...rsvpData, songRequest: e.target.value })}
-                  placeholder="Ej. Juan Luis Guerra — Las Avispas"
+                  placeholder={lx("Ej. Alergia a mariscos / Intolerante al gluten", "E.g. Shellfish allergy / Gluten intolerant")}
                   className="w-full bg-white/[0.05] border rounded-lg p-3.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#CBB077] transition-colors min-h-[48px]"
                   style={{ borderColor: "#FFFFFF26" }}
                 />
@@ -1137,10 +1040,29 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
                 style={{ background: ORO_CLARO, color: VERDE }}
               >
                 <Send className="w-4 h-4" />
-                Confirmar Asistencia por WhatsApp
+                {lx("Confirmar Asistencia por WhatsApp", "Confirm Attendance via WhatsApp")}
               </button>
             </form>
           )}
+        </div>
+      </section>
+
+      {/* MENSAJE FINAL */}
+      <section id="despedida" data-seccion="mensaje_final" className="py-24 sm:py-32 px-5 text-center scroll-mt-24" style={{ background: CREMA_2 }}>
+        <div className="max-w-xl mx-auto">
+          <Brote className="w-5 h-9 mx-auto mb-5 text-[#B3924F]" />
+          <p className="font-cormorant italic text-2xl sm:text-3xl leading-relaxed mb-8" style={{ color: VERDE }}>
+            {lx(
+              "Gracias por ser parte de nuestra historia. Será un honor compartir este día con ustedes.",
+              "Thank you for being part of our story. It will be an honor to share this day with you."
+            )}
+          </p>
+          <SeparadorBotanico variante="diamante" className="text-[#B3924F]" />
+          <p className="flex items-center justify-center leading-none whitespace-nowrap mt-8" style={{ color: ORO }} aria-label={lx("Con amor, Camila y Lucas", "With love, Camila and Lucas")}>
+            <span className="font-serif-display text-3xl tracking-wide">Camila</span>
+            <span className="font-script text-3xl mx-2 translate-y-[2px]" aria-hidden="true">&</span>
+            <span className="font-serif-display text-3xl tracking-wide">Lucas</span>
+          </p>
         </div>
       </section>
 
@@ -1153,21 +1075,9 @@ export default function BodaDemo({ onBackToHome }: BodaDemoProps) {
           className="inline-flex items-center gap-2 text-xs font-sans-clean hover:underline font-semibold"
           style={{ color: ORO_CLARO }}
         >
-          ◆ Diseñado por Invifty — Solicitud de invitaciones digitales para eventos
+          {lx("◆ Diseñado por Invifty — Solicitud de invitaciones digitales para eventos", "◆ Designed by Invifty — Digital invitations for events")}
         </a>
       </footer>
-
-      {/* VIP PASS MODAL FOR WEDDING */}
-      {showVipPassModal && (
-        <VipPassModal
-          eventName="Boda Camila & Lucas"
-          defaultGuestName="Tía Sofía & Tío Roberto"
-          tableNumber="Mesa Imperial #02"
-          eventDate="14 de Noviembre, 2026 — 4:30 PM"
-          eventLocation="Altos de Chavón, La Romana"
-          onClose={() => setShowVipPassModal(false)}
-        />
-      )}
 
     </div>
   );

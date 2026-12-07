@@ -3,7 +3,7 @@ import { parseAttendance } from "../utils/rsvp";
 import { useState, useEffect, useRef, ReactNode, FormEvent } from "react";
 import { createDemoWatermarkWhatsAppUrl, createRsvpWhatsAppUrl } from "../utils/whatsapp";
 import { RsvpFormData } from "../types";
-import { ArrowLeft, Clock, Navigation, Send, CheckCircle2, Sparkles, Music2, GlassWater, PartyPopper } from "lucide-react";
+import { ArrowLeft, Clock, Navigation, Send, CheckCircle2, Sparkles, Music2, GlassWater, PartyPopper, Calendar, CalendarPlus, Copy, Check, Gift, Car, Baby, BedDouble, ExternalLink, UtensilsCrossed, Cake } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useSectionReveal } from "../hooks/useSectionReveal";
 import { DemoGallery } from "../components/demo/DemoKit";
@@ -106,7 +106,39 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
     fullName: "",
     attendance: "Confirmado",
     guestCount: 1,
+    menuPreference: "Cena de gala",
   });
+  const [copiado, setCopiado] = useState<string | null>(null);
+
+  const copiar = (texto: string, clave: string) => {
+    try {
+      void navigator.clipboard?.writeText(texto);
+    } catch {
+      /* sin portapapeles: la muestra sigue funcionando */
+    }
+    setCopiado(clave);
+    setTimeout(() => setCopiado(null), 3000);
+  };
+
+  // Guardar la fecha: Google Calendar y un .ics (Apple / Outlook) dentro del propio enlace.
+  const urlGoogleCalendar = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("XV Años Amara Isabel")}&dates=20261122T000000Z/20261122T040000Z&details=${encodeURIComponent("Celebración de los XV de Amara Isabel en el Salón Estelar, Hotel Jaragua.")}&location=${encodeURIComponent("Salón Estelar, Hotel Jaragua, Av. George Washington 367, Santo Domingo")}`;
+  const urlIcs = `data:text/calendar;charset=utf-8,${encodeURIComponent(
+    [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Invifty//Muestra//ES",
+      "BEGIN:VEVENT",
+      "UID:xv-amara-2026@invifty.muestra",
+      "DTSTAMP:20260101T000000Z",
+      "DTSTART:20261122T000000Z",
+      "DTEND:20261122T040000Z",
+      "SUMMARY:XV Años Amara Isabel",
+      "LOCATION:Salón Estelar\\, Hotel Jaragua\\, Av. George Washington 367\\, Santo Domingo",
+      "DESCRIPTION:Celebración de los XV de Amara Isabel.",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n")
+  )}`;
   const [rsvpEnviado, setRsvpEnviado] = useState(false);
 
   const enviarRsvp = (e: FormEvent) => {
@@ -125,7 +157,25 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
   const itinerario = [
     { hora: "8:00 PM", icono: GlassWater, titulo: isEs ? "Recepción y cóctel" : "Welcome & cocktail" },
     { hora: "9:00 PM", icono: Music2, titulo: isEs ? "Vals y brindis" : "Waltz & toast" },
-    { hora: "10:00 PM", icono: PartyPopper, titulo: isEs ? "Cena y fiesta bajo las estrellas" : "Dinner & party under the stars" },
+    { hora: "10:00 PM", icono: UtensilsCrossed, titulo: isEs ? "Cena de gala bajo las estrellas" : "Gala dinner under the stars" },
+    { hora: "11:30 PM", icono: Cake, titulo: isEs ? "Pastel y baile de despedida" : "Cake & farewell dance" },
+    { hora: "12:30 AM", icono: PartyPopper, titulo: isEs ? "Hora loca estelar" : "Stellar party hour" },
+  ];
+
+  const corte = [
+    { nombre: "Laura & Esteban Núñez", rol: isEs ? "Mis padres" : "My parents", ini: "LE" },
+    { nombre: "Marisol Peña", rol: isEs ? "Madrina de honor" : "Godmother of honor", ini: "MP" },
+    { nombre: "Ricardo Almonte", rol: isEs ? "Padrino de honor" : "Godfather of honor", ini: "RA" },
+    { nombre: "Daniel Núñez", rol: isEs ? "Mi hermano · Chambelán de honor" : "My brother · Escort of honor", ini: "DN" },
+    { nombre: "Valentina Cruz", rol: isEs ? "Mi mejor amiga · Dama de honor" : "My best friend · Maid of honor", ini: "VC" },
+    { nombre: "Isabela Ramírez", rol: isEs ? "Mi prima · Dama de honor" : "My cousin · Maid of honor", ini: "IR" },
+  ];
+
+  const avisos = [
+    { icono: Car, titulo: isEs ? "Parqueo" : "Parking", texto: isEs ? "El hotel ofrece valet parking sin costo para los invitados. Muestra esta invitación al llegar." : "The hotel offers complimentary valet parking for guests. Show this invitation on arrival." },
+    { icono: Baby, titulo: isEs ? "Niños" : "Children", texto: isEs ? "Los niños son bienvenidos hasta las 10:30 PM; habrá menú infantil y una cuidadora." : "Children are welcome until 10:30 PM; a kids' menu and a sitter will be available." },
+    { icono: BedDouble, titulo: isEs ? "Hospedaje" : "Lodging", texto: isEs ? "Tarifa especial en el Hotel Jaragua hasta el 1 de noviembre. Menciona «XV Amara»." : "Special rate at Hotel Jaragua until November 1. Mention “XV Amara”." },
+    { icono: Clock, titulo: isEs ? "Puntualidad" : "Punctuality", texto: isEs ? "La recepción abre a las 8:00 PM y el vals es a las 9:00 PM. Te pedimos llegar con tiempo." : "Reception opens at 8:00 PM and the waltz is at 9:00 PM. Please arrive in good time." },
   ];
 
   return (
@@ -215,7 +265,7 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
 
         {/* Cuenta regresiva */}
         <Revelar>
-          <section className="border py-10 px-6 text-center mb-20 rounded-2xl" style={{ borderColor: `${PLATA_TENUE}55`, background: `${NOCHE_SUAVE}80` }}>
+          <section data-seccion="cuenta_regresiva" className="border py-10 px-6 text-center mb-20 rounded-2xl" style={{ borderColor: `${PLATA_TENUE}55`, background: `${NOCHE_SUAVE}80` }}>
             <p className="text-[11px] uppercase tracking-[0.4em] mb-6 font-sans-clean" style={{ color: PLATA_TENUE }}>
               {isEs ? "Faltan" : "Countdown"}
             </p>
@@ -227,10 +277,53 @@ export default function QuinceCelestialDemo({ onBackToHome }: DemoProps) {
                 </div>
               ))}
             </div>
+
+            <p className="text-[11px] uppercase tracking-[0.4em] mt-10 mb-4 font-sans-clean" style={{ color: PLATA_TENUE }}>
+              {isEs ? "Guardar la fecha" : "Save the date"}
+            </p>
+            <div className="flex flex-col sm:flex-row items-stretch justify-center gap-3 font-sans-clean">
+              <a
+                href={urlGoogleCalendar}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold px-6 py-3 rounded-full transition-opacity hover:opacity-85 min-h-[48px]"
+                style={{ background: PLATA, color: NOCHE }}
+              >
+                <Calendar className="w-4 h-4" aria-hidden="true" /> Google Calendar
+              </a>
+              <a
+                href={urlIcs}
+                download="xv-amara.ics"
+                className="inline-flex items-center justify-center gap-2 text-[11px] uppercase tracking-[0.2em] font-bold px-6 py-3 rounded-full border transition-opacity hover:opacity-85 min-h-[48px]"
+                style={{ borderColor: PLATA_TENUE, color: PLATA }}
+              >
+                <CalendarPlus className="w-4 h-4" aria-hidden="true" /> Apple / Outlook (.ics)
+              </a>
+            </div>
           </section>
         </Revelar>
 
-        {/* Itinerario */}
+        {/* Historia */}
+        <Revelar>
+          <section id="historia" data-seccion="historia" className="text-center mb-20">
+            <h2 className="font-cormorant text-3xl italic text-white mb-6">{isEs ? "Mi Historia" : "My Story"}</h2>
+            <div className="max-w-md mx-auto space-y-4 font-cormorant text-lg italic leading-relaxed opacity-90">
+              <p>
+                {isEs
+                  ? "Desde pequeña me quedaba mirando el cielo desde la azotea de mi abuela, contando estrellas hasta quedarme dormida. Quince años después, sigo soñando con alcanzarlas."
+                  : "As a little girl I would gaze at the sky from my grandmother's rooftop, counting stars until I fell asleep. Fifteen years later, I'm still dreaming of reaching them."}
+              </p>
+              <p>
+                {isEs
+                  ? "Esta noche quiero que cada persona que me ha acompañado brille conmigo. Gracias por ser mi constelación."
+                  : "Tonight I want everyone who has walked beside me to shine with me. Thank you for being my constellation."}
+              </p>
+              <p className="not-italic font-sans-clean text-xs uppercase tracking-[0.3em]" style={{ color: PLATA_TENUE }}>— Amara</p>
+            </div>
+          </section>
+        </Revelar>
+
+        {/* Lugar, fecha y hora */}
         <Revelar>
           <section className="mb-20">
             <h2 className="font-cormorant text-center text-3xl italic text-white mb-10">
