@@ -6,12 +6,12 @@ import {
   countByCategory,
   filterDemos,
   getCatalogDemos,
+  precioDeDemo,
   getUsedCategories,
 } from "../services/demos";
 import { ExternalLink, Check, Eye, Sparkles, Search, X, Grid, Heart, Crown, Building2, Baby, Cake, Church, Store, Filter, RotateCcw, MapPin } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useSelection } from "../context/SelectionContext";
-import { PRICING_PLANS } from "../data/pricingData";
 import { trackEvent } from "../services/analytics";
 
 interface PortfolioSectionProps {
@@ -24,11 +24,35 @@ interface PortfolioSectionProps {
  */
 const MUESTRAS_INICIALES = 4;
 
-/** Nombre visible de un plan, desde el catálogo único. */
-function planName(planId: string, isEs: boolean): string {
-  const plan = PRICING_PLANS.find((p) => p.id === planId);
-  if (!plan) return planId;
-  return isEs ? plan.name.es : plan.name.en;
+/**
+ * El precio de una plantilla: el plan en que se vende y cuánto cuesta. Sale del
+ * catálogo único de planes; así ninguna tarjeta queda sin precio ni lo repite a mano.
+ */
+function PrecioDePlantilla({ demo, compact = false }: { demo: PublicDemo; compact?: boolean }) {
+  const { lx, language } = useLanguage();
+  const isEs = language === "es";
+  const precio = precioDeDemo(demo);
+  if (!precio) return null;
+  return (
+    <div
+      data-precio-plantilla={precio.planId}
+      className={`flex items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-gold/5 ${compact ? "px-4 py-3" : "px-4 py-3.5 mb-5"}`}
+    >
+      <div className="min-w-0">
+        <p className="text-[10px] uppercase tracking-[0.18em] text-white/60">
+          {isEs ? "Se vende en el plan" : "Sold in the plan"}
+        </p>
+        <p className="text-sm font-semibold text-gold truncate">{lx(precio.planName)}</p>
+      </div>
+      <p className="text-right shrink-0">
+        {precio.isFrom && (
+          <span className="block text-[10px] uppercase tracking-wider text-white/60">{isEs ? "Desde" : "From"}</span>
+        )}
+        <span className="font-serif text-2xl text-white leading-none">${precio.priceUSD.toLocaleString()}</span>
+        <span className="text-[11px] text-white/60 ml-1">USD</span>
+      </p>
+    </div>
+  );
 }
 
 /** Icono por categoría. Las etiquetas viven en el servicio de demos. */
@@ -286,14 +310,8 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
                       <span className="truncate">{item.subtitle}</span>
                     </p>
 
-                    {/* Plan que reproduce lo que enseña esta muestra */}
-                    {item.minimumPlan && (
-                      <p className="text-[10px] text-white/60 mb-4 -mt-2">
-                        {isEs ? "Disponible desde el plan " : "Available from the "}
-                        <strong className="text-gold font-semibold">{planName(item.minimumPlan, isEs)}</strong>
-                        {isEs ? "" : " plan"}
-                      </p>
-                    )}
+                    {/* Plan en que se vende esta plantilla y su precio */}
+                    <PrecioDePlantilla demo={item} />
 
                     {/* Features Checklist */}
                     <div className="space-y-2 mb-6 pt-3 border-t border-white/5">
@@ -408,7 +426,11 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
               {lx(selectedQuickViewItem.eventTypeLabel)}
             </span>
             <h3 className="font-serif text-2xl text-white mb-2">{selectedQuickViewItem.title}</h3>
-            <p className="text-xs text-white/50 mb-6 italic">{selectedQuickViewItem.subtitle}</p>
+            <p className="text-xs text-white/50 mb-4 italic">{selectedQuickViewItem.subtitle}</p>
+
+            <div className="mb-6">
+              <PrecioDePlantilla demo={selectedQuickViewItem} compact />
+            </div>
 
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
               {isEs ? "Lista Completa de Funcionalidades:" : "Complete Feature List:"}
