@@ -12,7 +12,6 @@ describe("enlaces de pago por plan", () => {
     ["esencial", "Q39565674TWKA"],
     ["popular", "7CLS9XVM5SW7Q"],
     ["premium", "S6Q3NJLBMEBTS"],
-    ["a-medida", "DJJ8H2NDVZJNN"],
   ])("el plan %s paga con su enlace de PayPal", (planId, linkId) => {
     expect(getPaymentLinkId(planId)).toBe(linkId);
     expect(buildPaymentLinkUrl(linkId)).toBe(`https://www.paypal.com/ncp/payment/${linkId}`);
@@ -30,9 +29,19 @@ describe("enlaces de pago por plan", () => {
     }
   });
 
-  it("todos los planes del catálogo se pueden pagar en línea", () => {
-    for (const plan of PRICING_PLANS) {
+  it("los planes de precio fijo se pueden pagar en línea", () => {
+    const fijos = PRICING_PLANS.filter((plan) => !plan.isCustom);
+    expect(fijos.length).toBeGreaterThan(0);
+    for (const plan of fijos) {
       expect(hasOnlinePayment(plan.id), `el plan "${plan.id}" no tiene pago`).toBe(true);
+    }
+  });
+
+  it("A medida NO se cobra en línea: se cotiza por WhatsApp", () => {
+    const aMedida = PRICING_PLANS.filter((plan) => plan.isCustom);
+    expect(aMedida.length).toBeGreaterThan(0);
+    for (const plan of aMedida) {
+      expect(hasOnlinePayment(plan.id), `"${plan.id}" no debe tener botón de pago`).toBe(false);
     }
   });
 

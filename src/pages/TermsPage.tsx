@@ -34,7 +34,7 @@ export default function TermsPage({ onBackToHome }: PageProps) {
               Los pedidos se coordinan por WhatsApp o, si pagas con PayPal, directamente en el formulario al que PayPal te lleva al terminar el pago. El pago se realiza con{" "}
               <strong>PayPal</strong> (en dólares) o
               por <strong>transferencia bancaria en pesos dominicanos</strong>, que son los medios
-              que aceptamos por ahora. El trabajo de diseño inicia una vez confirmado el pago y
+              que aceptamos por ahora; el plan A medida se cotiza por WhatsApp y su pago se coordina allí. El trabajo de diseño inicia una vez confirmado el pago y
               recibidos los datos del evento.
             </p>
           </section>
@@ -118,7 +118,7 @@ export default function TermsPage({ onBackToHome }: PageProps) {
               Orders are coordinated via WhatsApp or, if you pay with PayPal, directly in the form PayPal takes you to when you finish paying. Payment is made with{" "}
               <strong>PayPal</strong> (in US dollars) or by{" "}
               <strong>bank transfer in Dominican pesos</strong>, which are the methods we accept at
-              the moment. Design work begins once payment is confirmed and the event details are
+              the moment; the Custom plan is quoted over WhatsApp and its payment is arranged there. Design work begins once payment is confirmed and the event details are
               received.
             </p>
           </section>
