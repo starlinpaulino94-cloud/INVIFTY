@@ -1,5 +1,3 @@
-import { PRICING_PLANS } from "../../data/pricingData";
-import { Localized } from "../../types";
 import { createStaticDemoSource } from "./staticSource";
 import { getStudioTemplates } from "./studioSource";
 import { DemoCategory, DemoSource, PublicDemo } from "./types";
@@ -34,27 +32,6 @@ export function getPublicDemos(): PublicDemo[] {
  */
 export function getCatalogDemos(): PublicDemo[] {
   return [...getStudioTemplates(), ...getPublicDemos()];
-}
-
-/**
- * EL PRECIO DE UNA PLANTILLA
- * ==========================
- * Cada plantilla se vende en un plan, y el visitante, al terminar de verla, tiene
- * que poder saber cuánto cuesta. El precio sale del catálogo único de planes
- * (`PRICING_PLANS`): nunca se escribe a mano en una tarjeta.
- */
-export interface PrecioDeDemo {
-  planId: string;
-  planName: Localized;
-  priceUSD: number;
-  /** El plan «A medida» se cobra «desde». */
-  isFrom: boolean;
-}
-
-export function precioDeDemo(demo: Pick<PublicDemo, "minimumPlan">): PrecioDeDemo | undefined {
-  const plan = PRICING_PLANS.find((p) => p.id === demo.minimumPlan);
-  if (!plan) return undefined;
-  return { planId: plan.id, planName: plan.name, priceUSD: plan.priceUSD, isFrom: plan.isCustom === true };
 }
 
 export function getDemoById(id: string): PublicDemo | undefined {
