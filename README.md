@@ -65,7 +65,7 @@ funciona con los valores por defecto de `src/config/env.ts`.
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `VITE_SITE_URL` | `https://invifty.com` | Base de canonical y Open Graph |
-| `VITE_WHATSAPP_NUMBER` | `18092693214` | Número de contacto, sólo dígitos |
+| `VITE_WHATSAPP_NUMBER` | `18096134260` | Número de contacto, sólo dígitos |
 | `VITE_GA_MEASUREMENT_ID` | *(vacío)* | GA4. Vacío = **sin analítica ni cookies** |
 | `VITE_STUDIO_API_URL` | *(vacío)* | API pública de Studio (aún no existe) |
 | `VITE_ENABLE_STUDIO_LEADS` | `false` | Feature flag de la integración con Studio |
