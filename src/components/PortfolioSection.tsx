@@ -6,12 +6,12 @@ import {
   countByCategory,
   filterDemos,
   getCatalogDemos,
-  precioDeDemo,
   getUsedCategories,
 } from "../services/demos";
-import { ExternalLink, Check, Eye, Sparkles, Search, X, Grid, Heart, Crown, Building2, Baby, Cake, Church, Store, Filter, RotateCcw, MapPin } from "lucide-react";
+import { ExternalLink, Check, Eye, MessageCircle, Sparkles, Search, X, Grid, Heart, Crown, Building2, Baby, Cake, Church, Store, Filter, RotateCcw, MapPin } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useSelection } from "../context/SelectionContext";
+import { buildWhatsAppUrl } from "../config";
 import { trackEvent } from "../services/analytics";
 
 interface PortfolioSectionProps {
@@ -25,33 +25,31 @@ interface PortfolioSectionProps {
 const MUESTRAS_INICIALES = 4;
 
 /**
- * El precio de una plantilla: el plan en que se vende y cuánto cuesta. Sale del
- * catálogo único de planes; así ninguna tarjeta queda sin precio ni lo repite a mano.
+ * «Cotizar ahora»: abre WhatsApp directo, con un mensaje que nombra la plantilla
+ * que le gustó al visitante (así el equipo sabe de qué diseño se habla).
  */
-function PrecioDePlantilla({ demo, compact = false }: { demo: PublicDemo; compact?: boolean }) {
-  const { lx, language } = useLanguage();
+function CotizarAhora({ demo }: { demo: PublicDemo }) {
+  const { language } = useLanguage();
   const isEs = language === "es";
-  const precio = precioDeDemo(demo);
-  if (!precio) return null;
+  const { selectDemo } = useSelection();
+  const mensaje = isEs
+    ? `Hola Invifty, quiero cotizar una invitación como la plantilla «${demo.title}».`
+    : `Hello Invifty, I would like a quote for an invitation like the “${demo.title}” template.`;
   return (
-    <div
-      data-precio-plantilla={precio.planId}
-      className={`flex items-center justify-between gap-3 rounded-2xl border border-gold/30 bg-gold/5 ${compact ? "px-4 py-3" : "px-4 py-3.5 mb-5"}`}
+    <a
+      href={buildWhatsAppUrl(mensaje)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-cotizar-plantilla={demo.id}
+      onClick={() => {
+        selectDemo(demo.id);
+        trackEvent("open_whatsapp", { link_text: "cotizar_ahora", demo_id: demo.id, category: demo.category, placement: "portfolio_card" });
+      }}
+      className="w-full py-3 border border-gold/50 text-gold hover:bg-gold/10 font-semibold text-[11px] uppercase tracking-[0.2em] transition-colors rounded-none flex items-center justify-center gap-2 touch-manipulation min-h-[44px]"
     >
-      <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-white/60">
-          {isEs ? "Se vende en el plan" : "Sold in the plan"}
-        </p>
-        <p className="text-sm font-semibold text-gold truncate">{lx(precio.planName)}</p>
-      </div>
-      <p className="text-right shrink-0">
-        {precio.isFrom && (
-          <span className="block text-[10px] uppercase tracking-wider text-white/60">{isEs ? "Desde" : "From"}</span>
-        )}
-        <span className="font-serif text-2xl text-white leading-none">${precio.priceUSD.toLocaleString()}</span>
-        <span className="text-[11px] text-white/60 ml-1">USD</span>
-      </p>
-    </div>
+      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+      {isEs ? "Cotizar ahora" : "Get a quote now"}
+    </a>
   );
 }
 
@@ -70,7 +68,6 @@ const CATEGORY_ICONS: Record<DemoCategory, typeof Grid> = {
 
 export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionProps) {
   const { language, lx } = useLanguage();
-  const { selectDemo } = useSelection();
   const isEs = language === "es";
 
   // `null` = todas las categorías.
@@ -100,21 +97,6 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
   const visibleItems =
     showAll || hasActiveFilter ? filteredItems : filteredItems.slice(0, MUESTRAS_INICIALES);
   const hiddenCount = filteredItems.length - visibleItems.length;
-
-  /**
-   * "Quiero una invitación como esta": guarda la demo como contexto del lead y
-   * lleva al formulario. Sin esto, el visitante llegaba al formulario sin que
-   * quedara constancia de qué diseño le gustó.
-   */
-  const handleRequestLike = (demo: PublicDemo) => {
-    selectDemo(demo.id);
-    trackEvent("click_demo_lead", {
-      demo_id: demo.id,
-      category: demo.category,
-      placement: "portfolio_card",
-    });
-    document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
-  };
 
   /**
    * Abre una muestra. Las de la web son una ruta interna; las plantillas
@@ -310,8 +292,6 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
                       <span className="truncate">{item.subtitle}</span>
                     </p>
 
-                    {/* Plan en que se vende esta plantilla y su precio */}
-                    <PrecioDePlantilla demo={item} />
 
                     {/* Features Checklist */}
                     <div className="space-y-2 mb-6 pt-3 border-t border-white/5">
@@ -347,15 +327,8 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
                       <ExternalLink className="w-3.5 h-3.5 ml-1 text-black/70 group-hover/btn:translate-x-0.5 transition-transform" />
                     </button>
 
-                    {/* CTA comercial contextual: conserva la demo elegida para que
-                        el formulario y el mensaje de WhatsApp lleguen con contexto. */}
-                    <button
-                      onClick={() => handleRequestLike(item)}
-                      className="w-full py-3 border border-gold/50 text-gold hover:bg-gold/10 font-semibold text-[11px] uppercase tracking-[0.2em] transition-colors rounded-xl flex items-center justify-center gap-2"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                      {isEs ? "Quiero una invitación como esta" : "I want an invitation like this"}
-                    </button>
+                    {/* Cotizar: va directo a WhatsApp, con el nombre de la plantilla en el mensaje */}
+                    <CotizarAhora demo={item} />
                   </div>
                 </div>
               </div>
@@ -428,9 +401,6 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
             <h3 className="font-serif text-2xl text-white mb-2">{selectedQuickViewItem.title}</h3>
             <p className="text-xs text-white/50 mb-4 italic">{selectedQuickViewItem.subtitle}</p>
 
-            <div className="mb-6">
-              <PrecioDePlantilla demo={selectedQuickViewItem} compact />
-            </div>
 
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">
               {isEs ? "Lista Completa de Funcionalidades:" : "Complete Feature List:"}
@@ -456,6 +426,9 @@ export default function PortfolioSection({ onNavigateDemo }: PortfolioSectionPro
               <Eye className="w-4 h-4 text-black" />
               {isEs ? "Abrir Muestra Interactiva" : "Launch Interactive Demo"}
             </button>
+            <div className="mt-3">
+              <CotizarAhora demo={selectedQuickViewItem} />
+            </div>
           </div>
         </div>
       )}
