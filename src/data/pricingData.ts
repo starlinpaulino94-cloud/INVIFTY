@@ -15,6 +15,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       { es: "Cuenta regresiva en vivo", en: "Live countdown" },
       { es: "Ubicación con enlace directo a Waze y Google Maps", en: "Venue location with direct Waze & Google Maps links" },
       { es: "Guía de código de vestimenta (Dress Code)", en: "Dress code guide" },
+      { es: "Una imagen principal para la portada", en: "One main image for the cover" },
       { es: "Validez activa durante 3 meses", en: "Active for 3 months" }
     ],
     deliveryTime: { es: "3–5 días hábiles", en: "3–5 business days" },
@@ -36,7 +37,7 @@ export const PRICING_PLANS: PricingPlan[] = [
       { es: "Todo lo incluido en el plan Esencial", en: "Everything in the Essential plan" },
       { es: "Confirmación RSVP interactiva para invitados", en: "Interactive RSVP confirmation for guests" },
       { es: "Música de fondo personalizada con reproductor", en: "Custom background music with player" },
-      { es: "Galería de hasta 15 fotografías de alta calidad", en: "Gallery of up to 15 high-quality photos" },
+      { es: "Galería de hasta 5 fotografías de alta calidad", en: "Gallery of up to 5 high-quality photos" },
       { es: "Sección de Historia de la Pareja o Homenaje", en: "Couple's Story or Tribute section" },
       { es: "Validez activa durante 6 meses", en: "Active for 6 months" }
     ],
@@ -61,7 +62,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     features: [
       { es: "Todo lo incluido en el plan Popular", en: "Everything in the Popular plan" },
       { es: "Pase QR personal: cada invitado entra escaneando el suyo", en: "Personal QR pass: each guest checks in by scanning their own" },
-      { es: "Galería de fotografías ilimitada", en: "Unlimited photo gallery" },
+      { es: "Galería de hasta 10 fotografías de alta calidad", en: "Gallery of up to 10 high-quality photos" },
       { es: "Cronograma e itinerario interactivo del día", en: "Interactive day-of schedule & itinerary" },
       { es: "Mesa de regalos con datos bancarios y Amazon", en: "Gift registry with bank details and Amazon" },
       { es: "Recordatorios de fecha vía WhatsApp", en: "Date reminders via WhatsApp" },
@@ -85,6 +86,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     features: [
       { es: "Todo lo incluido en el plan Premium", en: "Everything in the Premium plan" },
       { es: "Diseño 100% personalizado por un diseñador", en: "100% custom design by a dedicated designer" },
+      { es: "Galería de fotografías ilimitada", en: "Unlimited photo gallery" },
       { es: "Video de portada de alta definición en bucle", en: "HD looping cover video" },
       { es: "Galería de fotos post-evento para invitados", en: "Post-event photo gallery for guests" },
       { es: "Validez activa durante 1 año completo", en: "Active for a full year" }
@@ -158,11 +160,11 @@ export const PLAN_COMPARISON: PlanComparisonRow[] = [
     values: [false, true, true, true]
   },
   {
-    label: { es: "Galería de fotografías", en: "Photo gallery" },
+    label: { es: "Imágenes y galería de fotografías", en: "Images & photo gallery" },
     values: [
-      false,
-      { es: "Hasta 15 fotos", en: "Up to 15 photos" },
-      { es: "Ilimitada", en: "Unlimited" },
+      { es: "1 imagen principal", en: "1 main image" },
+      { es: "Hasta 5 fotos", en: "Up to 5 photos" },
+      { es: "Hasta 10 fotos", en: "Up to 10 photos" },
       { es: "Ilimitada", en: "Unlimited" }
     ]
   },

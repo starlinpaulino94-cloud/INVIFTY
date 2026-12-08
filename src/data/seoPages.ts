@@ -268,8 +268,8 @@ export const SEO_PAGES: SeoPageData[] = [
       {
         q: { es: "¿Cuántas fotos puedo incluir?", en: "How many photos can I include?" },
         a: {
-          es: "El plan Popular incluye hasta 15 fotografías de alta calidad; Premium y A medida incluyen galería ilimitada y, en A medida, galería post-evento para que los invitados descarguen las fotos del día.",
-          en: "The Popular plan includes up to 15 high-quality photos; Premium and Custom include an unlimited gallery, and Custom adds a post-event gallery so guests can download the day's photos.",
+          es: "Esencial incluye una imagen principal; Popular, hasta 5 fotografías de alta calidad; Premium, hasta 10; y A medida, galería ilimitada y galería post-evento para que los invitados descarguen las fotos del día.",
+          en: "Essential includes one main image; Popular, up to 5 high-quality photos; Premium, up to 10; and Custom, an unlimited gallery plus a post-event gallery so guests can download the day's photos.",
         },
       },
       {
