@@ -292,7 +292,7 @@ export default function InquiryForm() {
                     onChange={handleChange}
                     aria-invalid={Boolean(phoneError)}
                     aria-describedby={phoneError ? "inquiry-phone-error" : "inquiry-phone-hint"}
-                    placeholder={isEs ? "Ej. 809 269 3214" : "E.g. +1 809 269 3214"}
+                    placeholder={isEs ? "Ej. 809 555 0123" : "E.g. +1 809 555 0123"}
                     className={`${FIELD_CLASS} ${phoneError ? "border-red-500" : "border-white/10 focus:border-gold"}`}
                   />
                   {phoneError ? (
