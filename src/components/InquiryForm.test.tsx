@@ -86,6 +86,10 @@ describe("formulario de captación — validación", () => {
     await user.click(screen.getByRole("button", { name: /enviar solicitud a whatsapp/i }));
     const nameField = await screen.findByLabelText(/nombre completo/i);
     await waitFor(() => expect(nameField).toHaveAttribute("aria-invalid", "true"));
+    // Al fallar, el formulario lleva el foco al resumen de errores (en el siguiente cuadro de
+    // animación). Hay que esperar a que ocurra: si no, le quita el foco al campo en pleno tecleo
+    // y la prueba fallaba según la velocidad de la máquina.
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveFocus());
 
     await user.type(nameField, "Sofía");
     await waitFor(() => expect(nameField).toHaveAttribute("aria-invalid", "false"));
