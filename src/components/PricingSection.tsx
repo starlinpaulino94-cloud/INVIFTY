@@ -6,6 +6,7 @@ import { Check, MessageCircle, Clock, RefreshCw, ChevronDown, Minus, Sparkles } 
 import { useLanguage } from "../context/LanguageContext";
 import { useSelection } from "../context/SelectionContext";
 import { PricingPlan } from "../types";
+import { precioAnunciado, textoDePrecio } from "../utils/price";
 import PlanPayment from "./PlanPayment";
 
 export default function PricingSection() {
@@ -18,10 +19,9 @@ export default function PricingSection() {
   const standardPlans = PRICING_PLANS.filter((plan) => !plan.isCustom);
   const customPlan = PRICING_PLANS.find((plan) => plan.isCustom) ?? null;
 
-  const priceDisplay = (plan: PricingPlan): string => {
-    const base = `$${plan.priceUSD} USD`;
-    return plan.isCustom ? (isEs ? `Desde ${base}` : `From ${base}`) : base;
-  };
+  // El precio que se anuncia sale de un solo lugar (utils/price.ts): oferta en RD$ para
+  // Esencial, Popular y Premium; A medida, «desde» en dólares.
+  const priceDisplay = (plan: PricingPlan): string => textoDePrecio(plan, isEs);
 
   // view_pricing: se registra una sola vez cuando la sección entra en pantalla
   useEffect(() => {
@@ -62,9 +62,33 @@ export default function PricingSection() {
           </p>
           <p className="text-white/60 text-[11px] mt-3 tracking-wide">
             {isEs
-              ? "Precios en dólares estadounidenses (USD). El pago se realiza por transferencia bancaria."
-              : "Prices in US dollars (USD). Payment is made by bank transfer."}
+              ? "Esencial, Popular y Premium en pesos dominicanos (RD$); A medida y los extras en dólares (USD). El pago se realiza por transferencia bancaria."
+              : "Essential, Popular and Premium in Dominican pesos (RD$); Custom and add-ons in US dollars (USD). Payment is made by bank transfer."}
           </p>
+        </div>
+
+        {/* OFERTA: sin fecha de vencimiento (decisión comercial). Los montos salen de PRICING_PLANS. */}
+        <div
+          data-oferta-planes
+          className="max-w-3xl mx-auto mb-12 border border-gold/40 bg-gold/5 px-6 py-6 text-center"
+        >
+          <span className="inline-flex items-center gap-1.5 bg-gold text-black text-[9px] font-bold uppercase tracking-[0.2em] px-4 py-1 mb-3">
+            ◆ {isEs ? "Oferta · sin fecha de vencimiento" : "Offer · no expiry date"}
+          </span>
+          <p className="text-sm text-white/80 font-light mb-5">
+            {isEs ? "Las invitaciones están a este precio:" : "Our invitations are at this price:"}
+          </p>
+          <ul className="grid grid-cols-3 gap-3">
+            {standardPlans.map((plan) => {
+              const precio = precioAnunciado(plan);
+              return (
+                <li key={plan.id} data-oferta-plan={plan.id}>
+                  <span className="block text-[10px] uppercase tracking-[0.2em] text-white/60 font-semibold mb-1">{lx(plan.name)}</span>
+                  <span className="block font-serif text-2xl sm:text-3xl text-white">{precio.principal}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
         {/* Pricing Cards Grid — tres planes comparables */}
@@ -96,15 +120,29 @@ export default function PricingSection() {
                     <p className="text-xs text-white/60 font-light italic mb-4 min-h-[36px]">
                       {lx(plan.description)}
                     </p>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-xs text-gold font-semibold">$</span>
-                      <span className="font-serif text-4xl font-normal text-white">
-                        {plan.priceUSD.toLocaleString()}
-                      </span>
-                      <span className="text-[10px] text-white/60 uppercase tracking-wider ml-1">
-                        {isEs ? "USD / pago único" : "USD / one-time payment"}
-                      </span>
-                    </div>
+                    {(() => {
+                      const precio = precioAnunciado(plan);
+                      return (
+                        <div>
+                          {precio.regular && (
+                            <p className="text-[11px] text-white/50 mb-1">
+                              {isEs ? "Precio regular " : "Regular price "}
+                              <s data-precio-regular>{precio.regular}</s>
+                            </p>
+                          )}
+                          <div className="flex items-baseline gap-1">
+                            <span className="font-serif text-4xl font-normal text-white" data-precio-plan={plan.id}>
+                              {precio.principal}
+                            </span>
+                            <span className="text-[10px] text-white/60 uppercase tracking-wider ml-1">
+                              {precio.enOferta
+                                ? (isEs ? "oferta / pago único" : "offer / one-time payment")
+                                : (isEs ? "USD / pago único" : "USD / one-time payment")}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Límites visibles: entrega y revisiones */}
@@ -308,7 +346,7 @@ export default function PricingSection() {
                           {lx(plan.name)}
                         </span>
                         <span className="block text-[10px] text-gold font-semibold mt-1">
-                          {`$${plan.priceUSD.toLocaleString()} USD`}
+                          {precioAnunciado(plan).principal}
                         </span>
                       </th>
                     ))}

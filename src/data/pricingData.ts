@@ -6,6 +6,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     name: { es: "Esencial", en: "Essential" },
     priceUSD: 25,
     priceDOP: 1200,
+    offerPriceDOP: 690,
     description: {
       es: "Toda la información de tu evento en un enlace elegante.",
       en: "All your event's information in one elegant link."
@@ -27,6 +28,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     name: { es: "Popular", en: "Popular" },
     priceUSD: 49,
     priceDOP: 2500,
+    offerPriceDOP: 1190,
     badge: { es: "El más elegido", en: "Most popular" },
     isPopular: true,
     description: {
@@ -54,6 +56,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     name: { es: "Premium", en: "Premium" },
     priceUSD: 79,
     priceDOP: 4000,
+    offerPriceDOP: 1690,
     badge: { es: "VIP Eventos", en: "VIP Events" },
     description: {
       es: "Control de acceso y gestión personalizada de tus invitados.",

@@ -1,5 +1,6 @@
 import { buildWhatsAppUrl } from "../../config";
 import { PRICING_PLANS } from "../../data/pricingData";
+import { textoDePrecio } from "../../utils/price";
 import { LeadPayload, LeadResult, LeadTransport } from "./types";
 import { normalizePhone } from "./validation";
 
@@ -9,9 +10,7 @@ function planName(planId: string | undefined, isEs: boolean): string | undefined
   const plan = PRICING_PLANS.find((p) => p.id === planId);
   if (!plan) return planId;
   const name = isEs ? plan.name.es : plan.name.en;
-  const price = `$${plan.priceUSD} USD`;
-  const prefix = plan.isCustom ? (isEs ? "Desde " : "From ") : "";
-  return `${name} — ${prefix}${price}`;
+  return `${name} — ${textoDePrecio(plan, isEs)}`;
 }
 
 /** Redacta el mensaje de WhatsApp con todo el contexto del lead. */

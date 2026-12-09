@@ -41,6 +41,11 @@ export interface PricingPlan {
   name: Localized;
   priceUSD: number;
   priceDOP: number;
+  /**
+   * Precio de OFERTA en pesos dominicanos, sin fecha de vencimiento (decisión comercial
+   * 2026-12-09). Si existe, es el precio que se anuncia; `priceDOP` queda como precio regular.
+   */
+  offerPriceDOP?: number;
   badge?: Localized;
   isPopular?: boolean;
   /** true = opción "A medida" (se muestra como banda distinta, precio "Desde"). */
