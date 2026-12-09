@@ -80,7 +80,7 @@ describe("mensaje de WhatsApp", () => {
     const popular = PRICING_PLANS.find((p) => p.isPopular)!;
     const message = buildLeadMessage(makeLead({ planId: popular.id }));
     expect(message).toContain(popular.name.es);
-    expect(message).toContain(`$${popular.priceUSD} USD`);
+    expect(message).toContain(`RD$${popular.offerPriceDOP!.toLocaleString("en-US")}`);
   });
 
   it("marca el plan a medida con 'Desde'", () => {

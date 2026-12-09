@@ -4,6 +4,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useSelection } from "../context/SelectionContext";
 import { PRICING_PLANS } from "../data/pricingData";
 import { trackEvent } from "../services/analytics";
+import { textoDePrecio } from "../utils/price";
 import {
   LeadPayload,
   LeadValidationErrors,
@@ -22,12 +23,11 @@ function planLabel(planId: string, isEs: boolean): string {
   const plan = PRICING_PLANS.find((p) => p.id === planId);
   if (!plan) return planId;
   const name = isEs ? plan.name.es : plan.name.en;
-  const price = `$${plan.priceUSD} USD`;
-  const prefix = plan.isCustom ? (isEs ? "Desde " : "From ") : "";
+  const price = textoDePrecio(plan, isEs);
   const recommended = plan.isPopular ? (isEs ? " (Recomendado)" : " (Recommended)") : "";
   return isEs
-    ? `Plan ${name} — ${prefix}${price}${recommended}`
-    : `${name} Plan — ${prefix}${price}${recommended}`;
+    ? `Plan ${name} — ${price}${recommended}`
+    : `${name} Plan — ${price}${recommended}`;
 }
 
 /** Mensajes de error por identificador, en el idioma activo. */

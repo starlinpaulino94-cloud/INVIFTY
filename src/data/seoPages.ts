@@ -96,8 +96,8 @@ export const SEO_PAGES: SeoPageData[] = [
       {
         q: { es: "¿Cuánto cuesta una invitación digital en República Dominicana?", en: "How much does a digital invitation cost in the Dominican Republic?" },
         a: {
-          es: "Los planes van desde $25 USD (Esencial) hasta $129 USD (A medida), en pago único, sin costos ocultos ni cobro por invitado. El pago es por transferencia bancaria.",
-          en: "Plans range from $25 USD (Essential) to $129 USD (Custom), one-time payment, no hidden costs and no per-guest fees. Payment is by bank transfer.",
+          es: "Las invitaciones están en oferta, sin fecha de vencimiento: Esencial RD$690, Popular RD$1,190 y Premium RD$1,690. El plan A medida, de diseño único, es desde $129 USD. Todo en pago único, sin costos ocultos ni cobro por invitado, y el pago es por transferencia bancaria.",
+          en: "Our invitations are on offer, with no expiry date: Essential RD$690, Popular RD$1,190 and Premium RD$1,690. The Custom plan, a one-of-a-kind design, is from $129 USD. All one-time payments, with no hidden costs and no per-guest fees, paid by bank transfer.",
         },
       },
       {
