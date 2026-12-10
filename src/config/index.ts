@@ -47,9 +47,9 @@ export const CONFIG = {
   /** URL pública del sitio, sin barra final. */
   siteUrl: ENV.siteUrl,
 
-  // Moneda principal ($ USD)
-  currency: "$",
-  currencyCode: "USD",
+  // Moneda principal: peso dominicano (RD$)
+  currency: "RD$",
+  currencyCode: "DOP",
 
   /** Número de WhatsApp configurado (sólo dígitos). */
   rawWhatsappNumber: ENV.whatsappNumber,
