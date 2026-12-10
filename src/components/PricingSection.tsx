@@ -6,7 +6,7 @@ import { Check, MessageCircle, Clock, RefreshCw, ChevronDown, Minus, Sparkles } 
 import { useLanguage } from "../context/LanguageContext";
 import { useSelection } from "../context/SelectionContext";
 import { PricingPlan } from "../types";
-import { formatDOP, precioAnunciado, textoDePrecio } from "../utils/price";
+import { precioAnunciado, precioDeExtra, textoDePrecio } from "../utils/price";
 import PlanPayment from "./PlanPayment";
 
 export default function PricingSection() {
@@ -62,29 +62,7 @@ export default function PricingSection() {
           </p>
         </div>
 
-        {/* OFERTA: sin fecha de vencimiento (decisión comercial). Los montos salen de PRICING_PLANS. */}
-        <div
-          data-oferta-planes
-          className="max-w-3xl mx-auto mb-12 border border-gold/40 bg-gold/5 px-6 py-6 text-center"
-        >
-          <span className="inline-flex items-center gap-1.5 bg-gold text-black text-[9px] font-bold uppercase tracking-[0.2em] px-4 py-1 mb-3">
-            ◆ {isEs ? "Oferta · sin fecha de vencimiento" : "Offer · no expiry date"}
-          </span>
-          <p className="text-sm text-white/80 font-light mb-5">
-            {isEs ? "Las invitaciones están a este precio:" : "Our invitations are at this price:"}
-          </p>
-          <ul className="grid grid-cols-3 gap-3">
-            {standardPlans.map((plan) => {
-              const precio = precioAnunciado(plan);
-              return (
-                <li key={plan.id} data-oferta-plan={plan.id}>
-                  <span className="block text-[10px] uppercase tracking-[0.2em] text-white/60 font-semibold mb-1">{lx(plan.name)}</span>
-                  <span className="block font-serif text-2xl sm:text-3xl text-white">{precio.principal}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        {/* La oferta (sin fecha de vencimiento) se ve en cada tarjeta: precio de oferta y el regular tachado. */}
 
         {/* Pricing Cards Grid — tres planes comparables */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8 items-stretch">
@@ -116,7 +94,7 @@ export default function PricingSection() {
                       {lx(plan.description)}
                     </p>
                     {(() => {
-                      const precio = precioAnunciado(plan);
+                      const precio = precioAnunciado(plan, isEs);
                       return (
                         <div>
                           {precio.regular && (
@@ -228,7 +206,7 @@ export default function PricingSection() {
                     {isEs ? "Desde" : "From"}
                   </span>
                   <span className="font-serif text-5xl font-normal text-white" data-precio-plan={customPlan.id}>
-                    {precioAnunciado(customPlan).principal}
+                    {precioAnunciado(customPlan, isEs).principal}
                   </span>
                   <span className="text-[10px] text-white/60 uppercase tracking-wider">
                     {isEs ? "/ pago único" : "/ one-time payment"}
@@ -340,7 +318,7 @@ export default function PricingSection() {
                           {lx(plan.name)}
                         </span>
                         <span className="block text-[10px] text-gold font-semibold mt-1">
-                          {precioAnunciado(plan).principal}
+                          {precioAnunciado(plan, isEs).principal}
                         </span>
                       </th>
                     ))}
@@ -395,7 +373,7 @@ export default function PricingSection() {
                 <div className="flex justify-between items-start mb-2">
                   <h4 className="font-normal text-sm text-white font-serif">{lx(extra.title)}</h4>
                   <span className="text-[10px] font-bold text-gold uppercase tracking-wider">
-                    {`+${formatDOP(extra.priceDOP)}`}
+                    {precioDeExtra(extra, isEs)}
                   </span>
                 </div>
                 <p className="text-xs text-white/60 font-light leading-relaxed italic">

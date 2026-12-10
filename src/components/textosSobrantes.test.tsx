@@ -38,8 +38,10 @@ describe("textos que no van en la página", () => {
     expect(texto).not.toMatch(/en pesos dominicanos \(RD\$\)/i);
     expect(texto).not.toMatch(/los extras en dólares/i);
     expect(texto).not.toMatch(/sin pagar por funciones de control avanzado/i);
-    // La oferta sí está.
-    expect(container.querySelector("[data-oferta-planes]")).not.toBeNull();
+    // La oferta sigue en las tarjetas (precio de oferta y el regular tachado), sin el cuadro aparte.
+    expect(container.querySelector("[data-oferta-planes]")).toBeNull();
+    expect(container.querySelector("[data-precio-plan='esencial']")?.textContent).toBe("RD$690");
+    expect(container.querySelectorAll("[data-precio-regular]").length).toBe(3);
   });
 
   it("las demos no dicen «Exploración: ~2 min»", () => {
