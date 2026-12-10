@@ -62,29 +62,7 @@ export default function PricingSection() {
           </p>
         </div>
 
-        {/* OFERTA: sin fecha de vencimiento (decisión comercial). Los montos salen de PRICING_PLANS. */}
-        <div
-          data-oferta-planes
-          className="max-w-3xl mx-auto mb-12 border border-gold/40 bg-gold/5 px-6 py-6 text-center"
-        >
-          <span className="inline-flex items-center gap-1.5 bg-gold text-black text-[9px] font-bold uppercase tracking-[0.2em] px-4 py-1 mb-3">
-            ◆ {isEs ? "Oferta · sin fecha de vencimiento" : "Offer · no expiry date"}
-          </span>
-          <p className="text-sm text-white/80 font-light mb-5">
-            {isEs ? "Las invitaciones están a este precio:" : "Our invitations are at this price:"}
-          </p>
-          <ul className="grid grid-cols-3 gap-3">
-            {standardPlans.map((plan) => {
-              const precio = precioAnunciado(plan);
-              return (
-                <li key={plan.id} data-oferta-plan={plan.id}>
-                  <span className="block text-[10px] uppercase tracking-[0.2em] text-white/60 font-semibold mb-1">{lx(plan.name)}</span>
-                  <span className="block font-serif text-2xl sm:text-3xl text-white">{precio.principal}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        {/* La oferta (sin fecha de vencimiento) se ve en cada tarjeta: precio de oferta y el regular tachado. */}
 
         {/* Pricing Cards Grid — tres planes comparables */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8 items-stretch">
