@@ -46,6 +46,8 @@ export interface PricingPlan {
    * 2026-12-09). Si existe, es el precio que se anuncia; `priceDOP` queda como precio regular.
    */
   offerPriceDOP?: number;
+  /** La misma oferta en dólares, para la página en inglés (mismos montos que Studio: RD$ ÷ 50). */
+  offerPriceUSD?: number;
   badge?: Localized;
   isPopular?: boolean;
   /** true = opción "A medida" (se muestra como banda distinta, precio "Desde"). */

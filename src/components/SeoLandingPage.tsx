@@ -194,7 +194,7 @@ export default function SeoLandingPage({ onBackToHome }: SeoLandingPageProps) {
               <p className="text-[11px] text-white/60 mt-4 italic">
                 {isEs
                   ? "Respuesta por WhatsApp · Precios en RD$ · Pago único, sin costos ocultos"
-                  : "Reply via WhatsApp · Prices in RD$ · One-time payment, no hidden costs"}
+                  : "Reply via WhatsApp · Prices in USD · One-time payment, no hidden costs"}
               </p>
             </div>
           </div>
