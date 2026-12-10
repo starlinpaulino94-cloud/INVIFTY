@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PRICING_PLANS } from "./pricingData";
+import { PRICING_EXTRAS, PRICING_PLANS } from "./pricingData";
 import { SEO_PAGES } from "./seoPages";
 import { formatDOP, precioAnunciado, textoDePrecio } from "../utils/price";
 
@@ -9,7 +9,7 @@ import { formatDOP, precioAnunciado, textoDePrecio } from "../utils/price";
  * LA OFERTA DE LOS PLANES
  * =======================
  * Decisión comercial (2026-12-09): sin fecha de vencimiento, Esencial RD$690,
- * Popular RD$1,190 y Premium RD$1,690. A medida no tiene oferta (sigue «desde» en USD).
+ * Popular RD$1,190 y Premium RD$1,690. A medida no tiene oferta («desde RD$6,500»).
  * El precio sale de `offerPriceDOP`; estas pruebas vigilan que ningún texto del sitio
  * (tarjeta, mensajes de WhatsApp, buscadores) cuente otra cosa.
  */
@@ -36,10 +36,26 @@ describe("oferta de los planes", () => {
     expect(precioAnunciado(plan("premium"))).toMatchObject({ principal: "RD$1,690", regular: "RD$4,000", enOferta: true });
   });
 
-  it("A medida sigue en dólares y «desde»", () => {
-    expect(precioAnunciado(plan("a-medida"))).toMatchObject({ principal: "$129 USD", enOferta: false, desde: true });
-    expect(textoDePrecio(plan("a-medida"), true)).toBe("Desde $129 USD");
-    expect(textoDePrecio(plan("a-medida"), false)).toBe("From $129 USD");
+  it("A medida va en pesos, «desde», sin oferta", () => {
+    expect(precioAnunciado(plan("a-medida"))).toMatchObject({ principal: "RD$6,500", enOferta: false, desde: true });
+    expect(precioAnunciado(plan("a-medida")).regular).toBeUndefined();
+    expect(textoDePrecio(plan("a-medida"), true)).toBe("Desde RD$6,500");
+    expect(textoDePrecio(plan("a-medida"), false)).toBe("From RD$6,500");
+  });
+
+  it("los extras van en pesos, con los mismos montos que cobra Studio", () => {
+    const monto = (id: string) => PRICING_EXTRAS.find((e) => e.id === id)!.priceDOP;
+    expect(monto("entrega-express")).toBe(1500);
+    expect(monto("bilingue")).toBe(900);
+    expect(monto("galeria-extra")).toBe(900);
+  });
+
+  it("no queda ningún precio en dólares en la página: ni en las tarjetas ni en los textos", () => {
+    const html = readFileSync(join(process.cwd(), "index.html"), "utf8");
+    expect(html).not.toMatch(/"priceCurrency": "USD"/);
+    expect(html).toMatch(/"name": "Plan A medida", "price": "6500", "priceCurrency": "DOP"/);
+    const texto = JSON.stringify([PRICING_PLANS.map((p) => precioAnunciado(p).principal), SEO_PAGES]);
+    expect(texto).not.toMatch(/\$\d+\s?USD|USD \/|US dollars|dólares/i);
   });
 
   it("los mensajes de WhatsApp dicen el precio de oferta", () => {

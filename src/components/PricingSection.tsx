@@ -6,7 +6,7 @@ import { Check, MessageCircle, Clock, RefreshCw, ChevronDown, Minus, Sparkles } 
 import { useLanguage } from "../context/LanguageContext";
 import { useSelection } from "../context/SelectionContext";
 import { PricingPlan } from "../types";
-import { precioAnunciado, textoDePrecio } from "../utils/price";
+import { formatDOP, precioAnunciado, textoDePrecio } from "../utils/price";
 import PlanPayment from "./PlanPayment";
 
 export default function PricingSection() {
@@ -132,7 +132,7 @@ export default function PricingSection() {
                             <span className="text-[10px] text-white/60 uppercase tracking-wider ml-1">
                               {precio.enOferta
                                 ? (isEs ? "oferta / pago único" : "offer / one-time payment")
-                                : (isEs ? "USD / pago único" : "USD / one-time payment")}
+                                : (isEs ? "/ pago único" : "/ one-time payment")}
                             </span>
                           </div>
                         </div>
@@ -227,12 +227,11 @@ export default function PricingSection() {
                   <span className="text-xs text-white/50 font-medium">
                     {isEs ? "Desde" : "From"}
                   </span>
-                  <span className="text-xs text-gold font-semibold">$</span>
-                  <span className="font-serif text-5xl font-normal text-white">
-                    {customPlan.priceUSD.toLocaleString()}
+                  <span className="font-serif text-5xl font-normal text-white" data-precio-plan={customPlan.id}>
+                    {precioAnunciado(customPlan).principal}
                   </span>
                   <span className="text-[10px] text-white/60 uppercase tracking-wider">
-                    {isEs ? "USD / pago único" : "USD / one-time payment"}
+                    {isEs ? "/ pago único" : "/ one-time payment"}
                   </span>
                 </div>
 
@@ -396,7 +395,7 @@ export default function PricingSection() {
                 <div className="flex justify-between items-start mb-2">
                   <h4 className="font-normal text-sm text-white font-serif">{lx(extra.title)}</h4>
                   <span className="text-[10px] font-bold text-gold uppercase tracking-wider">
-                    {`+$${extra.priceUSD} USD`}
+                    {`+${formatDOP(extra.priceDOP)}`}
                   </span>
                 </div>
                 <p className="text-xs text-white/60 font-light leading-relaxed italic">
