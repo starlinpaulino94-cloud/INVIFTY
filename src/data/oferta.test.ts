@@ -51,12 +51,14 @@ describe("oferta de los planes", () => {
     expect(precioAnunciado(plan("premium"), false)).toMatchObject({ principal: "$34 USD", regular: "$79 USD", enOferta: true });
   });
 
-  it("A medida: «desde», sin oferta, en la moneda del idioma", () => {
-    expect(precioAnunciado(plan("a-medida"), true)).toMatchObject({ principal: "RD$6,500", enOferta: false, desde: true });
-    expect(precioAnunciado(plan("a-medida"), false)).toMatchObject({ principal: "$129 USD", enOferta: false, desde: true });
+  it("A medida no lleva precio: «Cotización personalizada», se cotiza por WhatsApp", () => {
+    expect(precioAnunciado(plan("a-medida"), true)).toMatchObject({ principal: "Cotización personalizada", aCotizar: true, enOferta: false });
+    expect(precioAnunciado(plan("a-medida"), false)).toMatchObject({ principal: "Custom quote", aCotizar: true, enOferta: false });
     expect(precioAnunciado(plan("a-medida"), true).regular).toBeUndefined();
-    expect(textoDePrecio(plan("a-medida"), true)).toBe("Desde RD$6,500");
-    expect(textoDePrecio(plan("a-medida"), false)).toBe("From $129 USD");
+    expect(textoDePrecio(plan("a-medida"), true)).toBe("Cotización personalizada");
+    expect(textoDePrecio(plan("a-medida"), false)).toBe("Custom quote");
+    // Los otros tres sí llevan precio.
+    for (const id of ["esencial", "popular", "premium"]) expect(precioAnunciado(plan(id), true).aCotizar, id).toBe(false);
   });
 
   it("los extras: pesos en español, dólares en inglés", () => {
@@ -90,8 +92,12 @@ describe("oferta de los planes", () => {
 
   it("los textos de buscadores dicen la oferta en cada idioma", () => {
     const seo = JSON.stringify(SEO_PAGES);
-    for (const monto of ["RD$690", "RD$1,190", "RD$1,690", "RD$6,500"]) expect(seo, monto).toContain(monto);
-    for (const monto of ["$14 USD", "$24 USD", "$34 USD", "$129 USD"]) expect(seo, monto).toContain(monto);
+    for (const monto of ["RD$690", "RD$1,190", "RD$1,690"]) expect(seo, monto).toContain(monto);
+    for (const monto of ["$14 USD", "$24 USD", "$34 USD"]) expect(seo, monto).toContain(monto);
+    // A medida no lleva precio en ningún texto de buscadores.
+    expect(seo).not.toMatch(/RD\$6,500|\$129 USD/);
+    expect(seo).toMatch(/se cotiza por WhatsApp/);
+    expect(seo).toMatch(/quoted over WhatsApp/);
     // Ya no se anuncian los dólares de antes (regulares) como si fueran el precio.
     expect(seo).not.toMatch(/\$25 USD|\$49 USD|\$79 USD/);
   });
@@ -101,7 +107,9 @@ describe("oferta de los planes", () => {
     expect(html).toMatch(/"name": "Plan Esencial", "price": "690", "priceCurrency": "DOP"/);
     expect(html).toMatch(/"name": "Plan Popular", "price": "1190", "priceCurrency": "DOP"/);
     expect(html).toMatch(/"name": "Plan Premium", "price": "1690", "priceCurrency": "DOP"/);
-    expect(html).toMatch(/"name": "Plan A medida", "price": "6500", "priceCurrency": "DOP"/);
+    // A medida figura sin precio (cotización personalizada).
+    expect(html).toMatch(/"name": "Plan A medida \(cotización personalizada\)", "url"/);
+    expect(html).not.toMatch(/"price": "6500"|"price": "129"/);
     expect(html).not.toMatch(/"priceCurrency": "USD"/);
   });
 

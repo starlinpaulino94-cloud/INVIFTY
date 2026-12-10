@@ -8,8 +8,8 @@ import { PricingExtra, PricingPlan } from "../types";
  * WhatsApp, buscadores) sale de aquí, para que no se contradigan.
  *
  * Esencial, Popular y Premium están en OFERTA, sin fecha de vencimiento (`offerPriceDOP` /
- * `offerPriceUSD`); su precio regular queda en `priceDOP` / `priceUSD`. A medida no tiene oferta:
- * su precio de lista, «desde».
+ * `offerPriceUSD`); su precio regular queda en `priceDOP` / `priceUSD`. A medida NO lleva precio
+ * en la página: dice «Cotización personalizada» y se cotiza por WhatsApp.
  */
 
 /** «RD$1,190» (siempre con coma de miles, como se escribe el precio). */
@@ -28,8 +28,10 @@ export interface PrecioAnunciado {
   /** El precio regular, tachado, solo si hay oferta: «RD$1,200» / «$25 USD». */
   regular?: string;
   enOferta: boolean;
-  /** «Desde» para los planes que se cotizan. */
+  /** Ya no se usa «desde»: los planes que se cotizan no llevan precio (`aCotizar`). */
   desde: boolean;
+  /** Sin precio en la página: se cotiza por WhatsApp (A medida). */
+  aCotizar: boolean;
 }
 
 export function precioAnunciado(plan: PricingPlan, isEs: boolean): PrecioAnunciado {
@@ -37,16 +39,20 @@ export function precioAnunciado(plan: PricingPlan, isEs: boolean): PrecioAnuncia
   const lista = isEs ? plan.priceDOP : plan.priceUSD;
   const oferta = isEs ? plan.offerPriceDOP : plan.offerPriceUSD;
   if (oferta !== undefined) {
-    return { principal: moneda(oferta), regular: moneda(lista), enOferta: true, desde: false };
+    return { principal: moneda(oferta), regular: moneda(lista), enOferta: true, desde: false, aCotizar: false };
   }
-  return { principal: moneda(lista), enOferta: false, desde: plan.isCustom === true };
+  // A medida no lleva precio en la página: se cotiza por WhatsApp.
+  if (plan.isCustom) {
+    return { principal: isEs ? "Cotización personalizada" : "Custom quote", enOferta: false, desde: false, aCotizar: true };
+  }
+  return { principal: moneda(lista), enOferta: false, desde: false, aCotizar: false };
 }
 
 /** El precio en una frase, para los mensajes de WhatsApp: «RD$690 (oferta)» / «$14 USD (offer)». */
 export function textoDePrecio(plan: PricingPlan, isEs: boolean): string {
   const p = precioAnunciado(plan, isEs);
   if (p.enOferta) return `${p.principal} (${isEs ? "oferta" : "offer"})`;
-  return `${p.desde ? (isEs ? "Desde " : "From ") : ""}${p.principal}`;
+  return p.principal;
 }
 
 /** El precio de un extra: «+RD$1,500» / «+$25 USD». */

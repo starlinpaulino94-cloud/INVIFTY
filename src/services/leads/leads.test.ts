@@ -83,9 +83,11 @@ describe("mensaje de WhatsApp", () => {
     expect(message).toContain(`RD$${popular.offerPriceDOP!.toLocaleString("en-US")}`);
   });
 
-  it("marca el plan a medida con 'Desde'", () => {
+  it("el plan a medida va como «cotización personalizada», sin precio", () => {
     const custom = PRICING_PLANS.find((p) => p.isCustom)!;
-    expect(buildLeadMessage(makeLead({ planId: custom.id }))).toContain("Desde");
+    const message = buildLeadMessage(makeLead({ planId: custom.id }));
+    expect(message).toContain("Cotización personalizada");
+    expect(message).not.toMatch(/RD\$|\$\s?\d|USD|Desde/);
   });
 
   it("conserva la demo que inspiró al visitante", () => {
