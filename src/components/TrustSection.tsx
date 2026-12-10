@@ -92,17 +92,6 @@ export default function TrustSection() {
             </li>
           ))}
         </ul>
-
-        {/* Las reseñas viven ahora en su propia sección, con su formulario. */}
-        <p className="text-center text-xs text-white/60 mt-12 max-w-2xl mx-auto leading-relaxed">
-          {isEs ? "¿Ya celebraste con Invifty? " : "Already celebrated with Invifty? "}
-          <a href="#resenas" className="text-gold hover:text-gold-hover underline underline-offset-4">
-            {isEs ? "Deja tu reseña" : "Leave your review"}
-          </a>
-          {isEs
-            ? " — publicamos sólo opiniones reales, con permiso de quien las escribe."
-            : " — we publish only real feedback, with the permission of whoever wrote it."}
-        </p>
       </div>
     </section>
   );

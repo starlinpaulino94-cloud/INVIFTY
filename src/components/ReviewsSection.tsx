@@ -195,6 +195,10 @@ export default function ReviewsSection() {
 
   const showError = (code: ReviewFieldError) => errors.includes(code);
 
+  // Sin reseñas publicadas no hay nada que enseñar: la sección entera se oculta en vez de
+  // anunciar que está vacía. Aparece sola en cuanto se agregue la primera a `CLIENT_REVIEWS`.
+  if (!hasReviews) return null;
+
   return (
     <section
       id="resenas"

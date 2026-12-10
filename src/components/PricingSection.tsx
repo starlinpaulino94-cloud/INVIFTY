@@ -60,11 +60,6 @@ export default function PricingSection() {
               ? "Invitados ilimitados y un solo pago por tu evento: sin costos ocultos, sin suscripciones mensuales y sin cobrar por invitado."
               : "Unlimited guests and a single payment per event: no hidden costs, no monthly fees and no per-guest charges."}
           </p>
-          <p className="text-white/60 text-[11px] mt-3 tracking-wide">
-            {isEs
-              ? "Esencial, Popular y Premium en pesos dominicanos (RD$); A medida y los extras en dólares (USD). El pago se realiza por transferencia bancaria."
-              : "Essential, Popular and Premium in Dominican pesos (RD$); Custom and add-ons in US dollars (USD). Payment is made by bank transfer."}
-          </p>
         </div>
 
         {/* OFERTA: sin fecha de vencimiento (decisión comercial). Los montos salen de PRICING_PLANS. */}
