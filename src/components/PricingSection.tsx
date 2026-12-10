@@ -201,17 +201,10 @@ export default function PricingSection() {
                   {lx(customPlan.description)}
                 </p>
 
-                <div className="flex items-baseline gap-1.5 mb-3">
-                  <span className="text-xs text-white/50 font-medium">
-                    {isEs ? "Desde" : "From"}
-                  </span>
-                  <span className="font-serif text-5xl font-normal text-white" data-precio-plan={customPlan.id}>
-                    {precioAnunciado(customPlan, isEs).principal}
-                  </span>
-                  <span className="text-[10px] text-white/60 uppercase tracking-wider">
-                    {isEs ? "/ pago único" : "/ one-time payment"}
-                  </span>
-                </div>
+                {/* A medida no lleva precio: se cotiza por WhatsApp. */}
+                <p className="font-serif text-3xl font-normal text-white mb-3" data-cotizacion-a-medida>
+                  {isEs ? "Cotización personalizada" : "Custom quote"}
+                </p>
 
                 <div className="flex flex-wrap gap-x-4 gap-y-1.5 mb-5 text-[10px] text-white/50 uppercase tracking-wider">
                   <span className="inline-flex items-center gap-1.5">
@@ -317,9 +310,11 @@ export default function PricingSection() {
                         <span className="block font-serif text-base font-normal text-white">
                           {lx(plan.name)}
                         </span>
-                        <span className="block text-[10px] text-gold font-semibold mt-1">
-                          {precioAnunciado(plan, isEs).principal}
-                        </span>
+                        {!plan.isCustom && (
+                          <span className="block text-[10px] text-gold font-semibold mt-1">
+                            {precioAnunciado(plan, isEs).principal}
+                          </span>
+                        )}
                       </th>
                     ))}
                   </tr>
