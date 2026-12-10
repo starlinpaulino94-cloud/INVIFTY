@@ -44,7 +44,7 @@ export const PLANTILLAS_STUDIO: readonly PlantillaStudio[] = [
     eventoStudio: "boda",
     eventType: { es: "Boda", en: "Wedding" },
     style: { es: "Botánico · Verde oliva, marfil y oro", en: "Botanical · Olive green, ivory & gold" },
-    subtitle: "Plantilla principal de bodas · Invifty Studio",
+    subtitle: "Plantilla principal de bodas",
     image: bodaVerdeOliva,
     minimumPlan: "premium",
     features: [
@@ -68,7 +68,7 @@ export const PLANTILLAS_STUDIO: readonly PlantillaStudio[] = [
     eventoStudio: "xv_anos",
     eventType: { es: "15 Años & Quinceañera", en: "Quinceañera" },
     style: { es: "Romántico · Rosa, flor de cerezo y oro", en: "Romantic · Pink, cherry blossom & gold" },
-    subtitle: "Plantilla principal de 15 años · Invifty Studio",
+    subtitle: "Plantilla principal de 15 años",
     image: xvRosa,
     minimumPlan: "popular",
     features: [

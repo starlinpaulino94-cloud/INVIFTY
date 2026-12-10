@@ -1,4 +1,4 @@
-import { Check, Clock, Eye, Sparkles } from "lucide-react";
+import { Check, Eye, Sparkles } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { getPublicDemos } from "../services/demos";
 import { trackEvent } from "../services/analytics";
@@ -104,11 +104,6 @@ export default function DemoSelector({ onNavigateDemo }: DemoSelectorProps) {
                 </div>
 
                 <div className="pt-4 border-t border-white/5">
-                  <p className="text-[10px] text-white/60 uppercase tracking-wider flex items-center gap-1.5 mb-3">
-                    <Clock className="w-3 h-3 text-gold" aria-hidden="true" />
-                    {isEs ? "Exploración" : "Exploration"}: ~2 min
-                  </p>
-
                   <button
                     onClick={() => {
                       trackEvent("filter_demo", { category: demo.category, placement: "demo_selector" });

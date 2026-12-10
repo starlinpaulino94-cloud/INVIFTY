@@ -46,8 +46,8 @@ export const PRICING_PLANS: PricingPlan[] = [
     deliveryTime: { es: "3–5 días hábiles", en: "3–5 business days" },
     revisions: 2,
     whyRecommended: {
-      es: "La más elegida para bodas y 15 años: incluye RSVP, música, galería e historia sin pagar por funciones de control avanzado.",
-      en: "The top choice for weddings and quinceañeras: RSVP, music, gallery and story included, without paying for advanced access control."
+      es: "La más elegida para bodas y 15 años: incluye RSVP, música, galería e historia.",
+      en: "The top choice for weddings and quinceañeras: RSVP, music, gallery and story included."
     },
     ctaText: { es: "Solicitar Plan Popular", en: "Request Popular Plan" }
   },
